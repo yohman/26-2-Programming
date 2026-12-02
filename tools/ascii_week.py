@@ -7,7 +7,7 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261202-ascii-practice'
+VERSION = '20261202-ascii-sleep'
 CHALLENGE_VERSION = '20261202-ascii-contents'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
@@ -192,6 +192,16 @@ print(draw(".", 0))
 print(draw(".", 4))
 print(draw("*", 4))'''
     character_output = output(character)
+    countdown = '''from time import sleep
+
+for number in [3, 2, 1]:
+    print(number)
+    sleep(1)  # 1秒待つ
+
+print("GO!")'''
+    countdown_lines = output(countdown).splitlines()
+    countdown_preview = {'frames': ['\n'.join(countdown_lines[:n]) for n in range(1, len(countdown_lines) + 1)],
+                         'delay': 1000}
     pulse = r'''from time import sleep
 
 # 3つの記号を同じ場所で2周
@@ -272,10 +282,14 @@ print()'''
     add('spinner','4文字で回転','Four characters make a spinner',
         demo('spinner','single')+c.code_html(spinner)+p(*SPIN_HINT,'ascii-caption')
         +p('<code>spinner.py</code> として保存。まず記号を一つ変えて実行。','Save as <code>spinner.py</code>. Change one symbol and run it.','ascii-caption')+note, 'example')
-    add('timer','タイマー：1コマごとの待ち時間','The timer: a pause between frames',
-        p('1コマを表示し、少し待ってから次のコマへ。','Draw a frame, pause, then draw the next one.','lesson-lead')
-        +demo('spinner','timing',(200,800))+p(*TIME_HINT,'ascii-caption')
-        +p('予想：sleep をループの外に出すと？','Prediction: what changes if you move sleep outside the loop?','ascii-caption'), 'timing')
+    add('timer','sleep()：カウントダウン','sleep(): A countdown',
+        c.code_html(countdown)
+        +demo('countdown','countdown',(1000,200),example=countdown_preview)
+        +p('<code>from time import sleep</code> で待つ関数を読み込む。<code>sleep(1)</code> は次の処理まで1秒待つ。ループの中にあるので、数字を出すたびに待つ。',
+           '<code>from time import sleep</code> imports the function. <code>sleep(1)</code> pauses the program for one second before continuing. Inside the loop, it runs after each number.','ascii-caption')
+        +p('<code>0.2 s</code> を押して比較。数字は同じで、待ち時間だけが変わる。',
+           'Play it at <code>0.2 s</code>. The numbers stay the same. Only the pause changes.','ascii-caption')
+        +note, 'example')
     add('dot','空白が1つ増えるたびに','One more space moves the dot',
         demo('dot','single')+c.code_html(dot)+p(*DOT_HINT,'ascii-caption')
         +p('<code>dot.py</code> として保存。<code>range(5)</code> にすると、どこで止まる？','Save as <code>dot.py</code>. Where does it stop if you use <code>range(5)</code>?','ascii-caption')+note, 'example')
@@ -364,7 +378,7 @@ print()'''
     assert set(slides) == set(SLIDES)
     c.write(dest/'lecture.html',head+ascii_assets(VERSION)+f'</head><body class="lecture-page course-deck ascii-week" data-week="10" data-release="{RELEASE}">'
             +header+'<main><div id="slides-view" class="view">'+nav+'<div class="slide-stage">'+''.join(slides[key] for key in SLIDES)+'</div></div></main>'
-            +'<script type="application/json" id="lesson-data">{}</script>'+demo_data(dict(demos, pulse=pulse_preview))+'</body></html>\n')
+            +'<script type="application/json" id="lesson-data">{}</script>'+demo_data(dict(demos, pulse=pulse_preview, countdown=countdown_preview))+'</body></html>\n')
 
     body = p(*BRIEF)+'<section id="first-file">'+heading('最初の .py：ターミナルの猫','Your first .py: a terminal cat')+p(*SAVE)+c.code_html(cat)+p(*RUN)+cmd
     body += '<pre class="ascii-hello-output">'+html.escape(cat_output.rstrip('\n'))+'</pre>'+p(*CAT_TRY)

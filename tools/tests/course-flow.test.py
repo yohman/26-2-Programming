@@ -124,7 +124,13 @@ for page in (ascii_deck,ascii_challenge):
     assert page.count('<strong>4 min:</strong>')==2 and page.count('<strong>2 min:</strong>')==1
 common_demos=ascii_payload(ascii_deck)
 pulse_preview=common_demos.pop('pulse')
+countdown_preview=common_demos.pop('countdown')
 assert common_demos==ascii_payload(ascii_challenge)
+timer_slide=ascii_deck.split('data-ink-id="w10-ascii-timer"',1)[1].split('</section>',1)[0]
+countdown_code=html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',timer_slide,re.S)[1])
+countdown_result=subprocess.check_output([sys.executable,'-c',countdown_code],text=True,timeout=5)
+assert countdown_result=='3\n2\n1\nGO!\n'
+assert countdown_preview=={'frames':['3','3\n2','3\n2\n1',countdown_result.rstrip('\n')],'delay':1000}
 def practice_solution(key):
     slide=ascii_deck.split(f'data-ink-id="w10-ascii-{key}"',1)[1].split('</section>',1)[0]
     assert '<details><summary>' in slide and '<details open' not in slide
@@ -138,7 +144,7 @@ assert re.findall(r'animate_train\((\d+), ([\d.]+)\)',practice_solution('try-tra
 assert '15–35: short demos with three coding pauses' in ascii_agenda
 clear='\x1b[2J\x1b[H'
 assert 'w10-ascii-skyline' in ascii_deck and 'w10-ascii-launch' in ascii_deck
-assert 'data-ascii-play="200"' in ascii_deck and 'data-ascii-play="800"' in ascii_deck
+assert 'data-ascii-play="200"' in timer_slide and 'data-ascii-play="1000"' in timer_slide
 for name,separator,frame_count in [('tiny',clear,12),('spinner','\r',12),('dot','\r',12),('emoji','\r',6),
                                    ('train','\r',18),('route',clear,3),('rain',clear,9),('signal',clear,4),('launch',clear,10)]:
     script=ascii_folder/(name+'.py')

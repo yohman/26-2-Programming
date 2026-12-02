@@ -30,25 +30,26 @@ test('Week 10 ASCII demo plays, steps, and stops on slide change',()=>{
  play.click();for(let i=1;i<rain.frames.length;i++)tick();
  assert.equal(tick,null);assert.equal(count.textContent,'09 / 09');
 });
-test('Week 10 spinner timing controls replay the same frames with different pauses',()=>{
+test('Week 10 countdown timing controls replay the same output with different pauses',()=>{
  const dir=path.join(root,'weeks/week-10');
  const deck=fs.readFileSync(path.join(dir,'lecture.html'),'utf8');
  const data={textContent:deck.match(/id="ascii-data">(.*?)<\/script>/s)[1]};
  const button=(asciiPlay='')=>({dataset:{asciiPlay},addEventListener(type,click){this[type]=click;}});
- const fast=button('200'),slow=button('800'),step=button(),picture={},count={},readout={};
+ const fast=button('200'),slow=button('1000'),step=button(),picture={},count={},readout={};
  const elements={'.ascii-output':picture,'[data-ascii-index]':count,'[data-ascii-step]':step,'[data-ascii-delay]':readout};
  let tick, pause;
  vm.runInNewContext(fs.readFileSync(path.join(dir,'ascii.js'),'utf8'),{
   document:{getElementById:id=>id==='ascii-data'?data:null,addEventListener(){},
-   querySelectorAll:()=>[{dataset:{asciiDemo:'spinner'},querySelectorAll:()=>[fast,slow],querySelector:key=>elements[key]}]},
+   querySelectorAll:()=>[{dataset:{asciiDemo:'countdown'},querySelectorAll:()=>[fast,slow],querySelector:key=>elements[key]}]},
   setInterval(fn,delay){pause=delay;tick=fn;return 1;},clearInterval(){tick=null;}
  });
  fast.click();assert.equal(pause,200);assert.equal(readout.textContent,'sleep(0.2)');
- tick();assert.equal(picture.textContent,'/');
- slow.click();assert.equal(pause,800);assert.equal(readout.textContent,'sleep(0.8)');
- assert.equal(picture.textContent,'|');assert.equal(fast.disabled,false);
- tick();assert.equal(picture.textContent,'/');
- step.click();assert.equal(tick,null);assert.equal(picture.textContent,'-');
+ tick();assert.equal(picture.textContent,'3\n2');
+ slow.click();assert.equal(pause,1000);assert.equal(readout.textContent,'sleep(1)');
+ assert.equal(picture.textContent,'3');assert.equal(fast.disabled,false);
+ tick();assert.equal(picture.textContent,'3\n2');
+ tick();tick();assert.equal(tick,null);assert.equal(picture.textContent,'3\n2\n1\nGO!');
+ step.click();assert.equal(picture.textContent,'3');
 });
 test('Week 10 train function calls switch frame count and pace independently',()=>{
  const dir=path.join(root,'weeks/week-10');

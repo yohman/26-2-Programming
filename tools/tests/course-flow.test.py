@@ -83,10 +83,9 @@ ascii_deck=(ascii_folder/'lecture.html').read_text()
 manifest=json.loads((ROOT/'tools/course-flow-manifest.json').read_text())
 assert ascii_deck.count(' data-slide data-ink-id=')==next(w['slides'] for w in manifest if w['week']==10)
 ascii_flow=re.findall(r'data-slide data-ink-id="w10-ascii-([^"]+)"',ascii_deck)
-assert ascii_flow[:4]==['camera','save','run','cli-one']
-assert ascii_flow[4:12]==['open','spinner','timer','timer-return','spaces','dot','emoji','try-pulse']
-assert ascii_flow[12:28]==['character','frame','loop','train-return','try-stairs','train','parameters','try-train','route',
-                         'cli-remix','cli-run','cli-code','cli-challenge','challenge','feedback','share']
+assert ascii_flow==['camera','save','run','cli-one',
+                    'timer','timer-return','spinner','dot','emoji',
+                    'loop','train','try-train','train-cli','cli-remix','challenge','share']
 ascii_challenge=(ascii_folder/'challenge.html').read_text()
 ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
 ascii_payload=lambda page:json.loads(re.search(r'<script type="application/json" id="ascii-data">(.*?)</script>',page,re.S)[1])
@@ -155,10 +154,6 @@ assert camera_opens[-1]==(0,0) and frame is fake_frame
 capture.release()
 invalid_width=subprocess.run([*camera_command,'--preview','--width','193'],capture_output=True,text=True,timeout=4)
 assert invalid_width.returncode==2 and 'between 24 and 192' in invalid_width.stderr
-character_slide=ascii_deck.split('data-ink-id="w10-ascii-character"',1)[1].split('</section>',1)[0]
-character_code=re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',character_slide,re.S)[1]
-character_result=re.search(r'<pre class="lesson-output"[^>]*>(.*?)</pre>',character_slide,re.S)[1]
-assert subprocess.check_output([sys.executable,'-c',html.unescape(character_code)]).decode()==html.unescape(character_result)=='.\n    .\n    *\n'
 assert 'id="cli-challenge"' in ascii_challenge and '35–40: command-line mini-challenge' in ascii_agenda
 cats_script=ascii_folder/'cats.py'
 one_arg_slide=ascii_deck.split('data-ink-id="w10-ascii-cli-one"',1)[1].split('</section>',1)[0]
@@ -177,13 +172,9 @@ for page in (remix_slide,ascii_challenge):
     assert 'Run it twice, changing only the argument' in page
     assert 'int(argv[1])' in page and 'float(argv[1])' in page
 draw_script=ascii_folder/'draw.py'
-assert all(html.escape(draw_script.read_text().rstrip()) in page for page in (ascii_deck,ascii_challenge))
-cli_slide=ascii_deck.split('data-ink-id="w10-ascii-cli-run"',1)[1].split('</section>',1)[0]
-cli_commands=html.unescape(re.search(r'<pre data-language="shell"><code>(.*?)</code></pre>',cli_slide,re.S)[1])
-assert cli_commands=='python3 draw.py "." 0\npython3 draw.py "*" 4'
-cli_output=html.unescape(re.search(r'<pre class="lesson-output"[^>]*>(.*?)</pre>',cli_slide,re.S)[1])
+assert html.escape(draw_script.read_text().rstrip()) in ascii_challenge
 run_draw=lambda *args: subprocess.check_output([sys.executable,str(draw_script),*args],text=True,timeout=3)
-assert run_draw('.', '0')+run_draw('*', '4')==cli_output=='.\n    *\n'
+assert run_draw('.', '0')+run_draw('*', '4')=='.\n    *\n'
 assert run_draw('@', '0')=='@\n' and run_draw('@', '6')=='      @\n'
 assert run_draw().startswith('Usage:') and run_draw('@', 'x').startswith('Usage:')
 homework_section=ascii_challenge.split('id="homework"',1)[1].split('</section>',1)[0]
@@ -194,24 +185,33 @@ assert 'Call your function in a for loop' in homework_section
 for page in (ascii_deck,ascii_challenge):
     assert 'Make a short ASCII piece on your own' in page and 'small remix of <code>dot.py</code>' in page
     assert 'In teams of three, everyone runs their own script' in page and 'Improve just that one script' in page
-    assert '<strong>8 min:</strong>' in page and '<strong>12 min:</strong>' in page
+    assert 'Work on one laptop' in page
     assert 'One minute per team. Run the same script twice' in page and 'two values for the same argument' in page
     assert 'python3 arcade.py 6\npython3 arcade.py 12' in page and 'Homework is individual' in page
     assert '10 minutes: Try it with a partner' not in page
-common_demos=ascii_payload(ascii_deck)
-pulse_preview=common_demos.pop('pulse')
-countdown_preview=common_demos.pop('countdown')
-countdown_return_preview=common_demos.pop('countdown-return')
-train_return_preview=common_demos.pop('train-return')
-assert common_demos==ascii_payload(ascii_challenge)
+lecture_demos=ascii_payload(ascii_deck)
+guide_demos=ascii_payload(ascii_challenge)
+assert set(lecture_demos)=={'spinner','dot','emoji','train','train-short','train-slow','countdown','countdown-return'}
+assert all(value==guide_demos[key] for key,value in lecture_demos.items() if key in guide_demos)
+countdown_preview=lecture_demos['countdown']
+countdown_return_preview=lecture_demos['countdown-return']
 def slide_python(key):
     slide=ascii_deck.split(f'data-ink-id="w10-ascii-{key}"',1)[1].split('</section>',1)[0]
     return html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',slide,re.S)[1])
 printed_train=subprocess.check_output([sys.executable,'-c',slide_python('loop')],text=True,timeout=3).splitlines()
-moving_train=subprocess.check_output([sys.executable,'-c',slide_python('train-return')],timeout=4).decode()
-assert len(printed_train)==4 and moving_train=='\r'+'\r'.join(printed_train)+'\n'
-assert train_return_preview=={'frames':printed_train,'delay':500}
-assert 'data-ascii-demo="train-return"' in ascii_deck
+assert len(printed_train)==4 and printed_train==lecture_demos['train']['frames'][0:10:3]
+assert ascii_deck.count('data-ascii-demo="train"')==1
+train_slide=ascii_deck.split('data-ink-id="w10-ascii-train"',1)[1].split('</section>',1)[0]
+assert re.findall(r'data-ascii-variant="([^"]+)"',train_slide)==['train','train-short','train-slow']
+train_cli_slide=ascii_deck.split('data-ink-id="w10-ascii-train-cli"',1)[1].split('</section>',1)[0]
+train_cli_commands=html.unescape(re.search(r'<pre data-language="shell"><code>(.*?)</code></pre>',train_cli_slide,re.S)[1])
+train_edits=[line for line in slide_python('train-cli').splitlines() if line and not line.startswith('#')]
+assert train_edits==['from sys import argv','animate_train(int(argv[1]), 0.12)']
+train_cli_source='\n'.join([train_edits[0],slide_python('train').rsplit('\n',1)[0],train_edits[1]])
+assert train_cli_commands=='python3 my_train.py 6\npython3 my_train.py 12'
+for count in (6,12):
+    train_cli_result=subprocess.check_output([sys.executable,'-c',train_cli_source,str(count)],timeout=4).decode()
+    assert train_cli_result=='\r'+'\r'.join(lecture_demos['train']['frames'][:count])+'\n'
 timer_slide=ascii_deck.split('data-ink-id="w10-ascii-timer"',1)[1].split('</section>',1)[0]
 countdown_code=html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',timer_slide,re.S)[1])
 countdown_result=subprocess.check_output([sys.executable,'-c',countdown_code],text=True,timeout=5)
@@ -228,25 +228,24 @@ def practice_solution(key):
     assert '<details><summary>' in slide and '<details open' not in slide
     assert 'Hint' in slide and 'One solution' in slide
     return html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',slide,re.S)[1])
-pulse_result=subprocess.check_output([sys.executable,'-c',practice_solution('try-pulse')],timeout=4).decode()
-assert pulse_preview=={'frames':pulse_result.rstrip('\n').split('\r')[1:],'delay':300}
-assert pulse_preview['frames']==['.','o','O']*2
-assert subprocess.check_output([sys.executable,'-c',practice_solution('try-stairs')],timeout=3)==b'@\n   @\n      @\n'
 assert re.findall(r'animate_train\((\d+), ([\d.]+)\)',practice_solution('try-train'))==[('8','0.12'),('8','0.24')]
-assert '15–35: short demos with three coding pauses' in ascii_agenda
+assert '15–35: animate with sleep() and' in ascii_agenda
 clear='\x1b[2J\x1b[H'
-assert 'w10-ascii-skyline' in ascii_deck and 'w10-ascii-launch' in ascii_deck
+assert 'challenge.html#examples' in arcade_timer_slide
 assert 'data-ascii-play="200"' in timer_slide and 'data-ascii-play="1000"' in timer_slide
 for name,separator,frame_count in [('tiny',clear,12),('spinner','\r',12),('dot','\r',12),('emoji','\r',6),
                                    ('train','\r',18),('route',clear,3),('rain',clear,9),('signal',clear,4),('launch',clear,10)]:
     script=ascii_folder/(name+'.py')
     code=script.read_text().rstrip()
     assert html.escape(code) in ascii_challenge
-    assert (f'data-ascii-demo="{name}"' if name=='tiny' else html.escape('def flight_frame' if name=='launch' else code)) in ascii_deck
+    if name in lecture_demos:
+        assert html.escape(code) in ascii_deck
+    else:
+        assert f'data-ascii-demo="{name}"' not in ascii_deck
     result=subprocess.check_output([sys.executable,str(script)],cwd=tempfile.gettempdir(),timeout=6)
     pictures=result.decode().split(separator)[1:]
     if separator=='\r':pictures[-1]=pictures[-1].rstrip('\n')
-    assert pictures==ascii_payload(ascii_deck)[name]['frames'] and len(pictures)==frame_count
+    assert pictures==guide_demos[name]['frames'] and len(pictures)==frame_count
     if name=='launch':
         assert 'READY' in pictures[0] and 'LIFTOFF' in pictures[1] and 'ORBIT REACHED' in pictures[-1]
         for picture in pictures:
@@ -268,7 +267,7 @@ for name,separator,frame_count in [('tiny',clear,12),('spinner','\r',12),('dot',
     if name=='dot':assert pictures==[' '*i+'.' for i in range(12)]
     if name=='emoji':assert pictures==['🙂','😮','😄']*2
     assert len(set(pictures))>=3
-variants=ascii_payload(ascii_deck)
+variants=lecture_demos
 train_code=(ascii_folder/'train.py').read_text().rstrip().rsplit('\n',1)[0]
 for key,steps,delay in [('train-short',8,0.12),('train-slow',18,0.25)]:
     variant=subprocess.check_output([sys.executable,'-c',train_code+f'\nanimate_train({steps}, {delay})'],timeout=6)

@@ -9,7 +9,7 @@ test('Week 10 ASCII demo plays, steps, and stops on slide change',()=>{
  const dir=path.join(root,'weeks/week-10');
  const deck=fs.readFileSync(path.join(dir,'lecture.html'),'utf8');
  const data={textContent:deck.match(/id="ascii-data">(.*?)<\/script>/s)[1]};
- const rain=JSON.parse(data.textContent).rain;
+ const dot=JSON.parse(data.textContent).dot;
  const picture={},count={};
  const button=(asciiPlay='')=>({dataset:{asciiPlay},addEventListener(type,click){this[type]=click;}});
  const play=button(),step=button(),view=button();
@@ -18,17 +18,17 @@ test('Week 10 ASCII demo plays, steps, and stops on slide change',()=>{
  let tick;
  vm.runInNewContext(fs.readFileSync(path.join(dir,'ascii.js'),'utf8'),{
   document:{getElementById:id=>id==='ascii-data'?data:view,addEventListener(){},
-   querySelectorAll:()=>[{dataset:{asciiDemo:'rain'},querySelectorAll:()=>[play],querySelector:key=>elements[key]}]},
-  setInterval(fn,delay){assert.equal(delay,280);tick=fn;return 1;},
+   querySelectorAll:()=>[{dataset:{asciiDemo:'dot'},querySelectorAll:()=>[play],querySelector:key=>elements[key]}]},
+  setInterval(fn,delay){assert.equal(delay,200);tick=fn;return 1;},
   clearInterval(){tick=null;}
  });
- step.click();assert.equal(picture.textContent,rain.frames[1].trimEnd());
- play.click();assert.equal(picture.textContent,rain.frames[0].trimEnd());
+ step.click();assert.equal(picture.textContent,dot.frames[1].trimEnd());
+ play.click();assert.equal(picture.textContent,dot.frames[0].trimEnd());
  assert.equal(play.disabled,true);
- tick();assert.equal(count.textContent,'02 / 09');
+ tick();assert.equal(count.textContent,'02 / 12');
  view['lecture:slidechange']();assert.equal(tick,null);assert.equal(play.disabled,false);
- play.click();for(let i=1;i<rain.frames.length;i++)tick();
- assert.equal(tick,null);assert.equal(count.textContent,'09 / 09');
+ play.click();for(let i=1;i<dot.frames.length;i++)tick();
+ assert.equal(tick,null);assert.equal(count.textContent,'12 / 12');
 });
 test('Week 10 countdown timing controls replay the same output with different pauses',()=>{
  const dir=path.join(root,'weeks/week-10');

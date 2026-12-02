@@ -8,17 +8,16 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-train-return'
-CHALLENGE_VERSION = '20261203-camera-arguments'
+VERSION = '20261203-ascii-sequence'
+CHALLENGE_VERSION = VERSION
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
-SLIDES = ['camera', 'save', 'run', 'cli-one', 'open', 'spinner', 'timer', 'timer-return', 'spaces', 'dot', 'emoji', 'try-pulse',
-          'character', 'frame', 'loop', 'train-return', 'try-stairs', 'train', 'parameters', 'try-train',
-          'route', 'cli-remix', 'cli-run', 'cli-code', 'cli-challenge', 'challenge', 'feedback', 'share',
-          'rain', 'skyline', 'signal', 'launch']
+SLIDES = ['camera', 'save', 'run', 'cli-one',
+          'timer', 'timer-return', 'spinner', 'dot', 'emoji',
+          'loop', 'train', 'try-train', 'train-cli', 'cli-remix',
+          'challenge', 'share']
 SCRIPTS = ['cat.py', 'cats.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'draw.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
 CAT_CLI_CALLS = ('3', '6')
-DRAW_CLI_CALLS = [('.', '0'), ('*', '4')]
 TRAIN_CALLS = [('train', 18, 0.12), ('train-short', 8, 0.12), ('train-slow', 18, 0.25)]
 SPEC = dict(title='ASCII Studio', title_ja='ASCIIスタジオ', date='2026-12-03', due=DUE, slides=SLIDES)
 GOAL = (
@@ -240,19 +239,9 @@ def build(root: Path, c):
     demos.update(tiny=frames(tiny, '\x1b[2J\x1b[H'), signal=frames(signal, '\x1b[2J\x1b[H'),
                  launch=frames(launch, '\x1b[2J\x1b[H'))
     demos.update(spinner=frames(spinner, '\r'), dot=frames(dot, '\r'), emoji=frames(emoji, '\r'))
-    frame_def = train[train.index('# 空白'):train.index('# 1コマずつ')].rstrip()
+    frame_def = train[train.index('# 空白'):train.index('\n\ndef animate_train')]
     one_frame = frame_def + '\n\n# 同じ関数に違う値を渡して表示\nprint(train_frame(0))\nprint(train_frame(6))'
     frame_loop = frame_def + '\n\n# 位置を変えて、1コマずつ別の行に表示\nfor position in range(0, 10, 3):\n    print(train_frame(position))'
-    train_return = 'from time import sleep\n\n' + frame_def + r'''
-
-# 同じ位置を使い、1コマずつ同じ行を描き直す
-for position in range(0, 10, 3):
-    frame = train_frame(position)
-    print("\r" + frame, end="", flush=True)
-    sleep(0.5)
-
-print()'''
-    train_return_preview = frames(train_return, '\r')
     one_dot = 'print(".")\nprint("🙂")'
     dots = 'print("." * 5)\nprint(" " * 4 + ".")'
     draw_def = draw_cli.split('\n\n')[1]
@@ -281,26 +270,13 @@ for number in [3, 2, 1]:
 
 print("\rGO!")'''
     countdown_return_preview = frames(countdown_return, '\r')
-    pulse = r'''from time import sleep
-
-# 3つの記号を同じ場所で2周
-for symbol in [".", "o", "O"] * 2:
-    print("\r" + symbol, end="", flush=True)
-    sleep(0.3)
-
-print()'''
-    pulse_preview = frames(pulse, '\r')
-    stairs = draw_def + '\n\n# 記号の位置を0、3、6に変える\nfor position in range(0, 7, 3):\n    print(draw("@", position))'
-    stairs_output = output(stairs)
     train_answer = '# 8コマ、元の速さ\nanimate_train(8, 0.12)\n\n# 同じ距離、待ち時間は2倍\nanimate_train(8, 0.24)'
-    draw_commands = '\n'.join(f'python3 draw.py "{symbol}" {position}' for symbol, position in DRAW_CLI_CALLS)
-    draw_cli_output = ''.join(subprocess.check_output([sys.executable, str(dest/'draw.py'), *args], text=True, timeout=10)
-                              for args in DRAW_CLI_CALLS)
+    train_cli_edits = '# 先頭に追加\nfrom sys import argv\n\n# 最後の1行を置き換える\nanimate_train(int(argv[1]), 0.12)'
+    train_cli_commands = 'python3 my_train.py 6\npython3 my_train.py 12'
     spin_steps = 'for symbol in ["|", "/", "-", "\\\\"]:\n    print(symbol)'
     skyline_output = output(skyline)
     examples = [(one_dot, output(one_dot)), (dots, output(dots)), (spin_steps, output(spin_steps)),
                 (character, character_output), (one_frame, output(one_frame)), (frame_loop, output(frame_loop)), (skyline, skyline_output)]
-    launch_code = launch[launch.index('def flight_frame'):launch.index('\n\nfor step')]
     bi, p = c.bi, c.p
     heading = lambda ja, en: '<h2>'+bi(ja, en)+'</h2>'
     cmd = c.code_html(COMMANDS, language='shell')
@@ -356,7 +332,8 @@ print()'''
             hidden = ' hidden' if index else ''
             choices.append(f'<button type="button" data-arcade-round="{minutes * 60}"{current}>'
                            f'<span>{bi(*label)}</span><strong>{minutes:02d}:00</strong></button>')
-            details.append(f'<div data-arcade-instructions{hidden}>{p(*instructions,"ascii-caption")}</div>')
+            roles = p(*ARCADE_TEAM_ROLES, 'ascii-caption') if index == 2 else ''
+            details.append(f'<div data-arcade-instructions{hidden}>{p(*instructions,"ascii-caption")}{roles}</div>')
         return ('<div class="arcade-timeline ascii-argument-grid" data-arcade-timer>'
                 '<div><div class="arcade-rounds" role="group" aria-label="Rounds / ラウンド">'
                 +''.join(choices)+'</div>'+''.join(details)+'</div>'
@@ -377,10 +354,6 @@ print()'''
         +links([('challenge.html#camera','Mac・Windowsでの実行手順','Mac and Windows setup')])
         +'</div><figure class="camera-opening-frame"><pre class="ascii-output" data-no-copy>'+html.escape(camera_preview)+'</pre>'
         +'<figcaption>'+bi('サンプル出力（カメラなし）','Sample output (no camera)')+'</figcaption></figure></div>', 'camera-opening')
-    add('open','回る、動く、表情が変わる','A spinner, a dot, an emoji',
-        demo('tiny','opening')
-        +p('猫は一度に並んで出てきた。同じ場所を何度も描き直すとどうなる？',
-           'The cats appeared all at once. What if we redraw the same spot over time?','ascii-caption'), 'curtain')
     add('save','最初の .py：ターミナルの猫','Your first .py: a terminal cat',
         p(*SAVE,'ascii-caption')+c.code_html(cat), 'code')
     add('run','ターミナルで猫を呼ぶ','A cat at the command line',
@@ -388,13 +361,10 @@ print()'''
         +p('<code>input()</code> は入力を待つ。<code>int()</code> は入力された文字を整数に変える。<code>*</code> で猫の顔をその回数だけ並べる。',
            '<code>input()</code> waits for you to type. <code>int()</code> turns the answer into a whole number. <code>*</code> repeats the cat face that many times.','ascii-caption')
         +'<details><summary>'+bi('うまく動かないとき','If it doesn’t run')+'</summary>'+p(*FIX)+'</details>', 'command')
-    add('spaces','ドットはどこに出る？','Where will the dot land?',
-        c.code_html(one_dot,output(one_dot))+c.code_html(dots,output(dots))
-        +p('文字 × 数は繰り返し。空白も1文字。2つ目のコードは、何でドットを右に動かしている？',
-           'A string times a number repeats it. A space is a character too. In the second example, what moves the dot to the right?','ascii-caption'), 'code')
     add('spinner','4文字で回転','Four characters make a spinner',
-        demo('spinner','single')+c.code_html(spinner)+p(*SPIN_HINT,'ascii-caption')
-        +p('<code>spinner.py</code> として保存。まず記号を一つ変えて実行。','Save as <code>spinner.py</code>. Change one symbol and run it.','ascii-caption')+note, 'example')
+        demo('spinner','single')+c.code_html(spinner)
+        +p('<code>symbols * 3</code> で4つの記号を3周。カウントダウンと同じように、同じ場所の文字を入れ替える。',
+           '<code>symbols * 3</code> cycles through the four characters three times. Like the countdown, each character replaces the one before it.','ascii-caption')+note, 'example')
     add('timer','sleep()：カウントダウン','sleep(): A countdown',
         c.code_html(countdown)
         +demo('countdown','countdown',(1000,200),example=countdown_preview)
@@ -416,83 +386,39 @@ print()'''
         +p('<code>dot.py</code> として保存。<code>range(5)</code> にすると、どこで止まる？','Save as <code>dot.py</code>. Where does it stop if you use <code>range(5)</code>?','ascii-caption')+note, 'example')
     add('emoji','同じ場所、違う表情','One spot, changing faces',
         demo('emoji','single')+c.code_html(emoji)+p(*EMOJI_HINT,'ascii-caption')
-        +p('<code>emoji.py</code> として保存。最後に出したい表情を選んで実行。','Save as <code>emoji.py</code>. Choose which face should appear last, then run it.','ascii-caption')+note, 'example')
-    add('try-pulse','3分：点の大きさを変える','3 minutes: A pulsing dot',
-        p('下の動きを作ろう。<code>.</code>、<code>o</code>、<code>O</code> を同じ場所に順に表示。0.3秒ごとに切り替え、2周で止める。',
-          'Recreate the preview. Show <code>.</code>, <code>o</code>, and <code>O</code> in the same spot. Switch every 0.3 seconds and stop after two cycles.','lesson-lead')
-        +demo('pulse','single',example=pulse_preview)
-        +practice_feedback(('スピナーか絵文字のコードから始めて、リストと待ち時間を変えてみよう。',
-                             'Start with the spinner or emoji code. Change the list and the pause.'), pulse), 'challenge')
-    add('character','記号と位置を変える関数','One function, two controls',
-        c.code_html(character,character_output)
-        +p('<code>symbol</code> は記号、<code>position</code> は手前の空白の数。まず位置だけ、次に記号だけを変える。',
-           '<code>symbol</code> sets what to draw. <code>position</code> sets how many spaces go before it. The calls change the position first, then the symbol.','ascii-caption')
-        +p('予想：<code>draw("+", 2)</code> で何が返る？','Predict: What will <code>draw("+", 2)</code> return?','ascii-caption'), 'code')
-    add('frame','空白の数で列車を置く','Spaces place the train',
-        c.code_html(one_frame,output(one_frame))+p('列車の形は固定。<code>position</code> に <code>0</code> や <code>6</code> を渡すと、<code>return</code> がその位置の列車を文字列で返す。',
-                                                 'This time the train’s shape stays fixed. Pass <code>0</code> or <code>6</code> to <code>position</code>, and <code>return</code> gives back the train at that position as a string.','ascii-caption'), 'code')
-    add('loop','ループで位置を変える','The loop changes the position',
-        c.code_html(frame_loop,output(frame_loop))+p('関数は1コマを作る。for は位置を変えて、同じ関数を何度も呼ぶ。まず別々の行に描いてみよう。',
-                                                     'The function makes one frame. The loop calls it with a new position each time. First, print each frame on a separate line.','ascii-caption'), 'code')
-    add('train-return',r'\r で列車が動く',r'The train moves with \r',
-        c.code_html(train_return)+demo('train-return','compact',example=train_return_preview)
-        +p(r'前のスライドと同じ4コマ。<code>\r</code> で行頭に戻り、<code>end=""</code> で改行せずに上書きする。',
-           r'The same four frames as the previous slide. <code>\r</code> returns to the start of the line, and <code>end=""</code> keeps the next frame on that line.','ascii-caption')
+        +p('<strong>3分：</strong> <code>emoji.py</code> として保存。表情を一つ選び直し、<code>sleep()</code> の秒数も変えて実行。',
+           '<strong>3 minutes:</strong> Save as <code>emoji.py</code>. Swap one face and change the pause. Run it in your terminal.','ascii-caption')+note, 'example')
+    add('loop','関数で列車の1コマを作る','One function draws a train frame',
+        c.code_html(frame_loop,output(frame_loop))
+        +p('ドットを列車の文字列に変える。<code>train_frame(position)</code> は1コマを返し、<code>for</code> が位置を変えて何度も呼ぶ。まず別々の行で比べる。',
+           'Replace the dot with a train. <code>train_frame(position)</code> returns one frame, and the loop calls it at different positions. Compare the frames on separate lines first.','ascii-caption'), 'code')
+    add('train',r'\r で列車を動かす',r'The train moves with \r',
+        c.code_html(train)+demo('train','compact',variants=train_calls)
+        +p(r'<code>\r</code> で同じ行を描き直す。<code>animate_train(steps, delay)</code> の <code>steps</code> はコマ数、<code>delay</code> は待ち時間。ボタンで一方だけ変えてみよう。',
+           r'<code>\r</code> redraws the line. In <code>animate_train(steps, delay)</code>, <code>steps</code> sets the frame count and <code>delay</code> sets the pause in seconds. Try changing one at a time.','ascii-caption')
         +note, 'example')
-    add('try-stairs','3分：@ の階段','3 minutes: A staircase of @ signs',
-        p('さっきの <code>draw(symbol, position)</code> を <code>for</code> ループで呼び出して、この3行を作ろう。関数の中身は変えない。',
-          'Use one <code>for</code> loop with the <code>draw(symbol, position)</code> function from earlier to print these three lines. Keep the function itself unchanged.','lesson-lead')
-        +'<div class="ascii-preview"><pre class="ascii-output">'+html.escape(stairs_output.rstrip('\n'))+'</pre></div>'
-        +p('できたら、位置はそのままで <code>@</code> を <code>*</code> に変える。','Once it works, change <code>@</code> to <code>*</code> without changing the positions.','ascii-caption')
-        +practice_feedback(('空白は0、3、6個。<code>range(0, 7, 3)</code> はこの3つの数を作る。',
-                             'The three lines start with 0, 3, and 6 spaces. <code>range(0, 7, 3)</code> gives those three numbers.'), stairs), 'challenge')
-    add('train','列車を動かす関数','A function that moves the train',
-        demo('train','compact')+c.code_html(train)+p(*TRAIN_HINT,'ascii-caption')
-        +p('動いているプログラムを止めるには Ctrl+C。','Press Ctrl+C in the terminal to stop a running script.','ascii-caption')+note, 'example')
-    add('parameters','短くする？ ゆっくりにする？','Shorter run or slower train?',
-        demo('train','calls',variants=train_calls)+p(*PARAMETER_HINT,'ascii-caption')
-        +p('train.py に保存して実行。最後の呼び出しだけを変えて、ターミナルでも比べよう。',
-           'Save the previous example as train.py and run it. Edit only the call at the bottom and compare in the terminal.','ascii-caption')+note, 'timing')
     add('try-train','2分：同じ距離を半分の速さで','2 minutes: Same route, half the speed',
-        p('<code>train.py</code> の最後の呼び出しだけを変える。まず元の速さで8コマ。次に、同じ8コマを半分の速さで走らせよう。',
-          'Change only the last call in <code>train.py</code>. First run 8 frames at the original speed. Then run the same 8 frames at half the speed.','lesson-lead')
-        +p('1回目の見本','Target for the first run','ascii-caption')+demo('train-short','single')
+        p('前のコードを <code>train.py</code> として保存。最後の呼び出しだけを変え、ターミナルで8コマを元の速さと半分の速さで走らせよう。',
+          'Save the previous example as <code>train.py</code>. Edit only the last call and run 8 frames in your terminal, first at the original speed and then at half speed.','lesson-lead')
         +practice_feedback(('速度を半分にするには、1コマの待ち時間をどう変える？',
                              'What should happen to the pause between frames if you want half the speed?'), train_answer), 'challenge')
-    add('route','次はどの停留所？','What’s the next stop?',
-        demo('route','compact')+c.code_html(route)+p(*ROUTE_HINT,'ascii-caption')+note, 'example')
     add('cli-one','引数を1つ：猫は何匹？','One argument: How many cats?',
         '<div class="ascii-argument-grid"><div>'
         +c.code_html(cats_cli)+p(*CAT_CLI_HINT,'ascii-caption')
         +'</div><div>'+c.code_html(cats_commands,cats_output,language='shell')
         +p(*CAT_CLI_TRY,'ascii-caption')+p(*CLI_WINDOWS,'ascii-caption')+'</div></div>', 'command')
+    add('train-cli','コマ数をコマンドから渡す','Frame count from the terminal',
+        p('<code>train.py</code> をコピーして <code>my_train.py</code> にする。<code>cats.py</code> と同じ <code>argv[1]</code> を使い、変えるのは2か所だけ。',
+          'Copy <code>train.py</code> to <code>my_train.py</code>. Use <code>argv[1]</code> just as in <code>cats.py</code>. Only two lines need to change.','lesson-lead')
+        +'<div class="ascii-argument-grid"><div>'+c.code_html(train_cli_edits)
+        +'</div><div>'+c.code_html(train_cli_commands,language='shell')
+        +p('コードを編集し直さず、コマンドの数字だけでコマ数が変わる。','The number in the command changes the frame count. No need to edit the script between runs.','ascii-caption')
+        +p(*CLI_WINDOWS,'ascii-caption')+'</div></div>', 'command')
     add('cli-remix', *CLI_REMIX_TITLE, cli_remix(), 'challenge')
-    add('cli-run','引数を2つ：記号と位置','Two arguments: Symbol and position',
-        c.code_html(draw_commands,draw_cli_output,language='shell')
-        +p('<code>draw.py</code> の後ろに「記号」「位置」を順に書く。ファイルを開き直さずに、コマンドだけで絵を変えられる。',
-           'Type the symbol and position after <code>draw.py</code>. Change the command to change the drawing without editing the file.','ascii-caption')
-        +p(*CLI_WINDOWS,'ascii-caption'), 'command')
-    add('cli-code','コマンドの値を関数へ','From the command to the function',
-        c.code_html(draw_cli)
-        +p('<code>argv[0]</code> はファイル名、<code>argv[1]</code> は記号、<code>argv[2]</code> は位置。ターミナルから届く値は文字列なので、位置だけ <code>int()</code> で整数にする。',
-           '<code>argv[0]</code> is the file name, <code>argv[1]</code> is the symbol, and <code>argv[2]</code> is the position. Arguments arrive as text. <code>int()</code> turns the position into a number before we pass it to <code>draw()</code>.','ascii-caption'), 'code')
-    add('cli-challenge', *CLI_DRAW_TITLE,
-        c.list_html(CLI_CHALLENGE)+p(*CLI_WINDOWS,'ascii-caption')
-        +links([('challenge.html#cli-challenge','コードと手順','Code and instructions')]), 'challenge')
-    add('rain','屋根はそのまま、雨だけ動く','A still roof, moving rain',
-        demo('rain','compact')+c.code_html(rain)+p(*RAIN_HINT,'ascii-caption')+note, 'example')
-    add('skyline','高さのリストで街を描く','A skyline from a list of heights',
-        c.code_html(skyline,skyline_output)+p(*SKYLINE_HINT,'ascii-caption'), 'code')
-    add('signal','同じ絵、違う状態','One picture, changing states',
-        demo('signal','compact')+c.code_html(signal)+p(*SIGNAL_HINT,'ascii-caption')+note, 'example')
-    add('launch','ロケットの1コマは何行？','How does the rocket get into each frame?',
-        demo('launch','wide')+c.code_html(launch_code)+p(*LAUNCH_HINT,'ascii-caption')+note
-        +links([('challenge.html#launch','ロケットの全コード','Full rocket script')]), 'example')
     add('challenge','Terminal Arcade：進行','Terminal Arcade timeline',
         arcade_timer()
-        +links([('challenge.html#make','チャレンジの手順・コード例','Challenge instructions and examples')]), 'challenge')
-    add('feedback','3人チームで1本を改良','Three people, one script',
-        c.list_html(ARCADE_TEAM_STEPS)+p(*ARCADE_TEAM_ROLES,'ascii-caption'), 'challenge')
+        +links([('challenge.html#make','チャレンジの手順','Challenge instructions'),
+                ('challenge.html#examples','作品づくりの参考例','Example scripts')]), 'challenge')
     add('share','15分：Terminal Arcade 上映会','15 minutes: Terminal Arcade showcase',
         p(*ARCADE_SHOW,'lesson-lead')+c.code_html(ARCADE_SHOW_COMMANDS,language='shell')
         +p(*ARCADE_SHOW_EXAMPLE,'ascii-caption')
@@ -511,12 +437,12 @@ print()'''
     head += '<link rel="stylesheet" href="../../assets/slide-annotations.css"><script src="../../assets/slide-annotations.js" defer></script><script src="../../assets/slide-swipe.js" defer></script>'
     head += f'<script src="../week-07/hackathon.js?v={VERSION}" defer></script>'
     assert set(slides) == set(SLIDES)
+    lecture_demos = {key: demos[key] for key in ('spinner','dot','emoji','train','train-short','train-slow')}
+    lecture_demos.update({'countdown': countdown_preview, 'countdown-return': countdown_return_preview})
     c.write(dest/'lecture.html',head+ascii_assets(VERSION)+f'</head><body class="lecture-page course-deck ascii-week" data-week="10" data-release="{RELEASE}">'
             +header+'<main><div id="slides-view" class="view">'+nav+'<div class="slide-stage">'+''.join(slides[key] for key in SLIDES)+'</div></div></main>'
             +'<script type="application/json" id="lesson-data">{}</script>'
-            +demo_data({**demos, 'pulse': pulse_preview, 'countdown': countdown_preview,
-                        'countdown-return': countdown_return_preview,
-                        'train-return': train_return_preview})+'</body></html>\n')
+            +demo_data(lecture_demos)+'</body></html>\n')
 
     body = p(*BRIEF)+'<section id="camera">'+heading('ASCIIカメラのデモ','ASCII camera demo')
     body += p('授業のオープニング用。課題にはカメラも追加パッケージも不要。',
@@ -634,8 +560,8 @@ print()'''
     for key,value in values.items():
         front = re.sub(r'^'+key+r':.*$',key+': '+value,front,flags=re.M) if re.search(r'^'+key+r':',front,re.M) else front+'\n'+key+': '+value
     sections = [
-        ('Lecture Flow', ('0–15分：ASCIIカメラのデモ、自分の.pyを作って実行。15–35分：短いデモと3回のミニ演習（関数・引数・ループ）、35–40分：コマンドラインのミニチャレンジ、40–60分：個人制作、60–68分：3人で試して1本選ぶ、68–80分：チームで改良、80–95分：上映、95–100分：最終作品のアイデア。',
-                          '0–15 min: see the live ASCII camera, then create and run your first .py file. 15–35: short demos with three coding pauses. 35–40: command-line mini-challenge. 40–60: solo build. 60–68: playtest in groups of three and pick one script. 68–80: team remix. 80–95: Arcade showcase. 95–100: final project idea.')),
+        ('Lecture Flow', (r'0–15分：ASCIIカメラと最初の .py。15–35分：sleep() と \r で動かす。絵文字を改造して、関数とループで列車を動かす。35–40分：引数でアニメを変える。40–60分：個人制作、60–68分：3人で試して1本選ぶ、68–80分：チームで改良、80–95分：上映、95–100分：最終作品のアイデア。',
+                          r'0–15 min: ASCII camera and your first .py script. 15–35: animate with sleep() and \r, remix the emoji, then build the train with a function and a loop. 35–40: command-line mini-challenge. 40–60: solo build. 60–68: playtest in groups of three and pick one script. 68–80: team remix. 80–95: Arcade showcase. 95–100: final project idea.')),
         ('In-Class Notebook', ('cat.py を3行で作り、ターミナルで実行。入力した数だけ猫が並ぶ。次はスピナー・ドット・絵文字を動かし、train.py の関数でコマ数と速さを変える。',
                                'Type and run a three-line cat.py in the terminal. Enter a number to see that many cats. Next, build small animations and change the train’s frame count and speed with function arguments.')),
         ('In-Class Challenge', BRIEF),

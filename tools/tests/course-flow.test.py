@@ -92,13 +92,13 @@ ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
 ascii_payload=lambda page:json.loads(re.search(r'<script type="application/json" id="ascii-data">(.*?)</script>',page,re.S)[1])
 for page in (ascii_deck,ascii_challenge,ascii_agenda):
     assert not re.search(r'budget_tool|student-menu|challenge-starter\.ipynb',page)
-    assert '2026-12-03T12:00:00+09:00' in page and 'ascii.py' in page
+    assert '2026-12-03T12:00:00+09:00' in page
 assert 'id="first-file"' in ascii_challenge and 'id="homework"' in ascii_challenge
-assert 'id="feedback"' in ascii_challenge and '60–70: partner feedback. 70–75: revise.' in ascii_agenda
+assert '40–55: solo build. 55–63: playtest in groups of three and pick one script. 63–75: team remix. 75–90: Arcade showcase.' in ascii_agenda
 contents=re.search(r'<nav class="ascii-contents"[^>]*>(.*?)</nav>',ascii_challenge,re.S)[1]
 anchors=re.findall(r'href="#([^"]+)"',contents)
 assert anchors==['camera','first-file','examples','spinner','dot','emoji','train','route','tiny','rain','skyline','signal',
-                 'launch','cli-challenge','make','feedback','homework']
+                 'launch','cli-challenge','make','feedback','showcase','homework']
 assert all(ascii_challenge.count(f'id="{anchor}"')==1 for anchor in anchors)
 camera_slide=ascii_deck.split('data-ink-id="w10-ascii-camera"',1)[1].split('</section>',1)[0]
 camera_sample=subprocess.check_output([sys.executable,str(ascii_folder/'camera.py'),'--preview'],text=True,timeout=4).strip('\n')
@@ -152,13 +152,18 @@ run_draw=lambda *args: subprocess.check_output([sys.executable,str(draw_script),
 assert run_draw('.', '0')+run_draw('*', '4')==cli_output=='.\n    *\n'
 assert run_draw('@', '0')=='@\n' and run_draw('@', '6')=='      @\n'
 assert run_draw().startswith('Usage:') and run_draw('@', 'x').startswith('Usage:')
-for section in (ascii_challenge.split('id="make"',1)[1].split('</section>',1)[0],
-                ascii_challenge.split('id="homework"',1)[1].split('</section>',1)[0],
-                ascii_agenda.split('## Take-Home Assignment',1)[1]):
+homework_section=ascii_challenge.split('id="homework"',1)[1].split('</section>',1)[0]
+for section in (homework_section,ascii_agenda.split('## Take-Home Assignment',1)[1]):
     assert 'at least one function parameter' in section and 'two values for that same parameter' in section
+    assert 'Homework is individual' in section and 'ascii.py to UNIPA' in section
+assert 'Call your function in a for loop' in homework_section
 for page in (ascii_deck,ascii_challenge):
-    assert '10 minutes: Try it with a partner' in page
-    assert page.count('<strong>4 min:</strong>')==2 and page.count('<strong>2 min:</strong>')==1
+    assert '15 minutes to make a short ASCII piece on your own' in page and 'small remix of <code>dot.py</code>' in page
+    assert 'In teams of three, everyone runs their own script' in page and 'Improve just that one script' in page
+    assert '<strong>8 min:</strong>' in page and '<strong>12 min:</strong>' in page
+    assert 'One minute per team. Run the same script twice' in page and 'two values for the same argument' in page
+    assert 'python3 arcade.py 6\npython3 arcade.py 12' in page and 'Homework is individual' in page
+    assert '10 minutes: Try it with a partner' not in page
 common_demos=ascii_payload(ascii_deck)
 pulse_preview=common_demos.pop('pulse')
 countdown_preview=common_demos.pop('countdown')

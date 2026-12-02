@@ -12,13 +12,13 @@
 .course-deck .ascii-curtain .ascii-caption { color: #b6c9c7; margin: 1.4rem 0 0; }
 .course-deck .ascii-camera-opening { background: #12252d; color: #d5f2da; }
 .course-deck .ascii-camera-opening h1 { font-size: clamp(2rem, 4.8vw, 4.7rem); margin: 0 0 1.2rem; }
-.camera-opening-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3rem); align-items: start; }
+.camera-opening-grid, .ascii-argument-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3rem); align-items: start; }
 .course-deck .ascii-camera-opening .ascii-caption { color: #c4d6d0; }
 .course-deck .ascii-camera-opening .lesson-links a { color: #d5f2da; }
 .camera-opening-frame { margin: 0; color: #b7f4ac; background: #0b161d; }
 .ascii-week .camera-opening-frame .ascii-output { font-size: clamp(.5rem, 1.28vw, 1rem); line-height: 1.13; overflow: auto; min-width: 0; }
 .camera-opening-frame figcaption { padding: 0 .8rem .55rem; font-size: .75rem; color: #c4d6d0; }
-@media (max-width: 46rem) { .camera-opening-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 46rem) { .camera-opening-grid, .ascii-argument-grid { grid-template-columns: minmax(0, 1fr); } }
 .ascii-preview {
   position: relative;
   overflow: auto;

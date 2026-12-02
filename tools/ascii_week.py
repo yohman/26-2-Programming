@@ -8,15 +8,16 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-ascii-live-type'
+VERSION = '20261203-ascii-one-arg'
 CHALLENGE_VERSION = VERSION
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
 SLIDES = ['camera', 'save', 'run', 'open', 'spinner', 'timer', 'spaces', 'dot', 'emoji', 'try-pulse',
           'character', 'frame', 'loop', 'try-stairs', 'train', 'parameters', 'try-train',
-          'route', 'cli-run', 'cli-code', 'cli-challenge', 'challenge', 'feedback', 'share',
+          'route', 'cli-one', 'cli-run', 'cli-code', 'cli-challenge', 'challenge', 'feedback', 'share',
           'rain', 'skyline', 'signal', 'launch']
-SCRIPTS = ['cat.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'draw.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
+SCRIPTS = ['cat.py', 'cats.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'draw.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
+CAT_CLI_CALLS = ('3', '6')
 DRAW_CLI_CALLS = [('.', '0'), ('*', '4')]
 TRAIN_CALLS = [('train', 18, 0.12), ('train-short', 8, 0.12), ('train-slow', 18, 0.25)]
 SPEC = dict(title='ASCII Studio', title_ja='ASCIIスタジオ', date='2026-12-03', due=DUE, slides=SLIDES)
@@ -67,6 +68,14 @@ CAT_TRY = (
 CLI_WINDOWS = (
     'Windowsでは <code>python3</code> の代わりに <code>python</code> を使う。',
     'On Windows, use <code>python</code> in place of <code>python3</code>.',
+)
+CAT_CLI_HINT = (
+    '<code>cats.py</code> として保存。<code>argv[1]</code> はファイル名の後ろに書いた最初の値。<code>int()</code> で整数にする。',
+    'Save as <code>cats.py</code>. <code>argv[1]</code> reads the first value after the filename. <code>int()</code> turns it into a whole number.',
+)
+CAT_CLI_TRY = (
+    '<code>input()</code> と違って、実行する前に数を渡す。コードは変えず、コマンドの数だけ変えてみよう。',
+    'With <code>input()</code>, you type the number after the program starts. Here you put it in the command. Change the number and run again.',
 )
 CLI_CHALLENGE = [
     ('コードを <code>draw.py</code> として保存し、<code>python3 draw.py "@" 0</code> を実行する。',
@@ -167,15 +176,19 @@ def frames(source, separator, *, delay_seconds=None):
 
 def build(root: Path, c):
     dest = root/'weeks/week-10'
-    cat, tiny, spinner, dot, emoji, draw_cli, train, route, rain, skyline, signal, launch = [
-        (dest/name).read_text(encoding='utf-8').rstrip() for name in SCRIPTS
-    ]
+    scripts = {name: (dest/name).read_text(encoding='utf-8').rstrip() for name in SCRIPTS}
+    cat, cats_cli, tiny, spinner, dot, emoji, draw_cli, train, route, rain, skyline, signal, launch = scripts.values()
     cat_prompt = 'How many cats? '
     cat_answer = '4'
     # A terminal echoes what the student types. Piped input does not.
     cat_result = output(cat, stdin=(cat_answer+'\n').encode('utf-8'))
     assert cat_result.startswith(cat_prompt)
     cat_output = f'{cat_prompt}{cat_answer}\n{cat_result[len(cat_prompt):].rstrip()}\n'
+    cats_commands = '\n'.join(f'python3 cats.py {count}' for count in CAT_CLI_CALLS)
+    cats_output = '\n'.join(
+        subprocess.check_output([sys.executable, str(dest/'cats.py'), count], text=True, timeout=3).rstrip()
+        for count in CAT_CLI_CALLS
+    )
     camera_preview = subprocess.check_output([sys.executable, str(dest/'camera.py'), '--preview'],
                                              text=True, timeout=6).strip('\n')
     train_body, default_call = train.rsplit('\n', 1)
@@ -358,7 +371,12 @@ print()'''
                              'What should happen to the pause between frames if you want half the speed?'), train_answer), 'challenge')
     add('route','次はどの停留所？','What’s the next stop?',
         demo('route','compact')+c.code_html(route)+p(*ROUTE_HINT,'ascii-caption')+note, 'example')
-    add('cli-run','ターミナルから値を渡す','Arguments on the command line',
+    add('cli-one','引数を1つ：猫は何匹？','One argument: How many cats?',
+        '<div class="ascii-argument-grid"><div>'
+        +c.code_html(cats_cli)+p(*CAT_CLI_HINT,'ascii-caption')
+        +'</div><div>'+c.code_html(cats_commands,cats_output,language='shell')
+        +p(*CAT_CLI_TRY,'ascii-caption')+p(*CLI_WINDOWS,'ascii-caption')+'</div></div>', 'command')
+    add('cli-run','引数を2つ：記号と位置','Two arguments: Symbol and position',
         c.code_html(draw_commands,draw_cli_output,language='shell')
         +p('<code>draw.py</code> の後ろに「記号」「位置」を順に書く。ファイルを開き直さずに、コマンドだけで絵を変えられる。',
            'Type the symbol and position after <code>draw.py</code>. Change the command to change the drawing without editing the file.','ascii-caption')
@@ -453,6 +471,10 @@ print()'''
             body += p(*TIME_HINT)
     body += links([('starter-files.zip','サンプル .py（ZIP）','Example scripts (ZIP)')])+'</section>'
     body += '<section id="cli-challenge">'+heading('5分：コマンドだけで絵を変える','5 minutes: Change the drawing from the terminal')
+    body += '<h3>'+bi('引数を1つ：猫は何匹？','One argument: How many cats?')+'</h3>'
+    body += c.code_html(cats_cli)+p(*CAT_CLI_HINT)+c.code_html(cats_commands,language='shell')
+    body += '<pre class="ascii-hello-output">'+html.escape(cats_output)+'</pre>'+p(*CAT_CLI_TRY)
+    body += '<h3>'+bi('引数を2つ：記号と位置','Two arguments: Symbol and position')+'</h3>'
     body += c.code_html(draw_cli)+c.list_html(CLI_CHALLENGE)+p(*CLI_WINDOWS)+'</section>'
     body += '<section id="make">'+heading('20分：作品を作る','20 minutes: Build your piece')+p(*PITCHES)+c.list_html(REQUIREMENTS)
     body += p('新しい ascii.py を作る。まず関数で1コマを描き、同じ引数に違う値を渡して比べる。最後にループでつなげて、ターミナルから実行する。',
@@ -486,7 +508,7 @@ print()'''
 
     cells = [c.mdcell('# ASCII Studio\n\n授業の提出形式は .py です。スライドとチャレンジページの手順に沿ってターミナルで実行しましょう。\n\nThis notebook is a reference. Save and run your own .py in a terminal for the assignment.')]
     cells += [c.codecell(code,result,i) for i,(code,result) in enumerate(examples,1)]
-    cells += [c.mdcell('## Terminal examples\n\n'+''.join(f'### {name}\n\n```python\n{code}\n```\n\n' for name,code in zip(SCRIPTS,[cat,tiny,spinner,dot,emoji,draw_cli,train,route,rain,skyline,signal,launch])))]
+    cells += [c.mdcell('## Terminal examples\n\n'+''.join(f'### {name}\n\n```python\n{code}\n```\n\n' for name,code in scripts.items()))]
     for name in ['practice.ipynb','week-10-in-class-systems.ipynb']:
         c.notebook(dest/name,cells)
     with zipfile.ZipFile(dest/'starter-files.zip','w') as pack:

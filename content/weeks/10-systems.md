@@ -24,8 +24,8 @@ challenge_title_ja: ASCIIチャレンジ
 EN: 0–15 min: see the live ASCII camera, then create and run your first .py file. 15–35: short demos with three coding pauses. 35–40: command-line mini-challenge. 40–60: build. 60–70: partner feedback. 70–75: revise. 75–90: show-and-tell. 90–100: final project idea.
 JP: 0–15分：ASCIIカメラのデモ、自分の.pyを作って実行。15–35分：短いデモと3回のミニ演習（関数・引数・ループ）、35–40分：コマンドラインのミニチャレンジ、40–60分：制作、60–70分：ペアで感想、70–75分：修正、75–90分：上映、90–100分：最終作品のアイデア。
 ## In-Class Notebook
-EN: Run cat.py to give an ASCII cat three expressions with a for loop. Next, build small animations and change the train’s frame count and speed with function arguments.
-JP: cat.py を実行し、forループで猫の表情を変える。次はスピナー・ドット・絵文字を動かし、train.py の関数でコマ数と速さを変える。
+EN: Type and run a three-line cat.py in the terminal. Enter a number to see that many cats. Next, build small animations and change the train’s frame count and speed with function arguments.
+JP: cat.py を3行で作り、ターミナルで実行。入力した数だけ猫が並ぶ。次はスピナー・ドット・絵文字を動かし、train.py の関数でコマ数と速さを変える。
 ## In-Class Challenge
 EN: Make a text-only scene for a 30-second terminal show-and-tell. Give it a change the audience can spot, in a short animation or a still built by a loop. Use at least one function parameter to control how your character looks, where it appears, or how it moves. Show the difference by passing two values for that same parameter.
 JP: ターミナルで30秒の上映会。文字だけで、自分の場面と、見てわかる変化を作ろう。短いアニメでも、ループで描く一枚絵でもOK。 関数の引数に少なくとも1つ、キャラクターの見た目・位置・動きが変わるものを作る。同じ引数に2通りの値を渡して、違いを見せる。

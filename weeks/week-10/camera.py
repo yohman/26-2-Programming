@@ -5,15 +5,17 @@ from math import hypot, sin, tau
 from time import monotonic
 
 
-# 左から右へ、暗い画素ほど空白に、明るい画素ほど密な記号に対応する。
-RAMP = " .:-=+*#%@"
+# 暗い空白から明るい @ まで、画面上でインクの少ない文字から順に並べる。
+RAMP = " .',:-;~!/o*sXU0AHQ8&$WM#@"
 COLS = 96
+PREVIEW_COLS = 48
+MIN_COLS, MAX_COLS = 24, 192
 CELL_W, CELL_H = 10, 18
 
 
 def level_index(value):
     """Translate brightness from 0 to 255 into an index into RAMP."""
-    return value * (len(RAMP) - 1) // 255
+    return value * len(RAMP) // 256
 
 
 def sample_grid(cols, rows, phase):
@@ -38,18 +40,19 @@ def sample_grid(cols, rows, phase):
             )) for col in range(cols)] for row in range(rows)]
 
 
-def preview():
+def preview(cols=PREVIEW_COLS):
     # ウィンドウを開かず、1コマ分の文字列だけを返す。
+    rows = round(19 * cols / PREVIEW_COLS)
     return "\n".join("".join(RAMP[index] for index in row).rstrip()
-                     for row in sample_grid(48, 19, 0))
+                     for row in sample_grid(cols, rows, 0))
 
 
-def camera_grid(frame, cv, np):
+def camera_grid(frame, cv, np, cols=COLS):
     # 鏡のように左右を反転し、1文字につき1画素まで縮小する。
     # 文字は縦長なので、行数を調整して映像の縦横比を保つ。
     height, width = frame.shape[:2]
-    rows = max(1, round(COLS * height / width * CELL_W / CELL_H))
-    pixels = cv.resize(cv.flip(frame, 1), (COLS, rows), interpolation=cv.INTER_AREA)
+    rows = max(1, round(cols * height / width * CELL_W / CELL_H))
+    pixels = cv.resize(cv.flip(frame, 1), (cols, rows), interpolation=cv.INTER_AREA)
 
     # 明るさで記号を選ぶ。カラー表示用に、縮小後の色も残す。
     # 明るさを掛け算する前に uint16 に変換し、値があふれないようにする。
@@ -98,6 +101,7 @@ def render_grid(grid, bank, np, colors=None):
 
 def show(args, cv, np):
     title = "ASCII CAM  /  " + ("DEMO (no camera)" if args.demo else "LIVE")
+    title += f"  /  {args.width} COLS"
     if args.color:
         title += "  /  COLOR"
 
@@ -108,21 +112,30 @@ def show(args, cv, np):
         if capture is not None and not capture.isOpened():
             raise SystemExit("Could not open the camera. Check permissions or try: python3 camera.py --demo")
         bank = glyph_bank(cv, np)
-        colors = demo_colors(40, COLS, np) if args.demo and args.color else None
-        cv.namedWindow(title, cv.WINDOW_AUTOSIZE)
+        demo_rows = round(40 * args.width / COLS)
+        colors = demo_colors(demo_rows, args.width, np) if args.demo and args.color else None
+
+        # 高解像度でも画面からはみ出しにくいよう、初めは通常の幅に収める。
+        resizable = args.width > COLS
+        cv.namedWindow(title, cv.WINDOW_NORMAL if resizable else cv.WINDOW_AUTOSIZE)
+        fit_window = resizable
 
         # 1コマずつ読み取り、文字に変換して、同じウィンドウに表示する。
         while True:
             elapsed = monotonic() - started
             if args.demo:
-                grid = np.asarray(sample_grid(COLS, 40, elapsed))
+                grid = np.asarray(sample_grid(args.width, demo_rows, elapsed))
             else:
                 ok, frame = capture.read()
                 if not ok or frame is None:
                     raise SystemExit("No camera frame. Close other camera apps or try --demo.")
-                grid, pixels = camera_grid(frame, cv, np)
+                grid, pixels = camera_grid(frame, cv, np, args.width)
                 colors = pixels if args.color else None
-            cv.imshow(title, render_grid(grid, bank, np, colors))
+            image = render_grid(grid, bank, np, colors)
+            if fit_window:
+                cv.resizeWindow(title, COLS * CELL_W, round(image.shape[0] * COLS / args.width))
+                fit_window = False
+            cv.imshow(title, image)
 
             # 短く待ちながらウィンドウを更新し、QやEscで終了する。
             if (cv.waitKey(33) & 255) in (27, ord("q"), ord("Q")):
@@ -151,15 +164,23 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--demo", action="store_true", help="animate a test face without using the camera")
     parser.add_argument("--color", action="store_true", help="color each character using the sampled image")
+    parser.add_argument("--width", type=int, metavar="COLUMNS",
+                        help=f"ASCII columns, {MIN_COLS}–{MAX_COLS} (default: {COLS}; preview: {PREVIEW_COLS})")
     parser.add_argument("--preview", action="store_true", help="print one sample frame without OpenCV")
     parser.add_argument("--device", type=int, default=0, help="camera index (default: 0)")
     parser.add_argument("--seconds", type=float, help="close automatically after this many seconds")
     args = parser.parse_args()
 
+    # 文字数を増やすと細部が見えるが、1コマの描画に時間がかかる。
+    if args.width is not None and not MIN_COLS <= args.width <= MAX_COLS:
+        parser.error(f"--width must be between {MIN_COLS} and {MAX_COLS}")
+
     # テキストの確認だけならOpenCVを読み込まずに終了する。
     if args.preview:
-        print(preview())
+        print(preview(args.width if args.width is not None else PREVIEW_COLS))
         return
+    if args.width is None:
+        args.width = COLS
     try:
         import cv2 as cv
         import numpy as np

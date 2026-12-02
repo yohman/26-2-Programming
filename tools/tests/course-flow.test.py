@@ -1,6 +1,6 @@
 """Verify saved outputs, portable scripts, download bundles and timer behavior."""
 from pathlib import Path
-import ast, contextlib, csv, html, io, json, re, subprocess, sys, tempfile, types, zipfile
+import ast, contextlib, csv, html, io, json, re, runpy, subprocess, sys, tempfile, types, zipfile
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
@@ -108,7 +108,19 @@ assert 'Sample output (no camera)' in camera_slide and 'challenge.html#camera' i
 assert 'href="camera.py" download="camera.py"' in ascii_challenge and 'python3 camera.py --demo' in ascii_challenge
 assert 'viewer.html?file=weeks%2Fweek-10%2Fcamera.py&amp;title=camera.py&amp;return=weeks%2Fweek-10%2Fchallenge.html%23camera' in ascii_challenge
 assert 'python3 camera.py --color' in ascii_challenge and 'python3 camera.py --demo --color' in ascii_challenge
-assert '--color' in subprocess.check_output([sys.executable,str(ascii_folder/'camera.py'),'--help'],text=True,timeout=4)
+assert 'python3 camera.py --width 160' in ascii_challenge and 'python3 camera.py --color --width 160' in ascii_challenge
+camera_command=[sys.executable,str(ascii_folder/'camera.py')]
+camera_help=subprocess.check_output([*camera_command,'--help'],text=True,timeout=4)
+assert '--color' in camera_help and '--width' in camera_help
+camera_detailed=subprocess.check_output([*camera_command,'--preview','--width','160'],text=True,timeout=4)
+assert len(camera_detailed.splitlines())==63 and max(map(len,camera_detailed.splitlines()))>100
+assert camera_detailed.isascii() and len(set(camera_detailed)-{'\n',' '})>=14
+camera_module=runpy.run_path(camera_command[1])
+ramp=camera_module['RAMP']
+levels={camera_module['level_index'](value) for value in range(256)}
+assert ramp.isascii() and len(ramp)==len(set(ramp))==26 and levels==set(range(len(ramp)))
+invalid_width=subprocess.run([*camera_command,'--preview','--width','193'],capture_output=True,text=True,timeout=4)
+assert invalid_width.returncode==2 and 'between 24 and 192' in invalid_width.stderr
 character_slide=ascii_deck.split('data-ink-id="w10-ascii-character"',1)[1].split('</section>',1)[0]
 character_code=re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',character_slide,re.S)[1]
 character_result=re.search(r'<pre class="lesson-output"[^>]*>(.*?)</pre>',character_slide,re.S)[1]
@@ -196,8 +208,12 @@ skyline=subprocess.check_output([sys.executable,str(ascii_folder/'skyline.py')],
 assert len(skyline.splitlines())==7 and skyline.count('[#]')==22
 assert html.escape(skyline.rstrip('\n')) in ascii_challenge
 cat_script=ascii_folder/'cat.py'
-cat_output=subprocess.check_output([sys.executable,str(cat_script)],text=True,timeout=3).rstrip('\n')
-assert cat_output.split('\n\n')==[f' /\\_/\\\n( {eyes} )\n > ^ <' for eyes in ('o o','- -','^ ^')]
+cat_prompt='How many cats? '
+for count in (4,7):
+    result=subprocess.run([sys.executable,str(cat_script)],input=f'{count}\n',
+                          capture_output=True,check=True,text=True,timeout=3)
+    assert result.stdout==cat_prompt+'=^.^= '*count+'\n'
+cat_output=cat_prompt+'4\n'+' '.join(['=^.^=']*4)
 for page in (ascii_deck,ascii_challenge):
     assert html.escape(cat_script.read_text().rstrip()) in page
     assert html.escape(cat_output) in page and 'python3 cat.py' in page and 'python cat.py' in page

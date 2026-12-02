@@ -83,10 +83,10 @@ ascii_deck=(ascii_folder/'lecture.html').read_text()
 manifest=json.loads((ROOT/'tools/course-flow-manifest.json').read_text())
 assert ascii_deck.count(' data-slide data-ink-id=')==next(w['slides'] for w in manifest if w['week']==10)
 ascii_flow=re.findall(r'data-slide data-ink-id="w10-ascii-([^"]+)"',ascii_deck)
-assert ascii_flow[:3]==['camera','save','run']
-assert ascii_flow[3:10]==['open','spinner','timer','spaces','dot','emoji','try-pulse']
-assert ascii_flow[10:25]==['character','frame','loop','try-stairs','train','parameters','try-train','route',
-                        'cli-one','cli-run','cli-code','cli-challenge','challenge','feedback','share']
+assert ascii_flow[:4]==['camera','save','run','cli-one']
+assert ascii_flow[4:12]==['open','spinner','timer','timer-return','spaces','dot','emoji','try-pulse']
+assert ascii_flow[12:27]==['character','frame','loop','try-stairs','train','parameters','try-train','route',
+                         'cli-remix','cli-run','cli-code','cli-challenge','challenge','feedback','share']
 ascii_challenge=(ascii_folder/'challenge.html').read_text()
 ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
 ascii_payload=lambda page:json.loads(re.search(r'<script type="application/json" id="ascii-data">(.*?)</script>',page,re.S)[1])
@@ -137,6 +137,11 @@ assert [
     for count in ('3','6')
 ]==one_arg_output.splitlines()==[' '.join(['=^.^=']*n) for n in (3,6)]
 assert f'<pre class="ascii-hello-output">{html.escape(one_arg_output)}</pre>' in ascii_challenge
+remix_slide=ascii_deck.split('data-ink-id="w10-ascii-cli-remix"',1)[1].split('</section>',1)[0]
+for page in (remix_slide,ascii_challenge):
+    assert 'python3 my_animation.py 6\npython3 my_animation.py 12' in page
+    assert 'Run it twice, changing only the argument' in page
+    assert 'int(argv[1])' in page and 'float(argv[1])' in page
 draw_script=ascii_folder/'draw.py'
 assert all(html.escape(draw_script.read_text().rstrip()) in page for page in (ascii_deck,ascii_challenge))
 cli_slide=ascii_deck.split('data-ink-id="w10-ascii-cli-run"',1)[1].split('</section>',1)[0]
@@ -157,12 +162,19 @@ for page in (ascii_deck,ascii_challenge):
 common_demos=ascii_payload(ascii_deck)
 pulse_preview=common_demos.pop('pulse')
 countdown_preview=common_demos.pop('countdown')
+countdown_return_preview=common_demos.pop('countdown-return')
 assert common_demos==ascii_payload(ascii_challenge)
 timer_slide=ascii_deck.split('data-ink-id="w10-ascii-timer"',1)[1].split('</section>',1)[0]
 countdown_code=html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',timer_slide,re.S)[1])
 countdown_result=subprocess.check_output([sys.executable,'-c',countdown_code],text=True,timeout=5)
 assert countdown_result=='3\n2\n1\nGO!\n'
 assert countdown_preview=={'frames':['3','3\n2','3\n2\n1',countdown_result.rstrip('\n')],'delay':1000}
+return_slide=ascii_deck.split('data-ink-id="w10-ascii-timer-return"',1)[1].split('</section>',1)[0]
+return_code=html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',return_slide,re.S)[1])
+return_result=subprocess.check_output([sys.executable,'-c',return_code],timeout=5)
+assert return_result==b'\r3\r2\r1\rGO!\n'
+assert countdown_return_preview=={'frames':return_result.decode().strip('\r\n').split('\r'),'delay':1000}
+assert 'data-ascii-demo="countdown-return"' in return_slide
 def practice_solution(key):
     slide=ascii_deck.split(f'data-ink-id="w10-ascii-{key}"',1)[1].split('</section>',1)[0]
     assert '<details><summary>' in slide and '<details open' not in slide

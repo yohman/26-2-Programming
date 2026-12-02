@@ -8,13 +8,13 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-ascii-one-arg'
+VERSION = '20261203-ascii-countdown-challenge'
 CHALLENGE_VERSION = VERSION
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
-SLIDES = ['camera', 'save', 'run', 'open', 'spinner', 'timer', 'spaces', 'dot', 'emoji', 'try-pulse',
+SLIDES = ['camera', 'save', 'run', 'cli-one', 'open', 'spinner', 'timer', 'timer-return', 'spaces', 'dot', 'emoji', 'try-pulse',
           'character', 'frame', 'loop', 'try-stairs', 'train', 'parameters', 'try-train',
-          'route', 'cli-one', 'cli-run', 'cli-code', 'cli-challenge', 'challenge', 'feedback', 'share',
+          'route', 'cli-remix', 'cli-run', 'cli-code', 'cli-challenge', 'challenge', 'feedback', 'share',
           'rain', 'skyline', 'signal', 'launch']
 SCRIPTS = ['cat.py', 'cats.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'draw.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
 CAT_CLI_CALLS = ('3', '6')
@@ -77,6 +77,21 @@ CAT_CLI_TRY = (
     '<code>input()</code> と違って、実行する前に数を渡す。コードは変えず、コマンドの数だけ変えてみよう。',
     'With <code>input()</code>, you type the number after the program starts. Here you put it in the command. Change the number and run again.',
 )
+CLI_REMIX_TITLE = ('2分：自分のアニメに引数を1つ', '2 minutes: One argument for your animation')
+CLI_REMIX_PROMPT = (
+    '自分のASCIIアニメを開く。引数を1つ足して、<strong>コマ数</strong>か<strong>速さ</strong>を変えられるようにする。自分の作品がまだなければ <code>dot.py</code> から始めよう。',
+    'Open your own ASCII animation. Add one argument to control <strong>frame count</strong> or <strong>speed</strong>. If you don’t have a script yet, start with <code>dot.py</code>.',
+)
+CLI_REMIX_RUN = (
+    '例はコマ数を変える場合。自分のファイル名に置き換え、コードは変えずに引数だけ変えて2回実行。何が変わった？',
+    'This example changes the frame count. Use your own filename. Run it twice, changing only the argument. What changed?',
+)
+CLI_REMIX_HINT = (
+    '<code>cats.py</code> と同じように <code>from sys import argv</code> を追加。コマ数なら <code>frames = int(argv[1])</code> を <code>range(frames)</code> に使う。速さなら <code>delay = float(argv[1])</code> を <code>sleep(delay)</code> に使い、<code>0.1</code> と <code>0.3</code> を試す。',
+    'Start with <code>from sys import argv</code>, just like in <code>cats.py</code>. For frame count, read <code>frames = int(argv[1])</code> and use <code>range(frames)</code>. For speed, read <code>delay = float(argv[1])</code> and use <code>sleep(delay)</code>. Try <code>0.1</code> and <code>0.3</code> seconds.',
+)
+CLI_REMIX_COMMANDS = 'python3 my_animation.py 6\npython3 my_animation.py 12'
+CLI_DRAW_TITLE = ('3分：記号と位置を変える', '3 minutes: Change the symbol and position')
 CLI_CHALLENGE = [
     ('コードを <code>draw.py</code> として保存し、<code>python3 draw.py "@" 0</code> を実行する。',
      'Save the code as <code>draw.py</code> and run <code>python3 draw.py "@" 0</code>.'),
@@ -225,6 +240,14 @@ print("GO!")'''
     countdown_lines = output(countdown).splitlines()
     countdown_preview = {'frames': ['\n'.join(countdown_lines[:n]) for n in range(1, len(countdown_lines) + 1)],
                          'delay': 1000}
+    countdown_return = r'''from time import sleep
+
+for number in [3, 2, 1]:
+    print(f"\r{number}", end="", flush=True)
+    sleep(1)
+
+print("\rGO!")'''
+    countdown_return_preview = frames(countdown_return, '\r')
     pulse = r'''from time import sleep
 
 # 3つの記号を同じ場所で2周
@@ -287,6 +310,11 @@ print()'''
         return ('<details><summary>'+bi('ヒント','Hint')+'</summary>'+p(*hint)+'</details>'
                 '<details><summary>'+bi('解答例','One solution')+'</summary>'+c.code_html(solution)+'</details>')
 
+    def cli_remix():
+        return (p(*CLI_REMIX_PROMPT, 'lesson-lead')+c.code_html(CLI_REMIX_COMMANDS, language='shell')
+                +p(*CLI_REMIX_RUN, 'ascii-caption')
+                +'<details><summary>'+bi('ヒント','Hint')+'</summary>'+p(*CLI_REMIX_HINT)+'</details>')
+
     note = p('Pythonで実行した出力をブラウザで再生。','The browser replays output captured from Python.','simulation-note')
     add('camera','カメラが文字になる','A camera made of characters',
         '<div class="camera-opening-grid"><div>'
@@ -325,6 +353,14 @@ print()'''
            '<code>from time import sleep</code> imports the function. <code>sleep(1)</code> pauses the program for one second before continuing. Inside the loop, it runs after each number.','ascii-caption')
         +p('<code>0.2 s</code> を押して比較。数字は同じで、待ち時間だけが変わる。',
            'Play it at <code>0.2 s</code>. The numbers stay the same. Only the pause changes.','ascii-caption')
+        +note, 'example')
+    add('timer-return',r'\r：同じ行でカウントダウン',r'\r: A countdown on one line',
+        c.code_html(countdown_return)
+        +demo('countdown-return','single',example=countdown_return_preview)
+        +p(r'<code>\r</code> はカーソルを今の行の先頭に戻す。次の数字が同じ場所に上書きされる。',
+           r'<code>\r</code> moves the cursor back to the start of this line. The next number overwrites the old one.','ascii-caption')
+        +p('<code>end=""</code> で改行せず、<code>flush=True</code> ですぐ表示する。',
+           '<code>end=""</code> skips the newline. <code>flush=True</code> displays the number right away.','ascii-caption')
         +note, 'example')
     add('dot','空白が1つ増えるたびに','One more space moves the dot',
         demo('dot','single')+c.code_html(dot)+p(*DOT_HINT,'ascii-caption')
@@ -376,6 +412,7 @@ print()'''
         +c.code_html(cats_cli)+p(*CAT_CLI_HINT,'ascii-caption')
         +'</div><div>'+c.code_html(cats_commands,cats_output,language='shell')
         +p(*CAT_CLI_TRY,'ascii-caption')+p(*CLI_WINDOWS,'ascii-caption')+'</div></div>', 'command')
+    add('cli-remix', *CLI_REMIX_TITLE, cli_remix(), 'challenge')
     add('cli-run','引数を2つ：記号と位置','Two arguments: Symbol and position',
         c.code_html(draw_commands,draw_cli_output,language='shell')
         +p('<code>draw.py</code> の後ろに「記号」「位置」を順に書く。ファイルを開き直さずに、コマンドだけで絵を変えられる。',
@@ -385,7 +422,7 @@ print()'''
         c.code_html(draw_cli)
         +p('<code>argv[0]</code> はファイル名、<code>argv[1]</code> は記号、<code>argv[2]</code> は位置。ターミナルから届く値は文字列なので、位置だけ <code>int()</code> で整数にする。',
            '<code>argv[0]</code> is the file name, <code>argv[1]</code> is the symbol, and <code>argv[2]</code> is the position. Arguments arrive as text. <code>int()</code> turns the position into a number before we pass it to <code>draw()</code>.','ascii-caption'), 'code')
-    add('cli-challenge','5分：コマンドだけで絵を変える','5 minutes: Change the drawing from the terminal',
+    add('cli-challenge', *CLI_DRAW_TITLE,
         c.list_html(CLI_CHALLENGE)+p(*CLI_WINDOWS,'ascii-caption')
         +links([('challenge.html#cli-challenge','コードと手順','Code and instructions')]), 'challenge')
     add('rain','屋根はそのまま、雨だけ動く','A still roof, moving rain',
@@ -419,7 +456,9 @@ print()'''
     assert set(slides) == set(SLIDES)
     c.write(dest/'lecture.html',head+ascii_assets(VERSION)+f'</head><body class="lecture-page course-deck ascii-week" data-week="10" data-release="{RELEASE}">'
             +header+'<main><div id="slides-view" class="view">'+nav+'<div class="slide-stage">'+''.join(slides[key] for key in SLIDES)+'</div></div></main>'
-            +'<script type="application/json" id="lesson-data">{}</script>'+demo_data(dict(demos, pulse=pulse_preview, countdown=countdown_preview))+'</body></html>\n')
+            +'<script type="application/json" id="lesson-data">{}</script>'
+            +demo_data({**demos, 'pulse': pulse_preview, 'countdown': countdown_preview,
+                        'countdown-return': countdown_return_preview})+'</body></html>\n')
 
     body = p(*BRIEF)+'<section id="camera">'+heading('ASCIIカメラのデモ','ASCII camera demo')
     body += p('授業のオープニング用。課題にはカメラも追加パッケージも不要。',
@@ -470,11 +509,12 @@ print()'''
         if name == 'spinner':
             body += p(*TIME_HINT)
     body += links([('starter-files.zip','サンプル .py（ZIP）','Example scripts (ZIP)')])+'</section>'
-    body += '<section id="cli-challenge">'+heading('5分：コマンドだけで絵を変える','5 minutes: Change the drawing from the terminal')
+    body += '<section id="cli-challenge">'+heading('コマンドラインのミニチャレンジ','Command-line mini-challenges')
     body += '<h3>'+bi('引数を1つ：猫は何匹？','One argument: How many cats?')+'</h3>'
     body += c.code_html(cats_cli)+p(*CAT_CLI_HINT)+c.code_html(cats_commands,language='shell')
     body += '<pre class="ascii-hello-output">'+html.escape(cats_output)+'</pre>'+p(*CAT_CLI_TRY)
-    body += '<h3>'+bi('引数を2つ：記号と位置','Two arguments: Symbol and position')+'</h3>'
+    body += '<h3>'+bi(*CLI_REMIX_TITLE)+'</h3>'+cli_remix()
+    body += '<h3>'+bi(*CLI_DRAW_TITLE)+'</h3>'
     body += c.code_html(draw_cli)+c.list_html(CLI_CHALLENGE)+p(*CLI_WINDOWS)+'</section>'
     body += '<section id="make">'+heading('20分：作品を作る','20 minutes: Build your piece')+p(*PITCHES)+c.list_html(REQUIREMENTS)
     body += p('新しい ascii.py を作る。まず関数で1コマを描き、同じ引数に違う値を渡して比べる。最後にループでつなげて、ターミナルから実行する。',

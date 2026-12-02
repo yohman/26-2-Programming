@@ -7,11 +7,11 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261202-ascii-sleep'
-CHALLENGE_VERSION = '20261202-ascii-contents'
+VERSION = '20261203-ascii-camera'
+CHALLENGE_VERSION = VERSION
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
-SLIDES = ['save', 'run', 'open', 'spinner', 'timer', 'spaces', 'dot', 'emoji', 'try-pulse',
+SLIDES = ['camera', 'save', 'run', 'open', 'spinner', 'timer', 'spaces', 'dot', 'emoji', 'try-pulse',
           'character', 'frame', 'loop', 'try-stairs', 'train', 'parameters', 'try-train',
           'route', 'cli-run', 'cli-code', 'cli-challenge', 'challenge', 'feedback', 'share',
           'rain', 'skyline', 'signal', 'launch']
@@ -57,6 +57,8 @@ FIX = (
     'File not found? Use ls on macOS or dir on Windows to check for cat.py. If you see &gt;&gt;&gt;, type exit() to return to the terminal. If python is unavailable on Windows, try py cat.py.',
 )
 COMMANDS = '# macOS\npython3 cat.py\n\n# Windows\npython cat.py'
+CAMERA_COMMAND = 'python3 camera.py'
+CAMERA_SETUP = 'python3 -m venv .camera-env\nsource .camera-env/bin/activate\npython3 -m pip install "opencv-python<5"\npython3 camera.py'
 CAT_TRY = (
     '<code>eyes</code> のリストに <code>"@ @"</code> を足して、保存してもう一度実行。今度はどんな顔になる？',
     'Add <code>"@ @"</code> to the list of eyes. Save and rerun. What face do you get?',
@@ -168,6 +170,8 @@ def build(root: Path, c):
         (dest/name).read_text(encoding='utf-8').rstrip() for name in SCRIPTS
     ]
     cat_output = output(cat)
+    camera_preview = subprocess.check_output([sys.executable, str(dest/'camera.py'), '--preview'],
+                                             text=True, timeout=6).strip('\n')
     train_body, default_call = train.rsplit('\n', 1)
     train_calls = [(name, f'animate_train({steps}, {delay})') for name, steps, delay in TRAIN_CALLS]
     assert default_call == train_calls[0][1]
@@ -265,12 +269,24 @@ print()'''
                 '<details><summary>'+bi('解答例','One solution')+'</summary>'+c.code_html(solution)+'</details>')
 
     note = p('Pythonで実行した出力をブラウザで再生。','The browser replays output captured from Python.','simulation-note')
+    add('camera','カメラが文字になる','A camera made of characters',
+        '<div class="camera-opening-grid"><div>'
+        +c.code_html(CAMERA_COMMAND,language='shell')
+        +p('手を振ってみる。明るいところと暗いところで、どんな文字が出る？',
+           'Wave a hand in front of the camera. Which characters show up in bright and dark areas?','ascii-caption')
+        +p('<code>python3</code> はPythonを起動。次に書いた <code>camera.py</code> が、Pythonに実行してほしいファイル。',
+           '<code>python3</code> starts Python. <code>camera.py</code> tells it which file to run.','ascii-caption')
+        +links([('challenge.html#camera','デモの準備・カメラなしの実行','Demo setup and no-camera option')])
+        +'</div><figure class="camera-opening-frame"><pre class="ascii-output" data-no-copy>'+html.escape(camera_preview)+'</pre>'
+        +'<figcaption>'+bi('サンプル出力（カメラなし）','Sample output (no camera)')+'</figcaption></figure></div>', 'camera-opening')
     add('open','回る、動く、表情が変わる','A spinner, a dot, an emoji',
         demo('tiny','opening')
         +p('猫は表情を縦に並べた。今度は同じ場所を描き直すとどうなる？',
            'The cat printed one face after another. What happens if you redraw the same spot instead?','ascii-caption'), 'curtain')
     add('save','最初の .py：ターミナルの猫','Your first .py: a terminal cat',
-        c.code_html(*examples[0])+p(*SAVE,'ascii-caption'), 'code')
+        p('さっきと実行方法は同じ。今度は自分で <code>cat.py</code> を作る。',
+          'Same way to run it. This time, write <code>cat.py</code> yourself.','ascii-caption')
+        +c.code_html(*examples[0])+p(*SAVE,'ascii-caption'), 'code')
     add('run','ターミナルで猫を呼ぶ','A cat at the command line',
         p(*RUN)+c.code_html(COMMANDS,cat_output,language='shell')+p(*CAT_TRY,'ascii-caption')
         +p('ターミナルに出すときは <code>print()</code>。<code>print()</code> だけの行は、顔と顔の間に空行を作る。','Use <code>print()</code> to show text in the terminal. An empty <code>print()</code> adds a blank line between faces.','ascii-caption')
@@ -380,7 +396,18 @@ print()'''
             +header+'<main><div id="slides-view" class="view">'+nav+'<div class="slide-stage">'+''.join(slides[key] for key in SLIDES)+'</div></div></main>'
             +'<script type="application/json" id="lesson-data">{}</script>'+demo_data(dict(demos, pulse=pulse_preview, countdown=countdown_preview))+'</body></html>\n')
 
-    body = p(*BRIEF)+'<section id="first-file">'+heading('最初の .py：ターミナルの猫','Your first .py: a terminal cat')+p(*SAVE)+c.code_html(cat)+p(*RUN)+cmd
+    body = p(*BRIEF)+'<section id="camera">'+heading('ASCIIカメラのデモ','ASCII camera demo')
+    body += p('授業のオープニング用。課題にはカメラも追加パッケージも不要。',
+              'This is the opening demo. Students do not need a camera or any packages for the assignment.')
+    body += '<p><a href="camera.py" download="camera.py">'+bi('camera.py をダウンロード','Download camera.py')+'</a></p>'
+    body += p('<code>camera.py</code> を保存したフォルダで、デスクトップ版 <a href="https://pypi.org/project/opencv-python/">OpenCV</a> の入ったPythonを使う。ウィンドウで <kbd>Q</kbd> または <kbd>Esc</kbd> を押すと終了。映像は録画・送信しない。',
+              'Run in the folder containing <code>camera.py</code> with a Python environment that has desktop <a href="https://pypi.org/project/opencv-python/">OpenCV</a>. Press <kbd>Q</kbd> or <kbd>Esc</kbd> in the window to quit. The script does not record or upload video.')
+    body += c.code_html(CAMERA_COMMAND+'\npython3 camera.py --demo  # カメラなし / no camera',language='shell')
+    body += ('<details><summary>'+bi('Macでの初回セットアップ','First-time setup on Mac')+'</summary>'
+             +c.code_html(CAMERA_SETUP,language='shell')
+             +p('カメラの許可が出たら、講義で使うターミナルに許可する。確認先：<a href="https://support.apple.com/en-gb/guide/mac-help/mchlf6d108da/26/mac/26">システム設定 → プライバシーとセキュリティ → カメラ</a>。',
+                'If macOS asks, grant camera access to the terminal you’ll use in class. See <a href="https://support.apple.com/en-gb/guide/mac-help/mchlf6d108da/26/mac/26">System Settings → Privacy &amp; Security → Camera</a>.')+'</details></section>')
+    body += '<section id="first-file">'+heading('最初の .py：ターミナルの猫','Your first .py: a terminal cat')+p(*SAVE)+c.code_html(cat)+p(*RUN)+cmd
     body += '<pre class="ascii-hello-output">'+html.escape(cat_output.rstrip('\n'))+'</pre>'+p(*CAT_TRY)
     body += ('<details><summary>'+bi('うまく動かないとき','If it doesn’t run')+'</summary>'+p(*FIX)
              +p('<a href="https://code.visualstudio.com/docs/python/run">VS Code公式：Pythonを実行する</a>',
@@ -415,6 +442,7 @@ print()'''
     body += p('次の5分で一つ直して、もう一度動かそう。','Use the next five minutes to make one revision and run it again.')+'</section>'
     body += '<section id="homework">'+heading('宿題・提出','Homework and submission')+p(*HOMEWORK)+p(f'締切：{DUE} 23:59 JST',f'Due: {DUE}, 23:59 JST')+'</section>'
     contents = [
+        ('camera','カメラデモ','Camera demo'),
         ('first-file','最初の .py','First .py'),
         ('examples','コード例','Code examples'),
         ('cli-challenge','コマンドライン','Command-line challenge'),
@@ -456,8 +484,8 @@ print()'''
     for key,value in values.items():
         front = re.sub(r'^'+key+r':.*$',key+': '+value,front,flags=re.M) if re.search(r'^'+key+r':',front,re.M) else front+'\n'+key+': '+value
     sections = [
-        ('Lecture Flow', ('0–15分：.pyを作って実行、15–35分：短いデモと3回のミニ演習（関数・引数・ループ）、35–40分：コマンドラインのミニチャレンジ、40–60分：制作、60–70分：ペアで感想、70–75分：修正、75–90分：上映、90–100分：最終作品のアイデア。',
-                          '0–15 min: create and run a .py file. 15–35: short demos with three coding pauses. 35–40: command-line mini-challenge. 40–60: build. 60–70: partner feedback. 70–75: revise. 75–90: show-and-tell. 90–100: final project idea.')),
+        ('Lecture Flow', ('0–15分：ASCIIカメラのデモ、自分の.pyを作って実行。15–35分：短いデモと3回のミニ演習（関数・引数・ループ）、35–40分：コマンドラインのミニチャレンジ、40–60分：制作、60–70分：ペアで感想、70–75分：修正、75–90分：上映、90–100分：最終作品のアイデア。',
+                          '0–15 min: see the live ASCII camera, then create and run your first .py file. 15–35: short demos with three coding pauses. 35–40: command-line mini-challenge. 40–60: build. 60–70: partner feedback. 70–75: revise. 75–90: show-and-tell. 90–100: final project idea.')),
         ('In-Class Notebook', ('cat.py を実行し、forループで猫の表情を変える。次はスピナー・ドット・絵文字を動かし、train.py の関数でコマ数と速さを変える。',
                                'Run cat.py to give an ASCII cat three expressions with a for loop. Next, build small animations and change the train’s frame count and speed with function arguments.')),
         ('In-Class Challenge', tuple(f'{brief} {requirement}' for brief, requirement in zip(BRIEF, CHARACTER_REQUIREMENT))),

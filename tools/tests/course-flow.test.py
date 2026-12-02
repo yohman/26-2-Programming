@@ -83,9 +83,9 @@ ascii_deck=(ascii_folder/'lecture.html').read_text()
 manifest=json.loads((ROOT/'tools/course-flow-manifest.json').read_text())
 assert ascii_deck.count(' data-slide data-ink-id=')==next(w['slides'] for w in manifest if w['week']==10)
 ascii_flow=re.findall(r'data-slide data-ink-id="w10-ascii-([^"]+)"',ascii_deck)
-assert ascii_flow[:2]==['save','run']
-assert ascii_flow[2:9]==['open','spinner','timer','spaces','dot','emoji','try-pulse']
-assert ascii_flow[9:23]==['character','frame','loop','try-stairs','train','parameters','try-train','route',
+assert ascii_flow[:3]==['camera','save','run']
+assert ascii_flow[3:10]==['open','spinner','timer','spaces','dot','emoji','try-pulse']
+assert ascii_flow[10:24]==['character','frame','loop','try-stairs','train','parameters','try-train','route',
                         'cli-run','cli-code','cli-challenge','challenge','feedback','share']
 ascii_challenge=(ascii_folder/'challenge.html').read_text()
 ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
@@ -97,9 +97,15 @@ assert 'id="first-file"' in ascii_challenge and 'id="homework"' in ascii_challen
 assert 'id="feedback"' in ascii_challenge and '60–70: partner feedback. 70–75: revise.' in ascii_agenda
 contents=re.search(r'<nav class="ascii-contents"[^>]*>(.*?)</nav>',ascii_challenge,re.S)[1]
 anchors=re.findall(r'href="#([^"]+)"',contents)
-assert anchors==['first-file','examples','spinner','dot','emoji','train','route','tiny','rain','skyline','signal',
+assert anchors==['camera','first-file','examples','spinner','dot','emoji','train','route','tiny','rain','skyline','signal',
                  'launch','cli-challenge','make','feedback','homework']
 assert all(ascii_challenge.count(f'id="{anchor}"')==1 for anchor in anchors)
+camera_slide=ascii_deck.split('data-ink-id="w10-ascii-camera"',1)[1].split('</section>',1)[0]
+camera_sample=subprocess.check_output([sys.executable,str(ascii_folder/'camera.py'),'--preview'],text=True,timeout=4).strip('\n')
+assert len(camera_sample.splitlines())>=10 and len(set(camera_sample))>=6
+assert html.escape(camera_sample) in camera_slide and 'python3 camera.py' in camera_slide
+assert 'Sample output (no camera)' in camera_slide and 'challenge.html#camera' in camera_slide
+assert 'href="camera.py" download="camera.py"' in ascii_challenge and 'python3 camera.py --demo' in ascii_challenge
 character_slide=ascii_deck.split('data-ink-id="w10-ascii-character"',1)[1].split('</section>',1)[0]
 character_code=re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',character_slide,re.S)[1]
 character_result=re.search(r'<pre class="lesson-output"[^>]*>(.*?)</pre>',character_slide,re.S)[1]

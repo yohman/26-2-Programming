@@ -21,8 +21,8 @@ challenge_title: ASCII challenge
 challenge_title_ja: ASCIIチャレンジ
 ---
 ## Lecture Flow
-EN: 0–15 min: create and run a .py file. 15–40: functions, arguments, and loops. 40–60: build. 60–70: partner feedback. 70–75: revise. 75–90: show-and-tell. 90–100: final project idea.
-JP: 0–15分：.pyを作って実行、15–40分：関数・引数・ループ、40–60分：制作、60–70分：ペアで感想、70–75分：修正、75–90分：上映、90–100分：最終作品のアイデア。
+EN: 0–15 min: create and run a .py file. 15–35: functions, arguments, and loops. 35–40: command-line mini-challenge. 40–60: build. 60–70: partner feedback. 70–75: revise. 75–90: show-and-tell. 90–100: final project idea.
+JP: 0–15分：.pyを作って実行、15–35分：関数・引数・ループ、35–40分：コマンドラインのミニチャレンジ、40–60分：制作、60–70分：ペアで感想、70–75分：修正、75–90分：上映、90–100分：最終作品のアイデア。
 ## In-Class Notebook
 EN: Run hello.py, then animate a spinner, a moving dot, and emoji. Use the same ideas in train.py, where arguments control the frame count and speed.
 JP: hello.py を実行し、スピナー・ドット・絵文字を動かす。その仕組みを train.py の関数に応用し、渡す値でコマ数と速さを変える。
@@ -38,6 +38,7 @@ JP: 関数の中身はそのまま。渡す値を変えるだけで動きが変�
 ## Resources
 - [Week 10 Lecture — ASCII Studio](weeks/week-10/lecture.html) {lecture}
 - [最初の .py とコード例 / First .py and examples](weeks/week-10/challenge.html#first-file) {fundamentals}
+- [コマンドラインのミニチャレンジ / Command-line mini-challenge](weeks/week-10/challenge.html#cli-challenge) {support}
 - [チャレンジの手順 / Challenge Instructions](weeks/week-10/challenge.html) {challenge}
 - [宿題・提出方法 / Homework and Submission](weeks/week-10/challenge.html#homework) {homework}
 - [Final Project Requirements](content/final-project.md) {support}

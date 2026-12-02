@@ -39,7 +39,7 @@ for week in range(9,15):
         assert pack.testzip() is None
         assert all(name.startswith(f'week-{week:02}/') and '..' not in name for name in pack.namelist())
         if week==10:
-            assert set(pack.namelist())=={'week-10/'+n for n in ('hello.py','tiny.py','spinner.py','dot.py','emoji.py','train.py','route.py','rain.py','skyline.py','signal.py','launch.py')}
+            assert set(pack.namelist())=={'week-10/'+n for n in ('hello.py','tiny.py','spinner.py','dot.py','emoji.py','draw.py','train.py','route.py','rain.py','skyline.py','signal.py','launch.py')}
             for name in pack.namelist():
                 assert pack.read(name)==(ROOT/'weeks'/name).read_bytes()
         if week==12:assert f'week-{week:02}/click_model.py' in pack.namelist()
@@ -85,7 +85,8 @@ assert ascii_deck.count(' data-slide data-ink-id=')==next(w['slides'] for w in m
 ascii_flow=re.findall(r'data-slide data-ink-id="w10-ascii-([^"]+)"',ascii_deck)
 assert ascii_flow[:2]==['save','run']
 assert ascii_flow[2:8]==['open','spinner','timer','spaces','dot','emoji']
-assert ascii_flow[8:17]==['character','frame','loop','train','parameters','route','challenge','feedback','share']
+assert ascii_flow[8:20]==['character','frame','loop','train','parameters','route','cli-run','cli-code',
+                        'cli-challenge','challenge','feedback','share']
 ascii_challenge=(ascii_folder/'challenge.html').read_text()
 ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
 ascii_payload=lambda page:json.loads(re.search(r'<script type="application/json" id="ascii-data">(.*?)</script>',page,re.S)[1])
@@ -98,6 +99,17 @@ character_slide=ascii_deck.split('data-ink-id="w10-ascii-character"',1)[1].split
 character_code=re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',character_slide,re.S)[1]
 character_result=re.search(r'<pre class="lesson-output"[^>]*>(.*?)</pre>',character_slide,re.S)[1]
 assert subprocess.check_output([sys.executable,'-c',html.unescape(character_code)]).decode()==html.unescape(character_result)=='.\n    .\n    *\n'
+assert 'id="cli-challenge"' in ascii_challenge and '35–40: command-line mini-challenge' in ascii_agenda
+draw_script=ascii_folder/'draw.py'
+assert all(html.escape(draw_script.read_text().rstrip()) in page for page in (ascii_deck,ascii_challenge))
+cli_slide=ascii_deck.split('data-ink-id="w10-ascii-cli-run"',1)[1].split('</section>',1)[0]
+cli_commands=html.unescape(re.search(r'<pre data-language="shell"><code>(.*?)</code></pre>',cli_slide,re.S)[1])
+assert cli_commands=='python3 draw.py "." 0\npython3 draw.py "*" 4'
+cli_output=html.unescape(re.search(r'<pre class="lesson-output"[^>]*>(.*?)</pre>',cli_slide,re.S)[1])
+run_draw=lambda *args: subprocess.check_output([sys.executable,str(draw_script),*args],text=True,timeout=3)
+assert run_draw('.', '0')+run_draw('*', '4')==cli_output=='.\n    *\n'
+assert run_draw('@', '0')=='@\n' and run_draw('@', '6')=='      @\n'
+assert run_draw().startswith('Usage:') and run_draw('@', 'x').startswith('Usage:')
 for section in (ascii_challenge.split('id="make"',1)[1].split('</section>',1)[0],
                 ascii_challenge.split('id="homework"',1)[1].split('</section>',1)[0],
                 ascii_agenda.split('## Take-Home Assignment',1)[1]):

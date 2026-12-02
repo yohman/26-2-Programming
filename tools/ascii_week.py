@@ -7,12 +7,14 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261202-ascii-parameter'
+VERSION = '20261202-ascii-cli'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
 SLIDES = ['save', 'run', 'open', 'spinner', 'timer', 'spaces', 'dot', 'emoji', 'character', 'frame', 'loop',
-          'train', 'parameters', 'route', 'challenge', 'feedback', 'share', 'rain', 'skyline', 'signal', 'launch']
-SCRIPTS = ['hello.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
+          'train', 'parameters', 'route', 'cli-run', 'cli-code', 'cli-challenge', 'challenge', 'feedback', 'share',
+          'rain', 'skyline', 'signal', 'launch']
+SCRIPTS = ['hello.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'draw.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
+DRAW_CLI_CALLS = [('.', '0'), ('*', '4')]
 TRAIN_CALLS = [('train', 18, 0.12), ('train-short', 8, 0.12), ('train-slow', 18, 0.25)]
 SPEC = dict(title='ASCII Studio', title_ja='ASCIIスタジオ', date='2026-12-03', due=DUE, slides=SLIDES)
 GOAL = (
@@ -53,6 +55,18 @@ FIX = (
     'File not found? Use ls on macOS or dir on Windows to check for hello.py. If you see &gt;&gt;&gt;, type exit() to return to the terminal. If python is unavailable on Windows, try py hello.py.',
 )
 COMMANDS = '# macOS\npython3 hello.py\n\n# Windows\npython hello.py'
+CLI_WINDOWS = (
+    'Windowsでは <code>python3</code> の代わりに <code>python</code> を使う。',
+    'On Windows, use <code>python</code> in place of <code>python3</code>.',
+)
+CLI_CHALLENGE = [
+    ('コードを <code>draw.py</code> として保存し、<code>python3 draw.py "@" 0</code> を実行する。',
+     'Save the code as <code>draw.py</code> and run <code>python3 draw.py "@" 0</code>.'),
+    ('コードはそのまま。コマンドの <code>0</code> だけを <code>6</code> に変える。どこに出るか予想してから実行。',
+     'Keep the file the same. Change only <code>0</code> to <code>6</code> in the command. Predict where it will appear, then run it.'),
+    ('次は位置を変えずに、記号だけを変える。',
+     'Now change only the symbol and keep the position the same.'),
+]
 TRAIN_HINT = (
     r'<code>train_frame()</code> は絵を1コマ返す。<code>animate_train()</code> はループで表示し、<code>sleep(delay)</code> で待つ。<code>\r</code> と <code>end=""</code> で同じ行に上書きし、<code>flush=True</code> ですぐに表示する。',
     r'<code>train_frame()</code> returns one drawing. <code>animate_train()</code> loops, displays each drawing, and waits at <code>sleep(delay)</code>. <code>\r</code> and <code>end=""</code> reuse the same line; <code>flush=True</code> shows it immediately.',
@@ -144,7 +158,7 @@ def frames(source, separator, *, delay_seconds=None):
 
 def build(root: Path, c):
     dest = root/'weeks/week-10'
-    hello, tiny, spinner, dot, emoji, train, route, rain, skyline, signal, launch = [
+    hello, tiny, spinner, dot, emoji, draw_cli, train, route, rain, skyline, signal, launch = [
         (dest/name).read_text(encoding='utf-8').rstrip() for name in SCRIPTS
     ]
     hello_output = output(hello)
@@ -164,15 +178,17 @@ def build(root: Path, c):
     frame_loop = frame_def + '\n\n# 位置を変えて、1コマずつ別の行に表示\nfor position in range(0, 10, 3):\n    print(train_frame(position))'
     one_dot = 'print(".")\nprint("🙂")'
     dots = 'print("." * 5)\nprint(" " * 4 + ".")'
-    character = '''# 記号の前に空白を足して、1コマを作る
-def draw(symbol, position):
-    return " " * position + symbol
+    draw_def = draw_cli.split('\n\n')[1]
+    character = draw_def + '''
 
 # 一度に1つだけ、渡す値を変える
 print(draw(".", 0))
 print(draw(".", 4))
 print(draw("*", 4))'''
     character_output = output(character)
+    draw_commands = '\n'.join(f'python3 draw.py "{symbol}" {position}' for symbol, position in DRAW_CLI_CALLS)
+    draw_cli_output = ''.join(subprocess.check_output([sys.executable, str(dest/'draw.py'), *args], text=True, timeout=10)
+                              for args in DRAW_CLI_CALLS)
     spin_steps = 'for symbol in ["|", "/", "-", "\\\\"]:\n    print(symbol)'
     skyline_output = output(skyline)
     examples = [(hello, hello_output), (one_dot, output(one_dot)), (dots, output(dots)), (spin_steps, output(spin_steps)),
@@ -262,6 +278,18 @@ print(draw("*", 4))'''
            'Save the previous example as train.py and run it. Edit only the call at the bottom and compare in the terminal.','ascii-caption')+note, 'timing')
     add('route','次はどの停留所？','What’s the next stop?',
         demo('route','compact')+c.code_html(route)+p(*ROUTE_HINT,'ascii-caption')+note, 'example')
+    add('cli-run','ターミナルから値を渡す','Arguments on the command line',
+        c.code_html(draw_commands,draw_cli_output,language='shell')
+        +p('<code>draw.py</code> の後ろに「記号」「位置」を順に書く。ファイルを開き直さずに、コマンドだけで絵を変えられる。',
+           'Type the symbol and position after <code>draw.py</code>. Change the command to change the drawing without editing the file.','ascii-caption')
+        +p(*CLI_WINDOWS,'ascii-caption'), 'command')
+    add('cli-code','コマンドの値を関数へ','From the command to the function',
+        c.code_html(draw_cli)
+        +p('<code>argv[0]</code> はファイル名、<code>argv[1]</code> は記号、<code>argv[2]</code> は位置。ターミナルから届く値は文字列なので、位置だけ <code>int()</code> で整数にする。',
+           '<code>argv[0]</code> is the file name, <code>argv[1]</code> is the symbol, and <code>argv[2]</code> is the position. Arguments arrive as text. <code>int()</code> turns the position into a number before we pass it to <code>draw()</code>.','ascii-caption'), 'code')
+    add('cli-challenge','5分：コマンドだけで絵を変える','5 minutes: Change the drawing from the terminal',
+        c.list_html(CLI_CHALLENGE)+p(*CLI_WINDOWS,'ascii-caption')
+        +links([('challenge.html#cli-challenge','コードと手順','Code and instructions')]), 'challenge')
     add('rain','屋根はそのまま、雨だけ動く','A still roof, moving rain',
         demo('rain','compact')+c.code_html(rain)+p(*RAIN_HINT,'ascii-caption')+note, 'example')
     add('skyline','高さのリストで街を描く','A skyline from a list of heights',
@@ -318,6 +346,8 @@ print(draw("*", 4))'''
         if name == 'spinner':
             body += p(*TIME_HINT)
     body += links([('starter-files.zip','サンプル .py（ZIP）','Example scripts (ZIP)')])+'</section>'
+    body += '<section id="cli-challenge">'+heading('5分：コマンドだけで絵を変える','5 minutes: Change the drawing from the terminal')
+    body += c.code_html(draw_cli)+c.list_html(CLI_CHALLENGE)+p(*CLI_WINDOWS)+'</section>'
     body += '<section id="make">'+heading('20分：作品を作る','20 minutes: Build your piece')+p(*PITCHES)+c.list_html(REQUIREMENTS)
     body += p('新しい ascii.py を作る。まず関数で1コマを描き、同じ引数に違う値を渡して比べる。最後にループでつなげて、ターミナルから実行する。',
               'Create a new ascii.py. Make one frame with a function, then change the value for one parameter and compare. Connect the frames in a loop and run the script from the terminal.')
@@ -332,7 +362,7 @@ print(draw("*", 4))'''
 
     cells = [c.mdcell('# ASCII Studio\n\n授業の提出形式は .py です。スライドとチャレンジページの手順に沿ってターミナルで実行しましょう。\n\nThis notebook is a reference. Save and run your own .py in a terminal for the assignment.')]
     cells += [c.codecell(code,result,i) for i,(code,result) in enumerate(examples,1)]
-    cells += [c.mdcell('## Terminal examples\n\n'+''.join(f'### {name}\n\n```python\n{code}\n```\n\n' for name,code in zip(SCRIPTS[1:],[tiny,spinner,dot,emoji,train,route,rain,skyline,signal,launch])))]
+    cells += [c.mdcell('## Terminal examples\n\n'+''.join(f'### {name}\n\n```python\n{code}\n```\n\n' for name,code in zip(SCRIPTS[1:],[tiny,spinner,dot,emoji,draw_cli,train,route,rain,skyline,signal,launch])))]
     for name in ['practice.ipynb','week-10-in-class-systems.ipynb']:
         c.notebook(dest/name,cells)
     with zipfile.ZipFile(dest/'starter-files.zip','w') as pack:
@@ -350,8 +380,8 @@ print(draw("*", 4))'''
     for key,value in values.items():
         front = re.sub(r'^'+key+r':.*$',key+': '+value,front,flags=re.M) if re.search(r'^'+key+r':',front,re.M) else front+'\n'+key+': '+value
     sections = [
-        ('Lecture Flow', ('0–15分：.pyを作って実行、15–40分：関数・引数・ループ、40–60分：制作、60–70分：ペアで感想、70–75分：修正、75–90分：上映、90–100分：最終作品のアイデア。',
-                          '0–15 min: create and run a .py file. 15–40: functions, arguments, and loops. 40–60: build. 60–70: partner feedback. 70–75: revise. 75–90: show-and-tell. 90–100: final project idea.')),
+        ('Lecture Flow', ('0–15分：.pyを作って実行、15–35分：関数・引数・ループ、35–40分：コマンドラインのミニチャレンジ、40–60分：制作、60–70分：ペアで感想、70–75分：修正、75–90分：上映、90–100分：最終作品のアイデア。',
+                          '0–15 min: create and run a .py file. 15–35: functions, arguments, and loops. 35–40: command-line mini-challenge. 40–60: build. 60–70: partner feedback. 70–75: revise. 75–90: show-and-tell. 90–100: final project idea.')),
         ('In-Class Notebook', ('hello.py を実行し、スピナー・ドット・絵文字を動かす。その仕組みを train.py の関数に応用し、渡す値でコマ数と速さを変える。',
                                'Run hello.py, then animate a spinner, a moving dot, and emoji. Use the same ideas in train.py, where arguments control the frame count and speed.')),
         ('In-Class Challenge', tuple(f'{brief} {requirement}' for brief, requirement in zip(BRIEF, CHARACTER_REQUIREMENT))),
@@ -362,6 +392,7 @@ print(draw("*", 4))'''
     agenda += '''## Resources
 - [Week 10 Lecture — ASCII Studio](weeks/week-10/lecture.html) {lecture}
 - [最初の .py とコード例 / First .py and examples](weeks/week-10/challenge.html#first-file) {fundamentals}
+- [コマンドラインのミニチャレンジ / Command-line mini-challenge](weeks/week-10/challenge.html#cli-challenge) {support}
 - [チャレンジの手順 / Challenge Instructions](weeks/week-10/challenge.html) {challenge}
 - [宿題・提出方法 / Homework and Submission](weeks/week-10/challenge.html#homework) {homework}
 - [Final Project Requirements](content/final-project.md) {support}

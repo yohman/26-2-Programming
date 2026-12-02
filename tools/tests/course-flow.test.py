@@ -84,9 +84,9 @@ manifest=json.loads((ROOT/'tools/course-flow-manifest.json').read_text())
 assert ascii_deck.count(' data-slide data-ink-id=')==next(w['slides'] for w in manifest if w['week']==10)
 ascii_flow=re.findall(r'data-slide data-ink-id="w10-ascii-([^"]+)"',ascii_deck)
 assert ascii_flow[:2]==['save','run']
-assert ascii_flow[2:8]==['open','spinner','timer','spaces','dot','emoji']
-assert ascii_flow[8:20]==['character','frame','loop','train','parameters','route','cli-run','cli-code',
-                        'cli-challenge','challenge','feedback','share']
+assert ascii_flow[2:9]==['open','spinner','timer','spaces','dot','emoji','try-pulse']
+assert ascii_flow[9:23]==['character','frame','loop','try-stairs','train','parameters','try-train','route',
+                        'cli-run','cli-code','cli-challenge','challenge','feedback','share']
 ascii_challenge=(ascii_folder/'challenge.html').read_text()
 ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
 ascii_payload=lambda page:json.loads(re.search(r'<script type="application/json" id="ascii-data">(.*?)</script>',page,re.S)[1])
@@ -122,7 +122,20 @@ for section in (ascii_challenge.split('id="make"',1)[1].split('</section>',1)[0]
 for page in (ascii_deck,ascii_challenge):
     assert '10 minutes: Try it with a partner' in page
     assert page.count('<strong>4 min:</strong>')==2 and page.count('<strong>2 min:</strong>')==1
-assert ascii_payload(ascii_deck)==ascii_payload(ascii_challenge)
+common_demos=ascii_payload(ascii_deck)
+pulse_preview=common_demos.pop('pulse')
+assert common_demos==ascii_payload(ascii_challenge)
+def practice_solution(key):
+    slide=ascii_deck.split(f'data-ink-id="w10-ascii-{key}"',1)[1].split('</section>',1)[0]
+    assert '<details><summary>' in slide and '<details open' not in slide
+    assert 'Hint' in slide and 'One solution' in slide
+    return html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',slide,re.S)[1])
+pulse_result=subprocess.check_output([sys.executable,'-c',practice_solution('try-pulse')],timeout=4).decode()
+assert pulse_preview=={'frames':pulse_result.rstrip('\n').split('\r')[1:],'delay':300}
+assert pulse_preview['frames']==['.','o','O']*2
+assert subprocess.check_output([sys.executable,'-c',practice_solution('try-stairs')],timeout=3)==b'@\n   @\n      @\n'
+assert re.findall(r'animate_train\((\d+), ([\d.]+)\)',practice_solution('try-train'))==[('8','0.12'),('8','0.24')]
+assert '15–35: short demos with three coding pauses' in ascii_agenda
 clear='\x1b[2J\x1b[H'
 assert 'w10-ascii-skyline' in ascii_deck and 'w10-ascii-launch' in ascii_deck
 assert 'data-ascii-play="200"' in ascii_deck and 'data-ascii-play="800"' in ascii_deck

@@ -21,8 +21,8 @@ challenge_title: ASCII challenge
 challenge_title_ja: ASCIIチャレンジ
 ---
 ## Lecture Flow
-EN: 0–15 min: create and run a .py file. 15–35: functions, arguments, and loops. 35–40: command-line mini-challenge. 40–60: build. 60–70: partner feedback. 70–75: revise. 75–90: show-and-tell. 90–100: final project idea.
-JP: 0–15分：.pyを作って実行、15–35分：関数・引数・ループ、35–40分：コマンドラインのミニチャレンジ、40–60分：制作、60–70分：ペアで感想、70–75分：修正、75–90分：上映、90–100分：最終作品のアイデア。
+EN: 0–15 min: create and run a .py file. 15–35: short demos with three coding pauses. 35–40: command-line mini-challenge. 40–60: build. 60–70: partner feedback. 70–75: revise. 75–90: show-and-tell. 90–100: final project idea.
+JP: 0–15分：.pyを作って実行、15–35分：短いデモと3回のミニ演習（関数・引数・ループ）、35–40分：コマンドラインのミニチャレンジ、40–60分：制作、60–70分：ペアで感想、70–75分：修正、75–90分：上映、90–100分：最終作品のアイデア。
 ## In-Class Notebook
 EN: Run cat.py to give an ASCII cat three expressions with a for loop. Next, build small animations and change the train’s frame count and speed with function arguments.
 JP: cat.py を実行し、forループで猫の表情を変える。次はスピナー・ドット・絵文字を動かし、train.py の関数でコマ数と速さを変える。

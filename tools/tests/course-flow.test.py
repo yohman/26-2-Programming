@@ -106,6 +106,9 @@ assert len(camera_sample.splitlines())>=10 and len(set(camera_sample))>=6
 assert html.escape(camera_sample) in camera_slide and 'python3 camera.py' in camera_slide
 assert 'Sample output (no camera)' in camera_slide and 'challenge.html#camera' in camera_slide
 assert 'href="camera.py" download="camera.py"' in ascii_challenge and 'python3 camera.py --demo' in ascii_challenge
+assert 'viewer.html?file=weeks%2Fweek-10%2Fcamera.py&amp;title=camera.py&amp;return=weeks%2Fweek-10%2Fchallenge.html%23camera' in ascii_challenge
+assert 'python3 camera.py --color' in ascii_challenge and 'python3 camera.py --demo --color' in ascii_challenge
+assert '--color' in subprocess.check_output([sys.executable,str(ascii_folder/'camera.py'),'--help'],text=True,timeout=4)
 character_slide=ascii_deck.split('data-ink-id="w10-ascii-character"',1)[1].split('</section>',1)[0]
 character_code=re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',character_slide,re.S)[1]
 character_result=re.search(r'<pre class="lesson-output"[^>]*>(.*?)</pre>',character_slide,re.S)[1]

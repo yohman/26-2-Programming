@@ -175,6 +175,20 @@ test('direct file previews check the week release before loading content',async(
  assert.match(rootNode.innerHTML,/Please refresh/);
  assert.doesNotMatch(rootNode.innerHTML,/viewer-download/);
 });
+test('Python preview preserves source and links back to the camera section',async()=>{
+ const site=fs.readFileSync(path.join(root,'assets/site.js'),'utf8');
+ const rootNode={innerHTML:''}, source='# Sample\nif a < b:\n    print("<camera>")\n';
+ const start=site.indexOf('async function setupFileViewer('),end=site.indexOf('async function loadWeeks(',start);
+ const escape=site.slice(site.indexOf('const escapeHtml ='),site.indexOf('\n',site.indexOf('const escapeHtml =')));
+ const context={URL,URLSearchParams,document:{querySelector:()=>rootNode},
+  location:{search:'?file=weeks%2Fweek-10%2Fcamera.py&return=weeks%2Fweek-10%2Fchallenge.html%23camera&p=',href:'https://example.org/course/viewer.html',protocol:'https:',host:'example.org'},
+  fileReleaseStatus:async file=>{assert.equal(file,'weeks/week-10/camera.py');return null;},
+  fetch:async file=>{assert.equal(file,'weeks/week-10/camera.py');return {ok:true,text:async()=>source};}};
+ vm.runInNewContext(escape+'\n'+site.slice(start,end),context);
+ await context.setupFileViewer();
+ assert.ok(rootNode.innerHTML.includes('<code># Sample\nif a &lt; b:\n    print(&quot;&lt;camera&gt;&quot;)\n</code>'));
+ assert.match(rootNode.innerHTML,/href="https:\/\/example\.org\/course\/weeks\/week-10\/challenge\.html\?p=#camera"/);
+});
 test('CSV previews decode both UTF-8 and the official CP932 file',async()=>{
  const site=fs.readFileSync(path.join(root,'assets/site.js'),'utf8');
  const code=site.slice(site.indexOf('async function csvResponseText('),site.indexOf('async function fileReleaseStatus('));

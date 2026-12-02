@@ -1,5 +1,6 @@
 """Build the Week 10 terminal lesson from its runnable Python examples."""
 from pathlib import Path
+from urllib.parse import urlencode
 import html
 import json
 import re
@@ -8,7 +9,7 @@ import sys
 import zipfile
 
 VERSION = '20261203-ascii-camera'
-CHALLENGE_VERSION = VERSION
+CHALLENGE_VERSION = '20261203-camera-code-preview'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
 SLIDES = ['camera', 'save', 'run', 'open', 'spinner', 'timer', 'spaces', 'dot', 'emoji', 'try-pulse',
@@ -399,10 +400,17 @@ print()'''
     body = p(*BRIEF)+'<section id="camera">'+heading('ASCIIカメラのデモ','ASCII camera demo')
     body += p('授業のオープニング用。課題にはカメラも追加パッケージも不要。',
               'This is the opening demo. Students do not need a camera or any packages for the assignment.')
-    body += '<p><a href="camera.py" download="camera.py">'+bi('camera.py をダウンロード','Download camera.py')+'</a></p>'
+    camera_query = urlencode({'file': 'weeks/week-10/camera.py', 'title': 'camera.py',
+                              'return': 'weeks/week-10/challenge.html#camera'})
+    body += ('<div class="lesson-links"><a href="../../viewer.html?'+html.escape(camera_query)+'">'
+             +bi('camera.py のコードを見る','Preview camera.py')+'</a>'
+             '<a href="camera.py" download="camera.py">'+bi('camera.py をダウンロード','Download camera.py')+'</a></div>')
     body += p('<code>camera.py</code> を保存したフォルダで、デスクトップ版 <a href="https://pypi.org/project/opencv-python/">OpenCV</a> の入ったPythonを使う。ウィンドウで <kbd>Q</kbd> または <kbd>Esc</kbd> を押すと終了。映像は録画・送信しない。',
               'Run in the folder containing <code>camera.py</code> with a Python environment that has desktop <a href="https://pypi.org/project/opencv-python/">OpenCV</a>. Press <kbd>Q</kbd> or <kbd>Esc</kbd> in the window to quit. The script does not record or upload video.')
-    body += c.code_html(CAMERA_COMMAND+'\npython3 camera.py --demo  # カメラなし / no camera',language='shell')
+    body += c.code_html(CAMERA_COMMAND+'\npython3 camera.py --color  # カラー / color'
+                        +'\npython3 camera.py --demo  # カメラなし / no camera',language='shell')
+    body += p('<code>--color</code> を付けると、映像の色で文字を表示。カメラなしでカラーを試すには <code>python3 camera.py --demo --color</code>。',
+              'Add <code>--color</code> to tint each character using the image. Try <code>python3 camera.py --demo --color</code> to see it without a camera.')
     body += ('<details><summary>'+bi('Macでの初回セットアップ','First-time setup on Mac')+'</summary>'
              +c.code_html(CAMERA_SETUP,language='shell')
              +p('カメラの許可が出たら、講義で使うターミナルに許可する。確認先：<a href="https://support.apple.com/en-gb/guide/mac-help/mchlf6d108da/26/mac/26">システム設定 → プライバシーとセキュリティ → カメラ</a>。',

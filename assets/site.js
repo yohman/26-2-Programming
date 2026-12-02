@@ -1103,6 +1103,10 @@ async function setupFileViewer() {
     const response = await fetch(file, { cache:'no-cache' });
     if (!response.ok) throw new Error('File not found');
     const source = extension === 'csv' ? await csvResponseText(response) : await response.text();
+    if (extension === 'py') {
+      root.innerHTML = `<div class="viewer-title"><p class="eyebrow">PYTHON · CODE PREVIEW</p><h1>${escapeHtml(title)}</h1>${actions(download)}</div><article class="markdown-preview"><pre data-language="python"><code>${escapeHtml(source)}</code></pre></article>`;
+      return;
+    }
     if (extension === 'json') {
       const data = JSON.parse(source);
       if (Array.isArray(data.hourly?.time) && Array.isArray(data.hourly?.temperature_2m) && Array.isArray(data.hourly?.precipitation_probability)) {

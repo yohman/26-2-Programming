@@ -7,10 +7,10 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261127-ascii-basics-first'
+VERSION = '20261202-ascii-parameter'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
-SLIDES = ['save', 'run', 'open', 'spinner', 'timer', 'spaces', 'dot', 'emoji', 'frame', 'loop',
+SLIDES = ['save', 'run', 'open', 'spinner', 'timer', 'spaces', 'dot', 'emoji', 'character', 'frame', 'loop',
           'train', 'parameters', 'route', 'challenge', 'feedback', 'share', 'rain', 'skyline', 'signal', 'launch']
 SCRIPTS = ['hello.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
 TRAIN_CALLS = [('train', 18, 0.12), ('train-short', 8, 0.12), ('train-slow', 18, 0.25)]
@@ -23,19 +23,22 @@ BRIEF = (
     'ターミナルで30秒の上映会。文字だけで、自分の場面と、見てわかる変化を作ろう。短いアニメでも、ループで描く一枚絵でもOK。',
     'Make a text-only scene for a 30-second terminal show-and-tell. Give it a change the audience can spot, in a short animation or a still built by a loop.',
 )
+CHARACTER_REQUIREMENT = (
+    '関数の引数に少なくとも1つ、キャラクターの見た目・位置・動きが変わるものを作る。同じ引数に2通りの値を渡して、違いを見せる。',
+    'Use at least one function parameter to control how your character looks, where it appears, or how it moves. Show the difference by passing two values for that same parameter.',
+)
 REQUIREMENTS = [
-    ('入力を受け取って1フレーム（または1行）の文字列を返す関数を作る。',
-     'Write a function that takes an argument and returns the text for one frame or row.'),
-    ('for ループで違う値を関数に渡し、位置・形・文字などを変えて表示する。',
-     'Call it in a for loop with different values so the position, shape, or text changes.'),
+    ('1フレーム（または1行）の文字列を返す関数を作る。', 'Write a function that returns the text for one frame or row.'),
+    CHARACTER_REQUIREMENT,
+    ('for ループで関数を呼び出し、できたコマや行を表示する。', 'Call your function in a for loop and display the frames or rows.'),
     ('見どころを一つ作る。動画なら登場・点灯・到着など。静止画なら模様や形が切り替わる場所を作る。',
      'Give the audience one moment to notice: a character arrives, a sign lights up, or a still picture changes pattern at a chosen row.'),
     ('ターミナルで実行できて、自然に終了することを確かめる。追加パッケージは不要。',
      'Check that it runs in a terminal and ends on its own. No extra packages are needed.'),
 ]
 HOMEWORK = (
-    '作品を仕上げて、ascii.py を UNIPA に提出。先頭のコメントに作品名・氏名・実行コマンド・何が変化するかを短く書く。Notebookは不要。',
-    'Polish your piece and submit ascii.py to UNIPA. In comments at the top, include the title, your name, the run command, and what changes. No notebook is needed.',
+    '作品を仕上げて、ascii.py を UNIPA に提出。'+CHARACTER_REQUIREMENT[0]+' 先頭のコメントに作品名・氏名・実行コマンド・どの値で何が変わるかを書く。Notebookは不要。',
+    'Polish your piece and submit ascii.py to UNIPA. '+CHARACTER_REQUIREMENT[1]+' In comments at the top, include your title, name, run command, and which value changes what. No notebook is needed.',
 )
 SAVE = (
     'VS Codeで作業フォルダを開く。新規ファイルを作り、hello.py という名前で保存。Pythonコードだけを書く（``` や .py.txt は不要）。',
@@ -161,10 +164,19 @@ def build(root: Path, c):
     frame_loop = frame_def + '\n\n# 位置を変えて、1コマずつ別の行に表示\nfor position in range(0, 10, 3):\n    print(train_frame(position))'
     one_dot = 'print(".")\nprint("🙂")'
     dots = 'print("." * 5)\nprint(" " * 4 + ".")'
+    character = '''# 記号の前に空白を足して、1コマを作る
+def draw(symbol, position):
+    return " " * position + symbol
+
+# 一度に1つだけ、渡す値を変える
+print(draw(".", 0))
+print(draw(".", 4))
+print(draw("*", 4))'''
+    character_output = output(character)
     spin_steps = 'for symbol in ["|", "/", "-", "\\\\"]:\n    print(symbol)'
     skyline_output = output(skyline)
     examples = [(hello, hello_output), (one_dot, output(one_dot)), (dots, output(dots)), (spin_steps, output(spin_steps)),
-                (one_frame, output(one_frame)), (frame_loop, output(frame_loop)), (skyline, skyline_output)]
+                (character, character_output), (one_frame, output(one_frame)), (frame_loop, output(frame_loop)), (skyline, skyline_output)]
     launch_code = launch[launch.index('def flight_frame'):launch.index('\n\nfor step')]
     bi, p = c.bi, c.p
     heading = lambda ja, en: '<h2>'+bi(ja, en)+'</h2>'
@@ -230,9 +242,14 @@ def build(root: Path, c):
     add('emoji','同じ場所、違う表情','One spot, changing faces',
         demo('emoji','single')+c.code_html(emoji)+p(*EMOJI_HINT,'ascii-caption')
         +p('<code>emoji.py</code> として保存。最後に出したい表情を選んで実行。','Save as <code>emoji.py</code>. Choose which face should appear last, then run it.','ascii-caption')+note, 'example')
+    add('character','記号と位置を変える関数','One function, two controls',
+        c.code_html(character,character_output)
+        +p('<code>symbol</code> は記号、<code>position</code> は手前の空白の数。まず位置だけ、次に記号だけを変える。',
+           '<code>symbol</code> sets what to draw. <code>position</code> sets how many spaces go before it. The calls change the position first, then the symbol.','ascii-caption')
+        +p('予想：<code>draw("+", 2)</code> で何が返る？','Predict: What will <code>draw("+", 2)</code> return?','ascii-caption'), 'code')
     add('frame','空白の数で列車を置く','Spaces place the train',
-        c.code_html(one_frame,output(one_frame))+p('ドットを列車に置き換え、同じ「空白を足す」処理を関数にする。<code>position</code> は値を受け取る名前。<code>0</code> や <code>6</code> を渡すと、<code>return</code> がその位置の列車を文字列で返す。',
-                                                 'Swap the dot for a train and put the same spacing trick in a function. <code>position</code> is the parameter. Pass it an argument such as <code>0</code> or <code>6</code>, and <code>return</code> gives back the train at that position as a string.','ascii-caption'), 'code')
+        c.code_html(one_frame,output(one_frame))+p('列車の形は固定。<code>position</code> に <code>0</code> や <code>6</code> を渡すと、<code>return</code> がその位置の列車を文字列で返す。',
+                                                 'This time the train’s shape stays fixed. Pass <code>0</code> or <code>6</code> to <code>position</code>, and <code>return</code> gives back the train at that position as a string.','ascii-caption'), 'code')
     add('loop','ループで位置を変える','The loop changes the position',
         c.code_html(frame_loop,output(frame_loop))+p('関数は1コマを作る。for は位置を変えて、同じ関数を何度も呼ぶ。まず別々の行に描いてみよう。',
                                                      'The function makes one frame. The loop calls it with a new position each time. First, print each frame on a separate line.','ascii-caption'), 'code')
@@ -302,8 +319,8 @@ def build(root: Path, c):
             body += p(*TIME_HINT)
     body += links([('starter-files.zip','サンプル .py（ZIP）','Example scripts (ZIP)')])+'</section>'
     body += '<section id="make">'+heading('20分：作品を作る','20 minutes: Build your piece')+p(*PITCHES)+c.list_html(REQUIREMENTS)
-    body += p('新しい ascii.py を作る。まず関数で1コマを描き、次に2つの引数で呼び出して違いを確認。最後にループでつなげて、ターミナルから実行する。',
-              'Create a new ascii.py. Make one frame with a function, then call it with two different values and check what changes. Finally, connect the frames in a loop and run the script from the terminal.')
+    body += p('新しい ascii.py を作る。まず関数で1コマを描き、同じ引数に違う値を渡して比べる。最後にループでつなげて、ターミナルから実行する。',
+              'Create a new ascii.py. Make one frame with a function, then change the value for one parameter and compare. Connect the frames in a loop and run the script from the terminal.')
     body += p(*STRETCH)+'</section>'
     body += '<section id="feedback">'+heading('10分：ペアで見せ合う','10 minutes: Try it with a partner')+p(*FEEDBACK)+c.list_html(FEEDBACK_STEPS)
     body += p('次の5分で一つ直して、もう一度動かそう。','Use the next five minutes to make one revision and run it again.')+'</section>'
@@ -337,7 +354,7 @@ def build(root: Path, c):
                           '0–15 min: create and run a .py file. 15–40: functions, arguments, and loops. 40–60: build. 60–70: partner feedback. 70–75: revise. 75–90: show-and-tell. 90–100: final project idea.')),
         ('In-Class Notebook', ('hello.py を実行し、スピナー・ドット・絵文字を動かす。その仕組みを train.py の関数に応用し、渡す値でコマ数と速さを変える。',
                                'Run hello.py, then animate a spinner, a moving dot, and emoji. Use the same ideas in train.py, where arguments control the frame count and speed.')),
-        ('In-Class Challenge', BRIEF),
+        ('In-Class Challenge', tuple(f'{brief} {requirement}' for brief, requirement in zip(BRIEF, CHARACTER_REQUIREMENT))),
         ('Take-Home Assignment', HOMEWORK),
         ('Aha!', ('関数の中身はそのまま。渡す値を変えるだけで動きが変わる。','Keep the function the same. Change what it does by passing in different values.')),
     ]

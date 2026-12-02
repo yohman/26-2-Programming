@@ -27,11 +27,11 @@ JP: 0–15分：.pyを作って実行、15–40分：関数・引数・ループ
 EN: Run hello.py, then animate a spinner, a moving dot, and emoji. Use the same ideas in train.py, where arguments control the frame count and speed.
 JP: hello.py を実行し、スピナー・ドット・絵文字を動かす。その仕組みを train.py の関数に応用し、渡す値でコマ数と速さを変える。
 ## In-Class Challenge
-EN: Make a text-only scene for a 30-second terminal show-and-tell. Give it a change the audience can spot, in a short animation or a still built by a loop.
-JP: ターミナルで30秒の上映会。文字だけで、自分の場面と、見てわかる変化を作ろう。短いアニメでも、ループで描く一枚絵でもOK。
+EN: Make a text-only scene for a 30-second terminal show-and-tell. Give it a change the audience can spot, in a short animation or a still built by a loop. Use at least one function parameter to control how your character looks, where it appears, or how it moves. Show the difference by passing two values for that same parameter.
+JP: ターミナルで30秒の上映会。文字だけで、自分の場面と、見てわかる変化を作ろう。短いアニメでも、ループで描く一枚絵でもOK。 関数の引数に少なくとも1つ、キャラクターの見た目・位置・動きが変わるものを作る。同じ引数に2通りの値を渡して、違いを見せる。
 ## Take-Home Assignment
-EN: Polish your piece and submit ascii.py to UNIPA. In comments at the top, include the title, your name, the run command, and what changes. No notebook is needed.
-JP: 作品を仕上げて、ascii.py を UNIPA に提出。先頭のコメントに作品名・氏名・実行コマンド・何が変化するかを短く書く。Notebookは不要。
+EN: Polish your piece and submit ascii.py to UNIPA. Use at least one function parameter to control how your character looks, where it appears, or how it moves. Show the difference by passing two values for that same parameter. In comments at the top, include your title, name, run command, and which value changes what. No notebook is needed.
+JP: 作品を仕上げて、ascii.py を UNIPA に提出。関数の引数に少なくとも1つ、キャラクターの見た目・位置・動きが変わるものを作る。同じ引数に2通りの値を渡して、違いを見せる。 先頭のコメントに作品名・氏名・実行コマンド・どの値で何が変わるかを書く。Notebookは不要。
 ## Aha!
 EN: Keep the function the same. Change what it does by passing in different values.
 JP: 関数の中身はそのまま。渡す値を変えるだけで動きが変わる。

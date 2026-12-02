@@ -85,7 +85,7 @@ assert ascii_deck.count(' data-slide data-ink-id=')==next(w['slides'] for w in m
 ascii_flow=re.findall(r'data-slide data-ink-id="w10-ascii-([^"]+)"',ascii_deck)
 assert ascii_flow[:2]==['save','run']
 assert ascii_flow[2:8]==['open','spinner','timer','spaces','dot','emoji']
-assert ascii_flow[8:16]==['frame','loop','train','parameters','route','challenge','feedback','share']
+assert ascii_flow[8:17]==['character','frame','loop','train','parameters','route','challenge','feedback','share']
 ascii_challenge=(ascii_folder/'challenge.html').read_text()
 ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
 ascii_payload=lambda page:json.loads(re.search(r'<script type="application/json" id="ascii-data">(.*?)</script>',page,re.S)[1])
@@ -94,6 +94,14 @@ for page in (ascii_deck,ascii_challenge,ascii_agenda):
     assert '2026-12-03T12:00:00+09:00' in page and 'ascii.py' in page
 assert 'id="first-file"' in ascii_challenge and 'id="homework"' in ascii_challenge
 assert 'id="feedback"' in ascii_challenge and '60–70: partner feedback. 70–75: revise.' in ascii_agenda
+character_slide=ascii_deck.split('data-ink-id="w10-ascii-character"',1)[1].split('</section>',1)[0]
+character_code=re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',character_slide,re.S)[1]
+character_result=re.search(r'<pre class="lesson-output"[^>]*>(.*?)</pre>',character_slide,re.S)[1]
+assert subprocess.check_output([sys.executable,'-c',html.unescape(character_code)]).decode()==html.unescape(character_result)=='.\n    .\n    *\n'
+for section in (ascii_challenge.split('id="make"',1)[1].split('</section>',1)[0],
+                ascii_challenge.split('id="homework"',1)[1].split('</section>',1)[0],
+                ascii_agenda.split('## Take-Home Assignment',1)[1]):
+    assert 'at least one function parameter' in section and 'two values for that same parameter' in section
 for page in (ascii_deck,ascii_challenge):
     assert '10 minutes: Try it with a partner' in page
     assert page.count('<strong>4 min:</strong>')==2 and page.count('<strong>2 min:</strong>')==1

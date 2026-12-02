@@ -50,4 +50,14 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) demos.forEach(stop => stop());
   });
+  const contents = document.querySelector?.('.ascii-contents');
+  if (contents) {
+    const links = contents.querySelectorAll('a[href]');
+    const markLocation = () => links.forEach(link => {
+      if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    markLocation();
+    window.addEventListener('hashchange', markLocation);
+  }
 })();

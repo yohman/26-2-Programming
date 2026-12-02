@@ -76,6 +76,20 @@ test('Week 10 train function calls switch frame count and pace independently',()
  assert.equal(tick,null);assert.equal(count.textContent,'18 / 18');
  assert.equal(picture.textContent.length-shortEndpoint.length,10);
 });
+test('ASCII Studio contents marks the linked section when the hash changes',()=>{
+ const makeLink=hash=>({hash,setAttribute(key,value){this[key]=value;},removeAttribute(key){delete this[key];}});
+ const links=['#first-file','#train','#homework'].map(makeLink);
+ const location={hash:'#train'};
+ let change;
+ vm.runInNewContext(fs.readFileSync(path.join(root,'weeks/week-10/ascii.js'),'utf8'),{
+  document:{getElementById:id=>id==='ascii-data'?{textContent:'{}'}:null,
+   querySelectorAll:()=>[],querySelector:()=>({querySelectorAll:()=>links}),addEventListener(){}},
+  location,window:{addEventListener(type,listener){if(type==='hashchange')change=listener;}}
+ });
+ assert.deepEqual(links.map(link=>link['aria-current']),[undefined,'location',undefined]);
+ location.hash='#homework';change();
+ assert.deepEqual(links.map(link=>link['aria-current']),[undefined,undefined,'location']);
+});
 test('Week 9 execution trace skips the body at definition and returns after each call',()=>{
  const {flowFrames}=require('../../weeks/week-09/functions.js');
  assert.deepEqual(flowFrames.slice(0,3).map(frame=>frame.row),[0,1,5]);

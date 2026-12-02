@@ -95,6 +95,11 @@ for page in (ascii_deck,ascii_challenge,ascii_agenda):
     assert '2026-12-03T12:00:00+09:00' in page and 'ascii.py' in page
 assert 'id="first-file"' in ascii_challenge and 'id="homework"' in ascii_challenge
 assert 'id="feedback"' in ascii_challenge and '60–70: partner feedback. 70–75: revise.' in ascii_agenda
+contents=re.search(r'<nav class="ascii-contents"[^>]*>(.*?)</nav>',ascii_challenge,re.S)[1]
+anchors=re.findall(r'href="#([^"]+)"',contents)
+assert anchors==['first-file','examples','spinner','dot','emoji','train','route','tiny','rain','skyline','signal',
+                 'launch','cli-challenge','make','feedback','homework']
+assert all(ascii_challenge.count(f'id="{anchor}"')==1 for anchor in anchors)
 character_slide=ascii_deck.split('data-ink-id="w10-ascii-character"',1)[1].split('</section>',1)[0]
 character_code=re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',character_slide,re.S)[1]
 character_result=re.search(r'<pre class="lesson-output"[^>]*>(.*?)</pre>',character_slide,re.S)[1]

@@ -8,6 +8,7 @@ import sys
 import zipfile
 
 VERSION = '20261202-ascii-cat'
+CHALLENGE_VERSION = '20261202-ascii-contents'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
 SLIDES = ['save', 'run', 'open', 'spinner', 'timer', 'spaces', 'dot', 'emoji', 'character', 'frame', 'loop',
@@ -202,7 +203,8 @@ print(draw("*", 4))'''
     heading = lambda ja, en: '<h2>'+bi(ja, en)+'</h2>'
     cmd = c.code_html(COMMANDS, language='shell')
     links = lambda items: c.links(items)
-    assets = f'<link rel="stylesheet" href="ascii.css?v={VERSION}"><script src="ascii.js?v={VERSION}" defer></script>'
+    def ascii_assets(version):
+        return f'<link rel="stylesheet" href="ascii.css?v={version}"><script src="ascii.js?v={version}" defer></script>'
     header = '<header class="lecture-header"><a id="lecture-return" class="return-link" href="../../agenda.html?open=10#week-10">← '+bi('授業予定','Agenda')+'</a><span class="lecture-mark">PRG / 26–2</span><button id="language-toggle" class="language-toggle" type="button" aria-label="Switch language">EN</button></header>'
     slides = {}
 
@@ -322,7 +324,7 @@ print(draw("*", 4))'''
     head = c.page_head('Week 10 · ASCII Studio','course-decks.css','course-decks.js',VERSION)
     head += '<link rel="stylesheet" href="../../assets/slide-annotations.css"><script src="../../assets/slide-annotations.js" defer></script><script src="../../assets/slide-swipe.js" defer></script>'
     assert set(slides) == set(SLIDES)
-    c.write(dest/'lecture.html',head+assets+f'</head><body class="lecture-page course-deck ascii-week" data-week="10" data-release="{RELEASE}">'
+    c.write(dest/'lecture.html',head+ascii_assets(VERSION)+f'</head><body class="lecture-page course-deck ascii-week" data-week="10" data-release="{RELEASE}">'
             +header+'<main><div id="slides-view" class="view">'+nav+'<div class="slide-stage">'+''.join(slides[key] for key in SLIDES)+'</div></div></main>'
             +'<script type="application/json" id="lesson-data">{}</script>'+data+'</body></html>\n')
 
@@ -334,11 +336,12 @@ print(draw("*", 4))'''
              +'</details></section>')
     body += '<section id="examples">'+heading('ASCII作品のサンプル','ASCII examples')
     body += p('コードをコピーして、見出しの名前で保存。cat.py と同じように、コマンドのファイル名を変えて実行する。','Copy the code and save it using the name shown above each script. Run it like cat.py, replacing the file name in the command.')
-    for name, code, hint in [('spinner',spinner,SPIN_HINT),('dot',dot,DOT_HINT),('emoji',emoji,EMOJI_HINT),
-                             ('train',train,TRAIN_HINT),('route',route,ROUTE_HINT),
-                             ('tiny',tiny,TINY_HINT),('rain',rain,RAIN_HINT),
-                             ('skyline',skyline,SKYLINE_HINT),('signal',signal,SIGNAL_HINT),
-                             ('launch',launch,LAUNCH_HINT)]:
+    script_examples = [('spinner',spinner,SPIN_HINT),('dot',dot,DOT_HINT),('emoji',emoji,EMOJI_HINT),
+                       ('train',train,TRAIN_HINT),('route',route,ROUTE_HINT),
+                       ('tiny',tiny,TINY_HINT),('rain',rain,RAIN_HINT),
+                       ('skyline',skyline,SKYLINE_HINT),('signal',signal,SIGNAL_HINT),
+                       ('launch',launch,LAUNCH_HINT)]
+    for name, code, hint in script_examples:
         body += f'<h3 id="{name}">{name}.py</h3>'
         if name == 'skyline':
             body += '<div class="ascii-preview"><pre class="ascii-output">'+html.escape(skyline_output.rstrip('\n'))+'</pre></div>'
@@ -359,10 +362,27 @@ print(draw("*", 4))'''
     body += '<section id="feedback">'+heading('10分：ペアで見せ合う','10 minutes: Try it with a partner')+p(*FEEDBACK)+c.list_html(FEEDBACK_STEPS)
     body += p('次の5分で一つ直して、もう一度動かそう。','Use the next five minutes to make one revision and run it again.')+'</section>'
     body += '<section id="homework">'+heading('宿題・提出','Homework and submission')+p(*HOMEWORK)+p(f'締切：{DUE} 23:59 JST',f'Due: {DUE}, 23:59 JST')+'</section>'
-    head = c.page_head('Week 10 challenge · ASCII Studio','course-pages.css','course-page.js',VERSION)
-    c.write(dest/'challenge.html',head+assets+f'</head><body class="course-challenge ascii-week" data-release="{RELEASE}">'+header
-            +'<main id="course-page" hidden><h1>'+bi(SPEC['title_ja'],SPEC['title'])+'</h1>'+body
-            +links([('lecture.html','講義スライド','Lecture slides')])+'</main>'+data+'</body></html>\n')
+    contents = [
+        ('first-file','最初の .py','First .py'),
+        ('examples','コード例','Code examples'),
+        ('cli-challenge','コマンドライン','Command-line challenge'),
+        ('make','作品づくり','Build your piece'),
+        ('feedback','ペアで感想','Partner feedback'),
+        ('homework','宿題・提出','Homework'),
+    ]
+    example_links = ''.join(f'<li><a href="#{name}"><code>{name}.py</code></a></li>' for name, _, _ in script_examples)
+    toc = '<nav class="ascii-contents" aria-labelledby="ascii-contents-label"><p id="ascii-contents-label">'+bi('目次','Contents')+'</p><ul>'
+    for target, ja, en in contents:
+        toc += f'<li><a href="#{target}">{bi(ja,en)}</a>'
+        if target == 'examples':
+            toc += '<ul class="ascii-example-links">'+example_links+'</ul>'
+        toc += '</li>'
+    toc += '</ul></nav>'
+    head = c.page_head('Week 10 challenge · ASCII Studio','course-pages.css','course-page.js',CHALLENGE_VERSION)
+    c.write(dest/'challenge.html',head+ascii_assets(CHALLENGE_VERSION)+f'</head><body class="course-challenge ascii-week" data-release="{RELEASE}">'+header
+            +'<main id="course-page" hidden><h1>'+bi(SPEC['title_ja'],SPEC['title'])+'</h1><div class="ascii-studio-grid">'+toc
+            +'<div class="ascii-studio-content">'+body+links([('lecture.html','講義スライド','Lecture slides')])
+            +'</div></div></main>'+data+'</body></html>\n')
 
     cells = [c.mdcell('# ASCII Studio\n\n授業の提出形式は .py です。スライドとチャレンジページの手順に沿ってターミナルで実行しましょう。\n\nThis notebook is a reference. Save and run your own .py in a terminal for the assignment.')]
     cells += [c.codecell(code,result,i) for i,(code,result) in enumerate(examples,1)]

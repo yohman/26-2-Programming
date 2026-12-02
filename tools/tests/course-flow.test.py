@@ -39,7 +39,7 @@ for week in range(9,15):
         assert pack.testzip() is None
         assert all(name.startswith(f'week-{week:02}/') and '..' not in name for name in pack.namelist())
         if week==10:
-            assert set(pack.namelist())=={'week-10/'+n for n in ('hello.py','tiny.py','spinner.py','dot.py','emoji.py','draw.py','train.py','route.py','rain.py','skyline.py','signal.py','launch.py')}
+            assert set(pack.namelist())=={'week-10/'+n for n in ('cat.py','tiny.py','spinner.py','dot.py','emoji.py','draw.py','train.py','route.py','rain.py','skyline.py','signal.py','launch.py')}
             for name in pack.namelist():
                 assert pack.read(name)==(ROOT/'weeks'/name).read_bytes()
         if week==12:assert f'week-{week:02}/click_model.py' in pack.namelist()
@@ -162,7 +162,13 @@ for key,steps,delay in [('train-short',8,0.12),('train-slow',18,0.25)]:
 skyline=subprocess.check_output([sys.executable,str(ascii_folder/'skyline.py')],cwd=tempfile.gettempdir(),timeout=2).decode()
 assert len(skyline.splitlines())==7 and skyline.count('[#]')==22
 assert html.escape(skyline.rstrip('\n')) in ascii_challenge
-assert subprocess.check_output([sys.executable,str(ascii_folder/'hello.py')],timeout=3)==b'Hello, terminal!\n'
+cat_script=ascii_folder/'cat.py'
+cat_output=subprocess.check_output([sys.executable,str(cat_script)],text=True,timeout=3).rstrip('\n')
+assert cat_output.split('\n\n')==[f' /\\_/\\\n( {eyes} )\n > ^ <' for eyes in ('o o','- -','^ ^')]
+for page in (ascii_deck,ascii_challenge):
+    assert html.escape(cat_script.read_text().rstrip()) in page
+    assert html.escape(cat_output) in page and 'python3 cat.py' in page and 'python cat.py' in page
+    assert 'hello.py' not in page
 
 with (ROOT/'weeks/week-11/detected-boxes.csv').open() as file:
     boxes=list(csv.DictReader(file))

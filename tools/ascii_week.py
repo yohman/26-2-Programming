@@ -7,13 +7,13 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261202-ascii-cli'
+VERSION = '20261202-ascii-cat'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
 SLIDES = ['save', 'run', 'open', 'spinner', 'timer', 'spaces', 'dot', 'emoji', 'character', 'frame', 'loop',
           'train', 'parameters', 'route', 'cli-run', 'cli-code', 'cli-challenge', 'challenge', 'feedback', 'share',
           'rain', 'skyline', 'signal', 'launch']
-SCRIPTS = ['hello.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'draw.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
+SCRIPTS = ['cat.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'draw.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
 DRAW_CLI_CALLS = [('.', '0'), ('*', '4')]
 TRAIN_CALLS = [('train', 18, 0.12), ('train-short', 8, 0.12), ('train-slow', 18, 0.25)]
 SPEC = dict(title='ASCII Studio', title_ja='ASCIIスタジオ', date='2026-12-03', due=DUE, slides=SLIDES)
@@ -43,18 +43,22 @@ HOMEWORK = (
     'Polish your piece and submit ascii.py to UNIPA. '+CHARACTER_REQUIREMENT[1]+' In comments at the top, include your title, name, run command, and which value changes what. No notebook is needed.',
 )
 SAVE = (
-    'VS Codeで作業フォルダを開く。新規ファイルを作り、hello.py という名前で保存。Pythonコードだけを書く（``` や .py.txt は不要）。',
-    'Open your working folder in VS Code. Create a new file and save it as hello.py. Write only Python code: no backtick fences or .py.txt.',
+    'VS Codeで作業フォルダを開く。新規ファイルにコードを貼り、<code>cat.py</code> として保存。',
+    'Open your working folder in VS Code. Paste the code into a new file and save it as <code>cat.py</code>.',
 )
 RUN = (
-    'VS Codeの「Terminal → New Terminal」を開き、hello.py を保存したフォルダで実行する。',
-    'Open Terminal → New Terminal in VS Code. Run the command from the folder that contains hello.py.',
+    'VS Codeの「Terminal → New Terminal」を開き、<code>cat.py</code> を保存したフォルダで実行する。',
+    'Open Terminal → New Terminal in VS Code. Run the command from the folder that contains <code>cat.py</code>.',
 )
 FIX = (
-    '「ファイルが見つからない」？ macOSなら ls、Windowsなら dir で hello.py があるか確認。&gt;&gt;&gt; が出ていたら exit() でターミナルに戻る。Windowsで python が使えなければ py hello.py を試す。',
-    'File not found? Use ls on macOS or dir on Windows to check for hello.py. If you see &gt;&gt;&gt;, type exit() to return to the terminal. If python is unavailable on Windows, try py hello.py.',
+    '「ファイルが見つからない」？ macOSなら ls、Windowsなら dir で cat.py があるか確認。&gt;&gt;&gt; が出ていたら exit() でターミナルに戻る。Windowsで python が使えなければ py cat.py を試す。',
+    'File not found? Use ls on macOS or dir on Windows to check for cat.py. If you see &gt;&gt;&gt;, type exit() to return to the terminal. If python is unavailable on Windows, try py cat.py.',
 )
-COMMANDS = '# macOS\npython3 hello.py\n\n# Windows\npython hello.py'
+COMMANDS = '# macOS\npython3 cat.py\n\n# Windows\npython cat.py'
+CAT_TRY = (
+    '<code>eyes</code> のリストに <code>"@ @"</code> を足して、保存してもう一度実行。今度はどんな顔になる？',
+    'Add <code>"@ @"</code> to the list of eyes. Save and rerun. What face do you get?',
+)
 CLI_WINDOWS = (
     'Windowsでは <code>python3</code> の代わりに <code>python</code> を使う。',
     'On Windows, use <code>python</code> in place of <code>python3</code>.',
@@ -158,10 +162,10 @@ def frames(source, separator, *, delay_seconds=None):
 
 def build(root: Path, c):
     dest = root/'weeks/week-10'
-    hello, tiny, spinner, dot, emoji, draw_cli, train, route, rain, skyline, signal, launch = [
+    cat, tiny, spinner, dot, emoji, draw_cli, train, route, rain, skyline, signal, launch = [
         (dest/name).read_text(encoding='utf-8').rstrip() for name in SCRIPTS
     ]
-    hello_output = output(hello)
+    cat_output = output(cat)
     train_body, default_call = train.rsplit('\n', 1)
     train_calls = [(name, f'animate_train({steps}, {delay})') for name, steps, delay in TRAIN_CALLS]
     assert default_call == train_calls[0][1]
@@ -191,7 +195,7 @@ print(draw("*", 4))'''
                               for args in DRAW_CLI_CALLS)
     spin_steps = 'for symbol in ["|", "/", "-", "\\\\"]:\n    print(symbol)'
     skyline_output = output(skyline)
-    examples = [(hello, hello_output), (one_dot, output(one_dot)), (dots, output(dots)), (spin_steps, output(spin_steps)),
+    examples = [(cat, cat_output), (one_dot, output(one_dot)), (dots, output(dots)), (spin_steps, output(spin_steps)),
                 (character, character_output), (one_frame, output(one_frame)), (frame_loop, output(frame_loop)), (skyline, skyline_output)]
     launch_code = launch[launch.index('def flight_frame'):launch.index('\n\nfor step')]
     bi, p = c.bi, c.p
@@ -233,13 +237,13 @@ print(draw("*", 4))'''
     note = p('Pythonで実行した出力をブラウザで再生。','The browser replays output captured from Python.','simulation-note')
     add('open','回る、動く、表情が変わる','A spinner, a dot, an emoji',
         demo('tiny','opening')
-        +p('変わったのは、記号？ 位置？ 表情？ 次のスライドで一つずつ作る。コードは <code>hello.py</code> と同じように保存して実行できる。',
-           'What changed: the symbol, the position, or the face? The next slides build each animation. Save and run the examples the same way you ran <code>hello.py</code>.','ascii-caption'), 'curtain')
-    add('save','最初のファイル：hello.py','The first file: hello.py',
+        +p('猫は表情を縦に並べた。今度は同じ場所を描き直すとどうなる？',
+           'The cat printed one face after another. What happens if you redraw the same spot instead?','ascii-caption'), 'curtain')
+    add('save','最初の .py：ターミナルの猫','Your first .py: a terminal cat',
         c.code_html(*examples[0])+p(*SAVE,'ascii-caption'), 'code')
-    add('run','ターミナルから起動','Running from the terminal',
-        p(*RUN)+cmd+'<pre class="ascii-hello-output">'+html.escape(hello_output.strip())+'</pre>'
-        +p('Notebookと違い、最後に値を書くだけでは表示されない。ターミナルに出すときは print()。','A script won’t display a bare value like a notebook cell does. Use print() to show it.','ascii-caption')
+    add('run','ターミナルで猫を呼ぶ','A cat at the command line',
+        p(*RUN)+c.code_html(COMMANDS,cat_output,language='shell')+p(*CAT_TRY,'ascii-caption')
+        +p('ターミナルに出すときは <code>print()</code>。<code>print()</code> だけの行は、顔と顔の間に空行を作る。','Use <code>print()</code> to show text in the terminal. An empty <code>print()</code> adds a blank line between faces.','ascii-caption')
         +'<details><summary>'+bi('うまく動かないとき','If it doesn’t run')+'</summary>'+p(*FIX)+'</details>', 'command')
     add('spaces','ドットはどこに出る？','Where will the dot land?',
         c.code_html(one_dot,output(one_dot))+c.code_html(dots,output(dots))
@@ -322,14 +326,14 @@ print(draw("*", 4))'''
             +header+'<main><div id="slides-view" class="view">'+nav+'<div class="slide-stage">'+''.join(slides[key] for key in SLIDES)+'</div></div></main>'
             +'<script type="application/json" id="lesson-data">{}</script>'+data+'</body></html>\n')
 
-    body = p(*BRIEF)+'<section id="first-file">'+heading('最初の .py','Your first .py')+p(*SAVE)+c.code_html(hello)+p(*RUN)+cmd
-    body += '<pre class="ascii-hello-output">'+html.escape(hello_output.strip())+'</pre>'
+    body = p(*BRIEF)+'<section id="first-file">'+heading('最初の .py：ターミナルの猫','Your first .py: a terminal cat')+p(*SAVE)+c.code_html(cat)+p(*RUN)+cmd
+    body += '<pre class="ascii-hello-output">'+html.escape(cat_output.rstrip('\n'))+'</pre>'+p(*CAT_TRY)
     body += ('<details><summary>'+bi('うまく動かないとき','If it doesn’t run')+'</summary>'+p(*FIX)
              +p('<a href="https://code.visualstudio.com/docs/python/run">VS Code公式：Pythonを実行する</a>',
                 '<a href="https://code.visualstudio.com/docs/python/run">VS Code documentation: Running Python code</a>')
              +'</details></section>')
     body += '<section id="examples">'+heading('ASCII作品のサンプル','ASCII examples')
-    body += p('コードをコピーして、見出しの名前で保存。hello.py と同じように、コマンドのファイル名を変えて実行する。','Copy the code and save it using the name shown above each script. Run it like hello.py, replacing the file name in the command.')
+    body += p('コードをコピーして、見出しの名前で保存。cat.py と同じように、コマンドのファイル名を変えて実行する。','Copy the code and save it using the name shown above each script. Run it like cat.py, replacing the file name in the command.')
     for name, code, hint in [('spinner',spinner,SPIN_HINT),('dot',dot,DOT_HINT),('emoji',emoji,EMOJI_HINT),
                              ('train',train,TRAIN_HINT),('route',route,ROUTE_HINT),
                              ('tiny',tiny,TINY_HINT),('rain',rain,RAIN_HINT),
@@ -382,8 +386,8 @@ print(draw("*", 4))'''
     sections = [
         ('Lecture Flow', ('0–15分：.pyを作って実行、15–35分：関数・引数・ループ、35–40分：コマンドラインのミニチャレンジ、40–60分：制作、60–70分：ペアで感想、70–75分：修正、75–90分：上映、90–100分：最終作品のアイデア。',
                           '0–15 min: create and run a .py file. 15–35: functions, arguments, and loops. 35–40: command-line mini-challenge. 40–60: build. 60–70: partner feedback. 70–75: revise. 75–90: show-and-tell. 90–100: final project idea.')),
-        ('In-Class Notebook', ('hello.py を実行し、スピナー・ドット・絵文字を動かす。その仕組みを train.py の関数に応用し、渡す値でコマ数と速さを変える。',
-                               'Run hello.py, then animate a spinner, a moving dot, and emoji. Use the same ideas in train.py, where arguments control the frame count and speed.')),
+        ('In-Class Notebook', ('cat.py を実行し、forループで猫の表情を変える。次はスピナー・ドット・絵文字を動かし、train.py の関数でコマ数と速さを変える。',
+                               'Run cat.py to give an ASCII cat three expressions with a for loop. Next, build small animations and change the train’s frame count and speed with function arguments.')),
         ('In-Class Challenge', tuple(f'{brief} {requirement}' for brief, requirement in zip(BRIEF, CHARACTER_REQUIREMENT))),
         ('Take-Home Assignment', HOMEWORK),
         ('Aha!', ('関数の中身はそのまま。渡す値を変えるだけで動きが変わる。','Keep the function the same. Change what it does by passing in different values.')),

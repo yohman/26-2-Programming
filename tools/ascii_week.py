@@ -8,12 +8,12 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-camera-arguments'
-CHALLENGE_VERSION = VERSION
+VERSION = '20261203-train-return'
+CHALLENGE_VERSION = '20261203-camera-arguments'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
 SLIDES = ['camera', 'save', 'run', 'cli-one', 'open', 'spinner', 'timer', 'timer-return', 'spaces', 'dot', 'emoji', 'try-pulse',
-          'character', 'frame', 'loop', 'try-stairs', 'train', 'parameters', 'try-train',
+          'character', 'frame', 'loop', 'train-return', 'try-stairs', 'train', 'parameters', 'try-train',
           'route', 'cli-remix', 'cli-run', 'cli-code', 'cli-challenge', 'challenge', 'feedback', 'share',
           'rain', 'skyline', 'signal', 'launch']
 SCRIPTS = ['cat.py', 'cats.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'draw.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
@@ -243,6 +243,16 @@ def build(root: Path, c):
     frame_def = train[train.index('# 空白'):train.index('# 1コマずつ')].rstrip()
     one_frame = frame_def + '\n\n# 同じ関数に違う値を渡して表示\nprint(train_frame(0))\nprint(train_frame(6))'
     frame_loop = frame_def + '\n\n# 位置を変えて、1コマずつ別の行に表示\nfor position in range(0, 10, 3):\n    print(train_frame(position))'
+    train_return = 'from time import sleep\n\n' + frame_def + r'''
+
+# 同じ位置を使い、1コマずつ同じ行を描き直す
+for position in range(0, 10, 3):
+    frame = train_frame(position)
+    print("\r" + frame, end="", flush=True)
+    sleep(0.5)
+
+print()'''
+    train_return_preview = frames(train_return, '\r')
     one_dot = 'print(".")\nprint("🙂")'
     dots = 'print("." * 5)\nprint(" " * 4 + ".")'
     draw_def = draw_cli.split('\n\n')[1]
@@ -424,6 +434,11 @@ print()'''
     add('loop','ループで位置を変える','The loop changes the position',
         c.code_html(frame_loop,output(frame_loop))+p('関数は1コマを作る。for は位置を変えて、同じ関数を何度も呼ぶ。まず別々の行に描いてみよう。',
                                                      'The function makes one frame. The loop calls it with a new position each time. First, print each frame on a separate line.','ascii-caption'), 'code')
+    add('train-return',r'\r で列車が動く',r'The train moves with \r',
+        c.code_html(train_return)+demo('train-return','compact',example=train_return_preview)
+        +p(r'前のスライドと同じ4コマ。<code>\r</code> で行頭に戻り、<code>end=""</code> で改行せずに上書きする。',
+           r'The same four frames as the previous slide. <code>\r</code> returns to the start of the line, and <code>end=""</code> keeps the next frame on that line.','ascii-caption')
+        +note, 'example')
     add('try-stairs','3分：@ の階段','3 minutes: A staircase of @ signs',
         p('さっきの <code>draw(symbol, position)</code> を <code>for</code> ループで呼び出して、この3行を作ろう。関数の中身は変えない。',
           'Use one <code>for</code> loop with the <code>draw(symbol, position)</code> function from earlier to print these three lines. Keep the function itself unchanged.','lesson-lead')
@@ -500,7 +515,8 @@ print()'''
             +header+'<main><div id="slides-view" class="view">'+nav+'<div class="slide-stage">'+''.join(slides[key] for key in SLIDES)+'</div></div></main>'
             +'<script type="application/json" id="lesson-data">{}</script>'
             +demo_data({**demos, 'pulse': pulse_preview, 'countdown': countdown_preview,
-                        'countdown-return': countdown_return_preview})+'</body></html>\n')
+                        'countdown-return': countdown_return_preview,
+                        'train-return': train_return_preview})+'</body></html>\n')
 
     body = p(*BRIEF)+'<section id="camera">'+heading('ASCIIカメラのデモ','ASCII camera demo')
     body += p('授業のオープニング用。課題にはカメラも追加パッケージも不要。',

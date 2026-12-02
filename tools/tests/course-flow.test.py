@@ -85,7 +85,7 @@ assert ascii_deck.count(' data-slide data-ink-id=')==next(w['slides'] for w in m
 ascii_flow=re.findall(r'data-slide data-ink-id="w10-ascii-([^"]+)"',ascii_deck)
 assert ascii_flow[:4]==['camera','save','run','cli-one']
 assert ascii_flow[4:12]==['open','spinner','timer','timer-return','spaces','dot','emoji','try-pulse']
-assert ascii_flow[12:27]==['character','frame','loop','try-stairs','train','parameters','try-train','route',
+assert ascii_flow[12:28]==['character','frame','loop','train-return','try-stairs','train','parameters','try-train','route',
                          'cli-remix','cli-run','cli-code','cli-challenge','challenge','feedback','share']
 ascii_challenge=(ascii_folder/'challenge.html').read_text()
 ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
@@ -202,7 +202,16 @@ common_demos=ascii_payload(ascii_deck)
 pulse_preview=common_demos.pop('pulse')
 countdown_preview=common_demos.pop('countdown')
 countdown_return_preview=common_demos.pop('countdown-return')
+train_return_preview=common_demos.pop('train-return')
 assert common_demos==ascii_payload(ascii_challenge)
+def slide_python(key):
+    slide=ascii_deck.split(f'data-ink-id="w10-ascii-{key}"',1)[1].split('</section>',1)[0]
+    return html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',slide,re.S)[1])
+printed_train=subprocess.check_output([sys.executable,'-c',slide_python('loop')],text=True,timeout=3).splitlines()
+moving_train=subprocess.check_output([sys.executable,'-c',slide_python('train-return')],timeout=4).decode()
+assert len(printed_train)==4 and moving_train=='\r'+'\r'.join(printed_train)+'\n'
+assert train_return_preview=={'frames':printed_train,'delay':500}
+assert 'data-ascii-demo="train-return"' in ascii_deck
 timer_slide=ascii_deck.split('data-ink-id="w10-ascii-timer"',1)[1].split('</section>',1)[0]
 countdown_code=html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',timer_slide,re.S)[1])
 countdown_result=subprocess.check_output([sys.executable,'-c',countdown_code],text=True,timeout=5)

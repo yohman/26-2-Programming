@@ -21,8 +21,8 @@ challenge_title: Terminal Arcade
 challenge_title_ja: Terminal Arcade
 ---
 ## Lecture Flow
-EN: 0–15 min: see the live ASCII camera, then create and run your first .py file. 15–35: short demos with three coding pauses. 35–40: command-line mini-challenge. 40–55: solo build. 55–63: playtest in groups of three and pick one script. 63–75: team remix. 75–90: Arcade showcase. 90–100: final project idea.
-JP: 0–15分：ASCIIカメラのデモ、自分の.pyを作って実行。15–35分：短いデモと3回のミニ演習（関数・引数・ループ）、35–40分：コマンドラインのミニチャレンジ、40–55分：個人制作、55–63分：3人で試して1本選ぶ、63–75分：チームで改良、75–90分：上映、90–100分：最終作品のアイデア。
+EN: 0–15 min: see the live ASCII camera, then create and run your first .py file. 15–35: short demos with three coding pauses. 35–40: command-line mini-challenge. 40–60: solo build. 60–68: playtest in groups of three and pick one script. 68–80: team remix. 80–95: Arcade showcase. 95–100: final project idea.
+JP: 0–15分：ASCIIカメラのデモ、自分の.pyを作って実行。15–35分：短いデモと3回のミニ演習（関数・引数・ループ）、35–40分：コマンドラインのミニチャレンジ、40–60分：個人制作、60–68分：3人で試して1本選ぶ、68–80分：チームで改良、80–95分：上映、95–100分：最終作品のアイデア。
 ## In-Class Notebook
 EN: Type and run a three-line cat.py in the terminal. Enter a number to see that many cats. Next, build small animations and change the train’s frame count and speed with function arguments.
 JP: cat.py を3行で作り、ターミナルで実行。入力した数だけ猫が並ぶ。次はスピナー・ドット・絵文字を動かし、train.py の関数でコマ数と速さを変える。
@@ -30,8 +30,8 @@ JP: cat.py を3行で作り、ターミナルで実行。入力した数だけ�
 EN: Build a short ASCII piece on your own. Then form a team of three, improve one script, and run it twice with different values for one command-line argument.
 JP: まず一人で短いASCII作品を作る。次に3人チームで1本を選んで改良し、コマンドラインの引数だけを変えて2回実行する。
 ## Take-Home Assignment
-EN: Homework is individual. Polish your own script and submit ascii.py to UNIPA. Use at least one function parameter to control how your character looks, where it appears, or how it moves. Show the difference by passing two values for that same parameter. In comments at the top, include your title, name, run command, and which value changes what. No notebook is needed.
-JP: 宿題は個人提出。自分で作った作品を仕上げて、各自で ascii.py を UNIPA に提出。関数の引数に少なくとも1つ、キャラクターの見た目・位置・動きが変わるものを作る。同じ引数に2通りの値を渡して、違いを見せる。 先頭のコメントに作品名・氏名・実行コマンド・どの値で何が変わるかを書く。Notebookは不要。
+EN: Homework is individual. Polish your own script. Put your first name in Roman letters at the start of the filename (e.g., yoh_ascii.py), then submit it to UNIPA. Use at least one function parameter to control how your character looks, where it appears, or how it moves. Show the difference by passing two values for that same parameter. In comments at the top, include your title, name, run command, and which value changes what. No notebook is needed.
+JP: 宿題は個人提出。自分の作品を仕上げ、ファイル名の先頭に下の名前をローマ字で付けて UNIPA に提出（例：yoh_ascii.py）。関数の引数に少なくとも1つ、キャラクターの見た目・位置・動きが変わるものを作る。同じ引数に2通りの値を渡して、違いを見せる。 先頭のコメントに作品名・氏名・実行コマンド・どの値で何が変わるかを書く。Notebookは不要。
 ## Aha!
 EN: Keep the function the same. Change what it does by passing in different values.
 JP: 関数の中身はそのまま。渡す値を変えるだけで動きが変わる。

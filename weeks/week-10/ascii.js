@@ -50,6 +50,62 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) demos.forEach(stop => stop());
   });
+
+  const arcade = document.querySelector?.('[data-arcade-timer]');
+  const clock = globalThis.WeatherHackathon;
+  if (arcade && clock) {
+    const rounds = Array.from(arcade.querySelectorAll('[data-arcade-round]'));
+    const instructions = arcade.querySelectorAll('[data-arcade-instructions]');
+    const readout = arcade.querySelector('[data-arcade-clock]');
+    const toggle = arcade.querySelector('[data-arcade-toggle]');
+    const reset = arcade.querySelector('[data-arcade-reset]');
+    const status = arcade.querySelector('[data-arcade-status]');
+    const states = rounds.map(round => clock.reset(Number(round.dataset.arcadeRound) * 1000));
+    let active = 0;
+    const setText = (node, text) => {
+      if (node.textContent !== text) node.textContent = text;
+    };
+    const renderClock = () => {
+      const now = Date.now();
+      const state = states[active];
+      const left = clock.remaining(state, now);
+      if (left === 0 && state.deadline !== null) states[active] = clock.pause(state, now);
+      const running = states[active].deadline !== null;
+      const paused = !running && left > 0 && left < state.durationMs;
+      const ja = document.documentElement.lang === 'ja';
+      setText(readout, clock.format(left));
+      setText(toggle, running ? (ja ? '一時停止' : 'Pause') :
+        paused ? (ja ? '再開' : 'Resume') : (ja ? '開始' : 'Start'));
+      setText(status, left === 0 ? (ja ? '時間です' : 'Time is up') :
+        running ? (ja ? '進行中' : 'Running') : paused ? (ja ? '一時停止中' : 'Paused') : '');
+      toggle.disabled = left === 0;
+      arcade.classList.toggle('arcade-time-up', left === 0);
+    };
+    rounds.forEach((round, index) => {
+      round.addEventListener('click', () => {
+        if (index === active) return;
+        states[active] = clock.pause(states[active], Date.now());
+        rounds[active].removeAttribute('aria-current');
+        instructions[active].hidden = true;
+        active = index;
+        round.setAttribute('aria-current', 'step');
+        instructions[active].hidden = false;
+        renderClock();
+      });
+    });
+    toggle.addEventListener('click', () => {
+      const state = states[active];
+      states[active] = state.deadline === null ? clock.start(state, Date.now()) : clock.pause(state, Date.now());
+      renderClock();
+    });
+    reset.addEventListener('click', () => {
+      states[active] = clock.reset(states[active].durationMs);
+      renderClock();
+    });
+    setInterval(renderClock, 250);
+    renderClock();
+  }
+
   const contents = document.querySelector?.('.ascii-contents');
   if (contents) {
     const links = contents.querySelectorAll('a[href]');

@@ -94,7 +94,12 @@ for page in (ascii_deck,ascii_challenge,ascii_agenda):
     assert not re.search(r'budget_tool|student-menu|challenge-starter\.ipynb',page)
     assert '2026-12-03T12:00:00+09:00' in page
 assert 'id="first-file"' in ascii_challenge and 'id="homework"' in ascii_challenge
-assert '40–55: solo build. 55–63: playtest in groups of three and pick one script. 63–75: team remix. 75–90: Arcade showcase.' in ascii_agenda
+assert '40–60: solo build. 60–68: playtest in groups of three and pick one script. 68–80: team remix. 80–95: Arcade showcase.' in ascii_agenda
+arcade_timer_slide=ascii_deck.split('data-ink-id="w10-ascii-challenge"',1)[1].split('</section>',1)[0]
+assert ascii_deck.count('data-arcade-timer')==1 and '../week-07/hackathon.js?v=' in ascii_deck
+assert re.findall(r'data-arcade-round="(\d+)"',arcade_timer_slide)==['1200','480','720']
+assert arcade_timer_slide.count('data-arcade-clock')==1 and 'aria-current="step"' in arcade_timer_slide
+assert '20 minutes: Solo build' in ascii_challenge
 contents=re.search(r'<nav class="ascii-contents"[^>]*>(.*?)</nav>',ascii_challenge,re.S)[1]
 anchors=re.findall(r'href="#([^"]+)"',contents)
 assert anchors==['camera','first-file','examples','spinner','dot','emoji','train','route','tiny','rain','skyline','signal',
@@ -155,10 +160,10 @@ assert run_draw().startswith('Usage:') and run_draw('@', 'x').startswith('Usage:
 homework_section=ascii_challenge.split('id="homework"',1)[1].split('</section>',1)[0]
 for section in (homework_section,ascii_agenda.split('## Take-Home Assignment',1)[1]):
     assert 'at least one function parameter' in section and 'two values for that same parameter' in section
-    assert 'Homework is individual' in section and 'ascii.py to UNIPA' in section
+    assert 'Homework is individual' in section and 'yoh_ascii.py' in section and 'UNIPA' in section
 assert 'Call your function in a for loop' in homework_section
 for page in (ascii_deck,ascii_challenge):
-    assert '15 minutes to make a short ASCII piece on your own' in page and 'small remix of <code>dot.py</code>' in page
+    assert 'Make a short ASCII piece on your own' in page and 'small remix of <code>dot.py</code>' in page
     assert 'In teams of three, everyone runs their own script' in page and 'Improve just that one script' in page
     assert '<strong>8 min:</strong>' in page and '<strong>12 min:</strong>' in page
     assert 'One minute per team. Run the same script twice' in page and 'two values for the same argument' in page

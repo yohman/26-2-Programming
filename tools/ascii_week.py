@@ -8,7 +8,7 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-terminal-arcade'
+VERSION = '20261203-arcade-timer'
 CHALLENGE_VERSION = VERSION
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
@@ -42,8 +42,8 @@ HOMEWORK_REQUIREMENTS = [
      'Check that it runs in a terminal and ends on its own. No extra packages are needed.'),
 ]
 HOMEWORK = (
-    '宿題は個人提出。自分で作った作品を仕上げて、各自で ascii.py を UNIPA に提出。'+CHARACTER_REQUIREMENT[0]+' 先頭のコメントに作品名・氏名・実行コマンド・どの値で何が変わるかを書く。Notebookは不要。',
-    'Homework is individual. Polish your own script and submit ascii.py to UNIPA. '+CHARACTER_REQUIREMENT[1]+' In comments at the top, include your title, name, run command, and which value changes what. No notebook is needed.',
+    '宿題は個人提出。自分の作品を仕上げ、ファイル名の先頭に下の名前をローマ字で付けて UNIPA に提出（例：yoh_ascii.py）。'+CHARACTER_REQUIREMENT[0]+' 先頭のコメントに作品名・氏名・実行コマンド・どの値で何が変わるかを書く。Notebookは不要。',
+    'Homework is individual. Polish your own script. Put your first name in Roman letters at the start of the filename (e.g., yoh_ascii.py), then submit it to UNIPA. '+CHARACTER_REQUIREMENT[1]+' In comments at the top, include your title, name, run command, and which value changes what. No notebook is needed.',
 )
 SAVE = (
     'VS Codeで作業フォルダを開き、<code>cat.py</code> を新規作成。3行を入力して保存する。',
@@ -151,15 +151,20 @@ PITCHES = (
     'たとえば、終電の発車案内、3秒で変身するキャラクター、1軒だけ明かりがつく夜の街。テーマは自由。サンプルを使うなら文字を置き換えるだけでなく、変化のルールを一つ変える。',
     'Try a last-train departure board, a character that transforms on cue, or a skyline with one lit window. Your own idea is welcome. If you start from an example, change a rule that controls what we see.',
 )
-ARCADE_SOLO = (
-    '15分で、ターミナルで動く短いASCII作品を一人で作る。<code>dot.py</code> の小さな改造でもOK。チームに見せる前に、まず一度実行してみよう。',
-    'You have 15 minutes to make a short ASCII piece on your own. A small remix of <code>dot.py</code> counts. Run it in the terminal before you join your team.',
-)
+ARCADE_ROUNDS = [
+    (20, ('個人制作', 'Solo build'),
+     ('ターミナルで動く短いASCII作品を一人で作る。<code>dot.py</code> の小さな改造でもOK。チームに見せる前に一度実行する。',
+      'Make a short ASCII piece on your own. A small remix of <code>dot.py</code> counts. Run it in the terminal before you join your team.')),
+    (8, ('3人で試す', 'Team playtest'),
+     ('3人チームで、全員が自分の作品を実行して見せる。「面白くできそう」と思う1本を選ぶ。',
+      'In teams of three, everyone runs their own script. Pick the one you have the best idea for improving.')),
+    (12, ('1本を改良', 'Team remix'),
+     ('選んだ1本だけを改良する。速さやコマ数など、見てわかる変化をコマンドラインの引数1つで操作できるようにする。',
+      'Improve just that one script. Use one command-line argument to control a visible change, such as speed or frame count.')),
+]
 ARCADE_TEAM_STEPS = [
-    ('<strong>8分：</strong> 3人チームで、全員が自分の作品を実行して見せる。「面白くできそう」と思う1本を選ぶ。',
-     '<strong>8 min:</strong> In teams of three, everyone runs their own script. Pick the one you have the best idea for improving.'),
-    ('<strong>12分：</strong> 選んだ1本だけを改良する。速さやコマ数など、見てわかる変化をコマンドラインの引数1つで操作できるようにする。',
-     '<strong>12 min:</strong> Improve just that one script. Use one command-line argument to control a visible change, such as speed or frame count.'),
+    (f'<strong>{minutes}分：</strong> {ja}', f'<strong>{minutes} min:</strong> {en}')
+    for minutes, _, (ja, en) in ARCADE_ROUNDS[1:]
 ]
 ARCADE_TEAM_ROLES = (
     '1台のPCを使う。1人がコードを編集し、1人が引数を変えて2回テスト。もう1人は見せ方を考え、発表の準備をする。',
@@ -325,6 +330,24 @@ print()'''
                 +p(*CLI_REMIX_RUN, 'ascii-caption')
                 +'<details><summary>'+bi('ヒント','Hint')+'</summary>'+p(*CLI_REMIX_HINT)+'</details>')
 
+    def arcade_timer():
+        choices = []
+        details = []
+        for index, (minutes, label, instructions) in enumerate(ARCADE_ROUNDS):
+            current = ' aria-current="step"' if index == 0 else ''
+            hidden = ' hidden' if index else ''
+            choices.append(f'<button type="button" data-arcade-round="{minutes * 60}"{current}>'
+                           f'<span>{bi(*label)}</span><strong>{minutes:02d}:00</strong></button>')
+            details.append(f'<div data-arcade-instructions{hidden}>{p(*instructions,"ascii-caption")}</div>')
+        return ('<div class="arcade-timeline ascii-argument-grid" data-arcade-timer>'
+                '<div><div class="arcade-rounds" role="group" aria-label="Rounds / ラウンド">'
+                +''.join(choices)+'</div>'+''.join(details)+'</div>'
+                '<div class="arcade-clock"><output data-arcade-clock role="timer" aria-label="Time remaining / 残り時間">'
+                +f'{ARCADE_ROUNDS[0][0]:02d}:00</output>'
+                '<div class="arcade-controls"><button type="button" data-arcade-toggle>'+bi('開始','Start')+'</button>'
+                '<button type="button" data-arcade-reset>'+bi('リセット','Reset')+'</button></div>'
+                '<p data-arcade-status role="status"></p></div></div>')
+
     note = p('Pythonで実行した出力をブラウザで再生。','The browser replays output captured from Python.','simulation-note')
     add('camera','カメラが文字になる','A camera made of characters',
         '<div class="camera-opening-grid"><div>'
@@ -444,15 +467,16 @@ print()'''
     add('launch','ロケットの1コマは何行？','How does the rocket get into each frame?',
         demo('launch','wide')+c.code_html(launch_code)+p(*LAUNCH_HINT,'ascii-caption')+note
         +links([('challenge.html#launch','ロケットの全コード','Full rocket script')]), 'example')
-    add('challenge','Terminal Arcade：個人制作','Terminal Arcade: Solo build',
-        p(*ARCADE_SOLO,'lesson-lead')+p(*PITCHES)
+    add('challenge','Terminal Arcade：進行','Terminal Arcade timeline',
+        arcade_timer()
         +links([('challenge.html#make','チャレンジの手順・コード例','Challenge instructions and examples')]), 'challenge')
     add('feedback','3人チームで1本を改良','Three people, one script',
         c.list_html(ARCADE_TEAM_STEPS)+p(*ARCADE_TEAM_ROLES,'ascii-caption'), 'challenge')
     add('share','15分：Terminal Arcade 上映会','15 minutes: Terminal Arcade showcase',
         p(*ARCADE_SHOW,'lesson-lead')+c.code_html(ARCADE_SHOW_COMMANDS,language='shell')
         +p(*ARCADE_SHOW_EXAMPLE,'ascii-caption')
-        +p('宿題は個人提出。自分の作品を仕上げて UNIPA へ。','Homework is individual. Finish your own piece and submit it to UNIPA.','ascii-caption')
+        +p('宿題は個人提出。自分の作品を仕上げ、名前を付けて UNIPA へ（例：<code>yoh_ascii.py</code>）。',
+           'Homework is individual. Finish your own piece and submit it to UNIPA with your first name in the filename (e.g., <code>yoh_ascii.py</code>).','ascii-caption')
         +links([('challenge.html#homework','宿題・提出方法','Homework and submission')])
         +p('最後に、最終作品のアイデアを一つメモ。今日の作品から発展させてもOK。','Before you leave, jot down one final-project idea. You can build on today’s piece.','ascii-caption'), 'share')
     nav = ('<nav class="slide-controls" aria-label="Slide navigation"><div class="slide-nav-group">'
@@ -464,6 +488,7 @@ print()'''
         return f'<script type="application/json" id="ascii-data">{payload}</script>'
     head = c.page_head('Week 10 · ASCII Studio','course-decks.css','course-decks.js',VERSION)
     head += '<link rel="stylesheet" href="../../assets/slide-annotations.css"><script src="../../assets/slide-annotations.js" defer></script><script src="../../assets/slide-swipe.js" defer></script>'
+    head += f'<script src="../week-07/hackathon.js?v={VERSION}" defer></script>'
     assert set(slides) == set(SLIDES)
     c.write(dest/'lecture.html',head+ascii_assets(VERSION)+f'</head><body class="lecture-page course-deck ascii-week" data-week="10" data-release="{RELEASE}">'
             +header+'<main><div id="slides-view" class="view">'+nav+'<div class="slide-stage">'+''.join(slides[key] for key in SLIDES)+'</div></div></main>'
@@ -527,7 +552,8 @@ print()'''
     body += '<h3>'+bi(*CLI_REMIX_TITLE)+'</h3>'+cli_remix()
     body += '<h3>'+bi(*CLI_DRAW_TITLE)+'</h3>'
     body += c.code_html(draw_cli)+c.list_html(CLI_CHALLENGE)+p(*CLI_WINDOWS)+'</section>'
-    body += '<section id="make">'+heading('15分：個人制作','15 minutes: Solo build')+p(*ARCADE_SOLO)+p(*PITCHES)+'</section>'
+    solo_minutes, _, solo_instructions = ARCADE_ROUNDS[0]
+    body += '<section id="make">'+heading(f'{solo_minutes}分：個人制作',f'{solo_minutes} minutes: Solo build')+p(*solo_instructions)+p(*PITCHES)+'</section>'
     body += '<section id="feedback">'+heading('3人チームで1本を改良','Three people, one script')
     body += c.list_html(ARCADE_TEAM_STEPS)+p(*ARCADE_TEAM_ROLES)
     body += p('<a href="#cli-challenge">コマンドラインの引数のヒント</a>','<a href="#cli-challenge">Help with command-line arguments</a>')+'</section>'
@@ -579,8 +605,8 @@ print()'''
     for key,value in values.items():
         front = re.sub(r'^'+key+r':.*$',key+': '+value,front,flags=re.M) if re.search(r'^'+key+r':',front,re.M) else front+'\n'+key+': '+value
     sections = [
-        ('Lecture Flow', ('0–15分：ASCIIカメラのデモ、自分の.pyを作って実行。15–35分：短いデモと3回のミニ演習（関数・引数・ループ）、35–40分：コマンドラインのミニチャレンジ、40–55分：個人制作、55–63分：3人で試して1本選ぶ、63–75分：チームで改良、75–90分：上映、90–100分：最終作品のアイデア。',
-                          '0–15 min: see the live ASCII camera, then create and run your first .py file. 15–35: short demos with three coding pauses. 35–40: command-line mini-challenge. 40–55: solo build. 55–63: playtest in groups of three and pick one script. 63–75: team remix. 75–90: Arcade showcase. 90–100: final project idea.')),
+        ('Lecture Flow', ('0–15分：ASCIIカメラのデモ、自分の.pyを作って実行。15–35分：短いデモと3回のミニ演習（関数・引数・ループ）、35–40分：コマンドラインのミニチャレンジ、40–60分：個人制作、60–68分：3人で試して1本選ぶ、68–80分：チームで改良、80–95分：上映、95–100分：最終作品のアイデア。',
+                          '0–15 min: see the live ASCII camera, then create and run your first .py file. 15–35: short demos with three coding pauses. 35–40: command-line mini-challenge. 40–60: solo build. 60–68: playtest in groups of three and pick one script. 68–80: team remix. 80–95: Arcade showcase. 95–100: final project idea.')),
         ('In-Class Notebook', ('cat.py を3行で作り、ターミナルで実行。入力した数だけ猫が並ぶ。次はスピナー・ドット・絵文字を動かし、train.py の関数でコマ数と速さを変える。',
                                'Type and run a three-line cat.py in the terminal. Enter a number to see that many cats. Next, build small animations and change the train’s frame count and speed with function arguments.')),
         ('In-Class Challenge', BRIEF),

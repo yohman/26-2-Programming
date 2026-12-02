@@ -51,6 +51,37 @@ test('Week 10 countdown timing controls replay the same output with different pa
  tick();tick();assert.equal(tick,null);assert.equal(picture.textContent,'3\n2\n1\nGO!');
  step.click();assert.equal(picture.textContent,'3');
 });
+test('Terminal Arcade shows one clock, highlights the selected round and pauses it on a switch',()=>{
+ const clock=require('../../weeks/week-07/hackathon.js');
+ const button=(seconds)=>({dataset:{arcadeRound:seconds},addEventListener(type,action){this[type]=action;},
+  setAttribute(key,value){this[key]=value;},removeAttribute(key){delete this[key];}});
+ const rounds=[1200,480,720].map(button),instructions=[{},{hidden:true},{hidden:true}];
+ rounds[0]['aria-current']='step';
+ const toggle=button(),reset=button(),readout={},status={};
+ let now=0,tick,timeUp=false;
+ const queries={'[data-arcade-clock]':readout,'[data-arcade-toggle]':toggle,
+  '[data-arcade-reset]':reset,'[data-arcade-status]':status};
+ const arcade={querySelector:key=>queries[key],querySelectorAll:key=>key==='[data-arcade-round]'?rounds:instructions,
+  classList:{toggle(_class,value){timeUp=value;}}};
+ vm.runInNewContext(fs.readFileSync(path.join(root,'weeks/week-10/ascii.js'),'utf8'),{
+  WeatherHackathon:clock,Date:{now:()=>now},
+  document:{getElementById:id=>id==='ascii-data'?{textContent:'{}'}:null,querySelectorAll:()=>[],
+   querySelector:key=>key==='[data-arcade-timer]'?arcade:null,documentElement:{lang:'en'},addEventListener(){}},
+  setInterval(fn){tick=fn;return 1;}
+ });
+ assert.equal(readout.textContent,'20:00');
+ toggle.click();now=3500;tick();assert.equal(readout.textContent,'19:57');
+ rounds[1].click();assert.equal(readout.textContent,'08:00');assert.equal(toggle.textContent,'Start');
+ assert.deepEqual(rounds.map(round=>round['aria-current']),[undefined,'step',undefined]);
+ assert.deepEqual(instructions.map(content=>content.hidden),[true,false,true]);
+ rounds[2].click();assert.equal(readout.textContent,'12:00');
+ now=15000;rounds[0].click();assert.equal(readout.textContent,'19:57');assert.equal(toggle.textContent,'Resume');
+ reset.click();assert.equal(readout.textContent,'20:00');
+ rounds[2].click();toggle.click();now+=720000;tick();
+ assert.equal(readout.textContent,'00:00');assert.equal(status.textContent,'Time is up');
+ assert.equal(toggle.disabled,true);assert.equal(timeUp,true);
+ reset.click();assert.equal(readout.textContent,'12:00');assert.equal(timeUp,false);
+});
 test('Week 10 train function calls switch frame count and pace independently',()=>{
  const dir=path.join(root,'weeks/week-10');
  const deck=fs.readFileSync(path.join(dir,'lecture.html'),'utf8');

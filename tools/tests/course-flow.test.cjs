@@ -175,6 +175,46 @@ test('instruction links with section anchors open as pages without a download ac
  assert.doesNotMatch(instructions,/file-download|viewer\.html/);
  assert.match(context.resourcesHtml('- [Quiz](weeks/week-08/quiz-01.ipynb) {notebook}'),/file-download/);
 });
+test('agenda jumps to the week fragment after rendering, unless restoring a saved scroll',()=>{
+ const site=fs.readFileSync(path.join(root,'assets/site.js'),'utf8');
+ const calls=[],week={id:'week-10',open:false,addEventListener(){},
+  scrollIntoView(options){calls.push(['anchor',options.block,options.behavior]);}};
+ const agenda={querySelector:selector=>selector==='details.week#week-10'?week:null,
+  querySelectorAll:selector=>selector==='details.week'?[week]:[]};
+ const location={search:'?open=10&p=',hash:'#week-10'};
+ const ctx={location,URLSearchParams,document:{querySelector:()=>agenda},
+  requestAnimationFrame:action=>action(),window:{scrollTo:(x,y)=>calls.push(['saved',x,y])}};
+ vm.runInNewContext(site.slice(site.indexOf('function setupAgendaToggles('),site.indexOf('function setupClassTabs(')),ctx);
+ ctx.setupAgendaToggles();
+ assert.equal(week.open,true);
+ assert.deepEqual(calls,[['anchor','start','instant']]);
+ location.search='?open=10&p=&scroll=512';
+ ctx.setupAgendaToggles();
+ assert.deepEqual(calls.at(-1),['saved',0,512]);
+});
+test('Terminal Arcade always returns to Week 10 and preserves the preview flag',()=>{
+ const source=fs.readFileSync(path.join(root,'weeks/week-10/challenge.html'),'utf8');
+ const link=source.match(/<a id="lecture-return"[^>]*>/)[0];
+ assert.match(link,/data-fixed-return/);
+ assert.match(link,/href="\.\.\/\.\.\/agenda\.html\?open=10#week-10"/);
+ const script=fs.readFileSync(path.join(root,'assets/course-page.js'),'utf8');
+ const href='https://example.org/course/weeks/week-10/challenge.html';
+ const saved='/course/agenda.html?open=04&scroll=500#week-04';
+ for(const [fixed,preview] of [[true,true],[true,false],[false,true]]) {
+  const back={href:new URL('../../agenda.html?open=10#week-10',href).href,
+   hasAttribute:attribute=>attribute==='data-fixed-return'&&fixed};
+  const search='?return='+encodeURIComponent(saved)+(preview?'&p=':'');
+  const toggle={},main={};
+  vm.runInNewContext(script,{URL,URLSearchParams,location:{href:href+search,search,origin:'https://example.org'},
+   document:{body:{dataset:{}},documentElement:{dataset:{}},querySelector:()=>back,
+    querySelectorAll:()=>[back],getElementById:id=>id==='course-page'?main:toggle}});
+  const target=new URL(back.href);
+  assert.equal(target.hash,fixed?'#week-10':'#week-04');
+  assert.equal(target.searchParams.get('open'),fixed?'10':'04');
+  assert.equal(target.searchParams.has('p'),preview);
+  assert.equal(target.searchParams.has('scroll'),!fixed);
+ }
+});
 test('direct file previews check the week release before loading content',async()=>{
  const site=fs.readFileSync(path.join(root,'assets/site.js'),'utf8');
  const rootNode={innerHTML:''}, fetched=[];

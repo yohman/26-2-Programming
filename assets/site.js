@@ -778,7 +778,13 @@ function setupAgendaToggles() {
     if (week?.tagName === 'DETAILS') week.open = true;
   }));
   const returnScroll = Number(state.get('scroll'));
-  if (Number.isFinite(returnScroll) && returnScroll > 0) requestAnimationFrame(() => window.scrollTo(0, returnScroll));
+  if (Number.isFinite(returnScroll) && returnScroll > 0) {
+    requestAnimationFrame(() => window.scrollTo(0, returnScroll));
+  } else if (/^#week-\d{2}$/.test(location.hash)) {
+    // The week sections are rendered after the browser's initial fragment lookup.
+    const target = root.querySelector('details.week' + location.hash);
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ block:'start', behavior:'instant' }));
+  }
 }
 
 function setupClassTabs(root = document) {

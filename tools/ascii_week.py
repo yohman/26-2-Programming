@@ -9,7 +9,7 @@ import sys
 import zipfile
 
 VERSION = '20261203-ascii-sequence'
-CHALLENGE_VERSION = VERSION
+CHALLENGE_VERSION = '20261203-arcade-return'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
 SLIDES = ['camera', 'save', 'run', 'cli-one',
@@ -283,7 +283,12 @@ print("\rGO!")'''
     links = lambda items: c.links(items)
     def ascii_assets(version):
         return f'<link rel="stylesheet" href="ascii.css?v={version}"><script src="ascii.js?v={version}" defer></script>'
-    header = '<header class="lecture-header"><a id="lecture-return" class="return-link" href="../../agenda.html?open=10#week-10">← '+bi('授業予定','Agenda')+'</a><span class="lecture-mark">PRG / 26–2</span><button id="language-toggle" class="language-toggle" type="button" aria-label="Switch language">EN</button></header>'
+    def page_header(*, fixed_return=False):
+        fixed = ' data-fixed-return' if fixed_return else ''
+        label = bi('第10回','Week 10') if fixed_return else bi('授業予定','Agenda')
+        return ('<header class="lecture-header"><a id="lecture-return" class="return-link"'+fixed
+                +' href="../../agenda.html?open=10#week-10">← '+label+'</a><span class="lecture-mark">PRG / 26–2</span>'
+                '<button id="language-toggle" class="language-toggle" type="button" aria-label="Switch language">EN</button></header>')
     slides = {}
 
     def demo(name, mode='', delays=(), variants=(), example=None):
@@ -440,7 +445,7 @@ print("\rGO!")'''
     lecture_demos = {key: demos[key] for key in ('spinner','dot','emoji','train','train-short','train-slow')}
     lecture_demos.update({'countdown': countdown_preview, 'countdown-return': countdown_return_preview})
     c.write(dest/'lecture.html',head+ascii_assets(VERSION)+f'</head><body class="lecture-page course-deck ascii-week" data-week="10" data-release="{RELEASE}">'
-            +header+'<main><div id="slides-view" class="view">'+nav+'<div class="slide-stage">'+''.join(slides[key] for key in SLIDES)+'</div></div></main>'
+            +page_header()+'<main><div id="slides-view" class="view">'+nav+'<div class="slide-stage">'+''.join(slides[key] for key in SLIDES)+'</div></div></main>'
             +'<script type="application/json" id="lesson-data">{}</script>'
             +demo_data(lecture_demos)+'</body></html>\n')
 
@@ -535,7 +540,7 @@ print("\rGO!")'''
         toc += '</li>'
     toc += '</ul></nav>'
     head = c.page_head('Week 10 challenge · Terminal Arcade','course-pages.css','course-page.js',CHALLENGE_VERSION)
-    c.write(dest/'challenge.html',head+ascii_assets(CHALLENGE_VERSION)+f'</head><body class="course-challenge ascii-week" data-release="{RELEASE}">'+header
+    c.write(dest/'challenge.html',head+ascii_assets(CHALLENGE_VERSION)+f'</head><body class="course-challenge ascii-week" data-release="{RELEASE}">'+page_header(fixed_return=True)
             +'<main id="course-page" hidden><h1>Terminal Arcade</h1><div class="ascii-studio-grid">'+toc
             +'<div class="ascii-studio-content">'+body+links([('lecture.html','講義スライド','Lecture slides')])
             +'</div></div></main>'+demo_data(demos)+'</body></html>\n')

@@ -8,7 +8,7 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-arcade-timer'
+VERSION = '20261203-camera-arguments'
 CHALLENGE_VERSION = VERSION
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
@@ -59,7 +59,15 @@ FIX = (
 )
 COMMANDS = '# macOS\npython3 cat.py\n\n# Windows\npython cat.py'
 CAMERA_COMMAND = 'python3 camera.py'
+CAMERA_OPTIONS = ('', ' --color', ' --width 160', ' --color --width 160')
 CAMERA_SETUP = 'python3 -m venv .camera-env\nsource .camera-env/bin/activate\npython3 -m pip install "opencv-python<5"\npython3 camera.py'
+WINDOWS_CAMERA_PYTHON = r'.\.camera-env\Scripts\python.exe'
+WINDOWS_CAMERA_SETUP = '\n'.join([
+    'python -m venv .camera-env',
+    WINDOWS_CAMERA_PYTHON + ' -m pip install "opencv-python<5"',
+    WINDOWS_CAMERA_PYTHON + ' camera.py --demo --color --width 160 --seconds 3',
+    WINDOWS_CAMERA_PYTHON + ' camera.py --color --width 160',
+])
 CAT_TRY = (
     '最初は <code>4</code> を入力して Enter。もう一度実行して <code>7</code> を入力してみよう。',
     'Type <code>4</code> and press Enter. Run it again and try <code>7</code> without editing the file.',
@@ -351,14 +359,12 @@ print()'''
     note = p('Pythonで実行した出力をブラウザで再生。','The browser replays output captured from Python.','simulation-note')
     add('camera','カメラが文字になる','A camera made of characters',
         '<div class="camera-opening-grid"><div>'
-        +c.code_html(CAMERA_COMMAND,language='shell')
-        +p('手を振ってみる。明るいところと暗いところで、どんな文字が出る？',
-           'Wave a hand in front of the camera. Which characters show up in bright and dark areas?','ascii-caption')
-        +p('終了：カメラのウィンドウで <kbd>Q</kbd> または <kbd>Esc</kbd>。',
-           'To quit, press <kbd>Q</kbd> or <kbd>Esc</kbd> in the camera window.','ascii-caption')
-        +p('<code>python3</code> はPythonを起動。次に書いた <code>camera.py</code> が、Pythonに実行してほしいファイル。',
-           '<code>python3</code> starts Python. <code>camera.py</code> tells it which file to run.','ascii-caption')
-        +links([('challenge.html#camera','デモの準備・カメラなしの実行','Demo setup and no-camera option')])
+        +c.code_html('\n'.join(CAMERA_COMMAND + options for options in CAMERA_OPTIONS),language='shell')
+        +p('<code>camera.py</code> の後ろに引数を書く。<code>--color</code> は色、<code>--width 160</code> は横160文字。両方を一緒に使える。',
+           'Put the arguments after <code>camera.py</code>. <code>--color</code> adds color and <code>--width 160</code> renders 160 characters across. Use either or both.','ascii-caption')
+        +p('カメラなしなら <code>--demo</code> を追加。終了はウィンドウで <kbd>Q</kbd> または <kbd>Esc</kbd>。',
+           'Add <code>--demo</code> to run without a webcam. Press <kbd>Q</kbd> or <kbd>Esc</kbd> in the window to quit.','ascii-caption')
+        +links([('challenge.html#camera','Mac・Windowsでの実行手順','Mac and Windows setup')])
         +'</div><figure class="camera-opening-frame"><pre class="ascii-output" data-no-copy>'+html.escape(camera_preview)+'</pre>'
         +'<figcaption>'+bi('サンプル出力（カメラなし）','Sample output (no camera)')+'</figcaption></figure></div>', 'camera-opening')
     add('open','回る、動く、表情が変わる','A spinner, a dot, an emoji',
@@ -519,7 +525,14 @@ print()'''
     body += ('<details><summary>'+bi('Macでの初回セットアップ','First-time setup on Mac')+'</summary>'
              +c.code_html(CAMERA_SETUP,language='shell')
              +p('カメラの許可が出たら、講義で使うターミナルに許可する。確認先：<a href="https://support.apple.com/en-gb/guide/mac-help/mchlf6d108da/26/mac/26">システム設定 → プライバシーとセキュリティ → カメラ</a>。',
-                'If macOS asks, grant camera access to the terminal you’ll use in class. See <a href="https://support.apple.com/en-gb/guide/mac-help/mchlf6d108da/26/mac/26">System Settings → Privacy &amp; Security → Camera</a>.')+'</details></section>')
+                'If macOS asks, grant camera access to the terminal you’ll use in class. See <a href="https://support.apple.com/en-gb/guide/mac-help/mchlf6d108da/26/mac/26">System Settings → Privacy &amp; Security → Camera</a>.')+'</details>')
+    body += ('<details><summary>'+bi('Windowsでの初回セットアップ','First-time setup on Windows')+'</summary>'
+             +p('<code>camera.py</code> のフォルダをPowerShellで開く。3行目でカメラなしの確認（3秒）、4行目でカメラを起動。<code>python</code> が見つからなければ、1行目だけ <code>py -3 -m venv .camera-env</code> を試す。',
+                'Open PowerShell in the folder with <code>camera.py</code>. Line 3 tests the display for three seconds without using a camera. Line 4 opens the live camera. If <code>python</code> is unavailable, try <code>py -3 -m venv .camera-env</code> for line 1.')
+             +c.code_html(WINDOWS_CAMERA_SETUP,language='shell')
+             +p('カメラが動かない場合はカメラを使用中のアプリを閉じ、<a href="https://support.microsoft.com/en-au/windows/privacy/manage-app-permissions-for-a-camera-in-windows">Windowsのカメラ設定</a>でカメラへのアクセスとデスクトップアプリへの許可を確認。',
+                'If the webcam does not open, close other apps using it. In <a href="https://support.microsoft.com/en-au/windows/privacy/manage-app-permissions-for-a-camera-in-windows">Windows camera settings</a>, check Camera access and Let desktop apps access your camera.')
+             +'</details></section>')
     body += '<section id="first-file">'+heading('最初の .py：ターミナルの猫','Your first .py: a terminal cat')+p(*SAVE)+c.code_html(cat)+p(*RUN)+cmd
     body += '<pre class="ascii-hello-output">'+html.escape(cat_output.rstrip('\n'))+'</pre>'+p(*CAT_TRY)
     body += ('<details><summary>'+bi('うまく動かないとき','If it doesn’t run')+'</summary>'+p(*FIX)

@@ -1,7 +1,8 @@
-"""ASCII Studio: run with python3 camera.py. Press Q or Esc to quit."""
+"""ASCII Studio: run camera.py with Python 3. Press Q or Esc to quit."""
 
 from argparse import ArgumentParser
 from math import hypot, sin, tau
+import sys
 from time import monotonic
 
 
@@ -99,6 +100,27 @@ def render_grid(grid, bank, np, colors=None):
     return cells.transpose(0, 2, 1, 3, 4).reshape(rows * CELL_H, cols * CELL_W, 3)
 
 
+def open_camera(device, cv, *, platform=sys.platform):
+    # Windowsでは DirectShow で読めないカメラもあるので、Media Foundation も試す。
+    backends = (cv.CAP_DSHOW, cv.CAP_MSMF) if platform == "win32" else (cv.CAP_ANY,)
+    for backend in backends:
+        capture = cv.VideoCapture()
+        frame = None
+        try:
+            if capture.open(device, backend):
+                ok, image = capture.read()
+                if ok and image is not None and image.size:
+                    frame = image
+                    return capture, frame
+        except cv.error:
+            # この方式で読めなければ、次の方式を試す。
+            pass
+        finally:
+            if frame is None:
+                capture.release()
+    raise SystemExit("Could not read the camera. Check permissions, close other camera apps, or add --demo.")
+
+
 def show(args, cv, np):
     title = "ASCII CAM  /  " + ("DEMO (no camera)" if args.demo else "LIVE")
     title += f"  /  {args.width} COLS"
@@ -106,11 +128,9 @@ def show(args, cv, np):
         title += "  /  COLOR"
 
     # --demo を指定したときはカメラを開かない。
-    capture = None if args.demo else cv.VideoCapture(args.device)
+    capture, frame = (None, None) if args.demo else open_camera(args.device, cv)
     started = monotonic()
     try:
-        if capture is not None and not capture.isOpened():
-            raise SystemExit("Could not open the camera. Check permissions or try: python3 camera.py --demo")
         bank = glyph_bank(cv, np)
         demo_rows = round(40 * args.width / COLS)
         colors = demo_colors(demo_rows, args.width, np) if args.demo and args.color else None
@@ -126,10 +146,12 @@ def show(args, cv, np):
             if args.demo:
                 grid = np.asarray(sample_grid(args.width, demo_rows, elapsed))
             else:
-                ok, frame = capture.read()
-                if not ok or frame is None:
-                    raise SystemExit("No camera frame. Close other camera apps or try --demo.")
+                if frame is None:
+                    ok, frame = capture.read()
+                    if not ok or frame is None or not frame.size:
+                        raise SystemExit("No camera frame. Close other camera apps or try --demo.")
                 grid, pixels = camera_grid(frame, cv, np, args.width)
+                frame = None
                 colors = pixels if args.color else None
             image = render_grid(grid, bank, np, colors)
             if fit_window:
@@ -165,7 +187,7 @@ def main():
     parser.add_argument("--demo", action="store_true", help="animate a test face without using the camera")
     parser.add_argument("--color", action="store_true", help="color each character using the sampled image")
     parser.add_argument("--width", type=int, metavar="COLUMNS",
-                        help=f"ASCII columns, {MIN_COLS}–{MAX_COLS} (default: {COLS}; preview: {PREVIEW_COLS})")
+                        help=f"ASCII columns, {MIN_COLS}-{MAX_COLS} (default: {COLS}; preview: {PREVIEW_COLS})")
     parser.add_argument("--preview", action="store_true", help="print one sample frame without OpenCV")
     parser.add_argument("--device", type=int, default=0, help="camera index (default: 0)")
     parser.add_argument("--seconds", type=float, help="close automatically after this many seconds")
@@ -185,7 +207,8 @@ def main():
         import cv2 as cv
         import numpy as np
     except ImportError as exc:
-        raise SystemExit('Install the GUI version of OpenCV: python3 -m pip install "opencv-python<5"') from exc
+        python = "python" if sys.platform == "win32" else "python3"
+        raise SystemExit(f'Install the GUI version of OpenCV: {python} -m pip install "opencv-python<5"') from exc
     if hasattr(cv, "currentUIFramework") and not cv.currentUIFramework():
         raise SystemExit("This Python has a headless OpenCV build. Use opencv-python, not opencv-python-headless.")
     show(args, cv, np)

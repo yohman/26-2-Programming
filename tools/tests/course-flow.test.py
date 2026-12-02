@@ -109,14 +109,21 @@ camera_slide=ascii_deck.split('data-ink-id="w10-ascii-camera"',1)[1].split('</se
 camera_sample=subprocess.check_output([sys.executable,str(ascii_folder/'camera.py'),'--preview'],text=True,timeout=4).strip('\n')
 assert len(camera_sample.splitlines())>=10 and len(set(camera_sample))>=6
 assert html.escape(camera_sample) in camera_slide and 'python3 camera.py' in camera_slide
+camera_opening_commands=re.search(r'<pre data-language="shell"><code>(.*?)</code></pre>',camera_slide,re.S)[1]
+assert camera_opening_commands.splitlines()==[
+    'python3 camera.py','python3 camera.py --color','python3 camera.py --width 160',
+    'python3 camera.py --color --width 160',
+]
 assert 'Sample output (no camera)' in camera_slide and 'challenge.html#camera' in camera_slide
 assert 'href="camera.py" download="camera.py"' in ascii_challenge and 'python3 camera.py --demo' in ascii_challenge
 assert 'viewer.html?file=weeks%2Fweek-10%2Fcamera.py&amp;title=camera.py&amp;return=weeks%2Fweek-10%2Fchallenge.html%23camera' in ascii_challenge
 assert 'python3 camera.py --color' in ascii_challenge and 'python3 camera.py --demo --color' in ascii_challenge
 assert 'python3 camera.py --width 160' in ascii_challenge and 'python3 camera.py --color --width 160' in ascii_challenge
+assert 'First-time setup on Windows' in ascii_challenge
+assert r'.\.camera-env\Scripts\python.exe camera.py --demo --color --width 160 --seconds 3' in ascii_challenge
 camera_command=[sys.executable,str(ascii_folder/'camera.py')]
 camera_help=subprocess.check_output([*camera_command,'--help'],text=True,timeout=4)
-assert '--color' in camera_help and '--width' in camera_help
+assert '--color' in camera_help and '--width' in camera_help and camera_help.isascii()
 camera_detailed=subprocess.check_output([*camera_command,'--preview','--width','160'],text=True,timeout=4)
 assert len(camera_detailed.splitlines())==63 and max(map(len,camera_detailed.splitlines()))>100
 assert camera_detailed.isascii() and len(set(camera_detailed)-{'\n',' '})>=14
@@ -124,6 +131,28 @@ camera_module=runpy.run_path(camera_command[1])
 ramp=camera_module['RAMP']
 levels={camera_module['level_index'](value) for value in range(256)}
 assert ramp.isascii() and len(ramp)==len(set(ramp))==26 and levels==set(range(len(ramp)))
+camera_opens=[]
+camera_releases=[]
+fake_frame=types.SimpleNamespace(size=1)
+class FakeCameraCapture:
+    def open(self,device,backend):
+        self.backend=backend
+        camera_opens.append((device,backend))
+        return True
+    def read(self):
+        return (False,None) if self.backend==700 else (True,fake_frame)
+    def release(self):
+        camera_releases.append(self.backend)
+fake_cv=types.SimpleNamespace(CAP_ANY=0,CAP_DSHOW=700,CAP_MSMF=1400,
+                              VideoCapture=FakeCameraCapture,error=RuntimeError)
+open_camera=camera_module['open_camera']
+capture,frame=open_camera(1,fake_cv,platform='win32')
+assert camera_opens==[(1,700),(1,1400)] and camera_releases==[700]
+assert capture.backend==1400 and frame is fake_frame
+capture.release()
+capture,frame=open_camera(0,fake_cv,platform='darwin')
+assert camera_opens[-1]==(0,0) and frame is fake_frame
+capture.release()
 invalid_width=subprocess.run([*camera_command,'--preview','--width','193'],capture_output=True,text=True,timeout=4)
 assert invalid_width.returncode==2 and 'between 24 and 192' in invalid_width.stderr
 character_slide=ascii_deck.split('data-ink-id="w10-ascii-character"',1)[1].split('</section>',1)[0]

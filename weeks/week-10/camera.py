@@ -5,6 +5,7 @@ from math import hypot, sin, tau
 from time import monotonic
 
 
+# 左から右へ、暗い画素ほど空白に、明るい画素ほど密な記号に対応する。
 RAMP = " .:-=+*#%@"
 COLS = 96
 CELL_W, CELL_H = 10, 18
@@ -17,6 +18,8 @@ def level_index(value):
 
 def sample_grid(cols, rows, phase):
     """A moving test face made from synthetic brightness values, with no camera."""
+
+    # カメラは使わず、顔の形を明るさの値だけで作る。
     def brightness(x, y):
         radius = hypot(x, y)
         if radius > 1:
@@ -27,6 +30,7 @@ def sample_grid(cols, rows, phase):
             return 0
         return min(255, int(110 + 110 * (1 - radius) + 40 * (1 - y) / 2))
 
+    # 時間に合わせて顔の中心を横にずらす。
     shift = 0.17 * cols * sin(tau * phase / 4)
     return [[level_index(brightness(
                 (col + 0.5 - cols / 2 - shift) / (rows * 0.82),
@@ -35,20 +39,28 @@ def sample_grid(cols, rows, phase):
 
 
 def preview():
+    # ウィンドウを開かず、1コマ分の文字列だけを返す。
     return "\n".join("".join(RAMP[index] for index in row).rstrip()
                      for row in sample_grid(48, 19, 0))
 
 
 def camera_grid(frame, cv, np):
+    # 鏡のように左右を反転し、1文字につき1画素まで縮小する。
+    # 文字は縦長なので、行数を調整して映像の縦横比を保つ。
     height, width = frame.shape[:2]
     rows = max(1, round(COLS * height / width * CELL_W / CELL_H))
     pixels = cv.resize(cv.flip(frame, 1), (COLS, rows), interpolation=cv.INTER_AREA)
+
+    # 明るさで記号を選ぶ。カラー表示用に、縮小後の色も残す。
+    # 明るさを掛け算する前に uint16 に変換し、値があふれないようにする。
     gray = cv.cvtColor(pixels, cv.COLOR_BGR2GRAY)
     return level_index(gray.astype(np.uint16)), pixels
 
 
 def glyph_bank(cv, np):
     """Rasterize each ASCII glyph once as an opacity mask."""
+
+    # 各記号を同じサイズのマスに一度だけ描き、毎フレーム使い回す。
     bank = np.zeros((len(RAMP), CELL_H, CELL_W), dtype=np.uint8)
     font = cv.FONT_HERSHEY_PLAIN
     for tile, letter in zip(bank, RAMP):
@@ -60,6 +72,8 @@ def glyph_bank(cv, np):
 
 def demo_colors(rows, cols, np):
     """A synthetic blue-to-orange color ramp for no-camera mode."""
+
+    # デモでは、カメラの代わりに列ごとに色を作る。OpenCVの色の順番はBGR。
     x = np.linspace(0, 1, cols, dtype=np.float32)
     palette = np.stack((255 * (1 - x), 95 + 100 * np.sin(np.pi * x), 255 * x), axis=-1)
     return np.broadcast_to(palette, (rows, cols, 3))
@@ -71,8 +85,11 @@ def render_grid(grid, bank, np, colors=None):
     if colors is None:
         ink = np.array([178, 255, 160], dtype=np.float32)
     else:
-        # Lift dark channels slightly so the colors read on a projector.
+
+        # 暗い色を少し持ち上げて、プロジェクターでも文字を見やすくする。
         ink = 50 + colors.astype(np.float32)[:, :, None, None, :] * (205 / 255)
+
+    # 記号の形に沿って色を重ね、マスを並べて1枚の画像にする。
     coverage = bank[grid][..., None]
     cells = (background + coverage * (ink - background)).astype(np.uint8)
     rows, cols = grid.shape
@@ -83,6 +100,8 @@ def show(args, cv, np):
     title = "ASCII CAM  /  " + ("DEMO (no camera)" if args.demo else "LIVE")
     if args.color:
         title += "  /  COLOR"
+
+    # --demo を指定したときはカメラを開かない。
     capture = None if args.demo else cv.VideoCapture(args.device)
     started = monotonic()
     try:
@@ -91,6 +110,8 @@ def show(args, cv, np):
         bank = glyph_bank(cv, np)
         colors = demo_colors(40, COLS, np) if args.demo and args.color else None
         cv.namedWindow(title, cv.WINDOW_AUTOSIZE)
+
+        # 1コマずつ読み取り、文字に変換して、同じウィンドウに表示する。
         while True:
             elapsed = monotonic() - started
             if args.demo:
@@ -102,6 +123,8 @@ def show(args, cv, np):
                 grid, pixels = camera_grid(frame, cv, np)
                 colors = pixels if args.color else None
             cv.imshow(title, render_grid(grid, bank, np, colors))
+
+            # 短く待ちながらウィンドウを更新し、QやEscで終了する。
             if (cv.waitKey(33) & 255) in (27, ord("q"), ord("Q")):
                 break
             if args.seconds is not None and elapsed >= args.seconds:
@@ -110,16 +133,21 @@ def show(args, cv, np):
                 if cv.getWindowProperty(title, cv.WND_PROP_VISIBLE) == 0:
                     break
             except cv.error:
-                break  # The window was closed.
+
+                # ウィンドウが閉じられた。
+                break
     except KeyboardInterrupt:
         pass
     finally:
+
+        # 正常終了・エラーのどちらでも、カメラとウィンドウを閉じる。
         if capture is not None:
             capture.release()
         cv.destroyAllWindows()
 
 
 def main():
+    # ファイル名の後ろに書いたオプションを読み取る。
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--demo", action="store_true", help="animate a test face without using the camera")
     parser.add_argument("--color", action="store_true", help="color each character using the sampled image")
@@ -127,6 +155,8 @@ def main():
     parser.add_argument("--device", type=int, default=0, help="camera index (default: 0)")
     parser.add_argument("--seconds", type=float, help="close automatically after this many seconds")
     args = parser.parse_args()
+
+    # テキストの確認だけならOpenCVを読み込まずに終了する。
     if args.preview:
         print(preview())
         return

@@ -8,7 +8,7 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-countdown-argument'
+VERSION = '20261203-countdown-decimals'
 CHALLENGE_VERSION = '20261203-arcade-return'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
@@ -268,7 +268,7 @@ print("GO!")'''
                          'delay': 1000}
     countdown_cli = countdown.replace(
         'from time import sleep',
-        'from sys import argv\nfrom time import sleep\n\n# ファイル名の後ろの数字を待ち時間（秒）にする\nseconds = int(argv[1])',
+        'from sys import argv\nfrom time import sleep\n\n# 引数の文字列を、小数も使える数値に変換する\nseconds = float(argv[1])',
     ).replace('sleep(1)  # 1秒待つ', 'sleep(seconds)')
     countdown_return = r'''from time import sleep
 
@@ -391,12 +391,14 @@ print("\rGO!")'''
     add('try-timer-cli','2分：待ち時間を引数で変える','2 minutes: A countdown with adjustable pauses',
         p('前のカウントダウンを <code>time.py</code> として保存。ファイル名の後ろに書く数字で、何秒待つかを変えよう。',
           'Save the previous countdown as <code>time.py</code>. Make the number after the filename control the pause in seconds.','lesson-lead')
-        +c.code_html('python3 time.py 2\npython3 time.py 1',language='shell')
-        +p('コードを変えずに2回実行。どちらも <code>3 → 2 → 1 → GO!</code> と表示され、待ち時間だけが2秒・1秒に変わる。',
-           'Run it twice without editing the file. Both runs show <code>3, 2, 1, GO!</code>, with a two-second pause in the first run and a one-second pause in the second.','ascii-caption')
+        +c.code_html('python3 time.py 2\npython3 time.py 0.2',language='shell')
+        +p('コードを変えずに2回実行。<code>3, 2, 1, GO!</code> の表示は同じで、間隔だけが2秒・0.2秒に変わる。',
+           'Run both commands without editing the file. The countdown stays the same. Only the pause changes: 2 seconds or 0.2 seconds.','ascii-caption')
+        +p('<code>argv[1]</code> は文字列。<code>int("0.2")</code> は整数の形ではないので <code>ValueError</code>。<code>float("0.2")</code> なら数値の <code>0.2</code> にできる。',
+           '<code>argv[1]</code> is text. <code>int("0.2")</code> raises <code>ValueError</code> because the text is not a whole number. <code>float("0.2")</code> converts it to the number <code>0.2</code>.','ascii-caption')
         +p(*CLI_WINDOWS,'ascii-caption')
-        +practice_feedback(('猫の例と同じ <code>from sys import argv</code> と <code>int(argv[1])</code> を使う。<code>sleep(1)</code> の <code>1</code> を変数に置き換える。',
-                             'As in the cat example, use <code>from sys import argv</code> and <code>int(argv[1])</code>. Replace the <code>1</code> in <code>sleep(1)</code> with your variable.'), countdown_cli), 'challenge')
+        +practice_feedback(('<code>from sys import argv</code> を追加。<code>float(argv[1])</code> で待ち時間を読み取り、<code>sleep(1)</code> の <code>1</code> をその変数に置き換える。',
+                             'Import <code>argv</code> from <code>sys</code>. Use <code>float(argv[1])</code> to read the delay, then replace the <code>1</code> in <code>sleep(1)</code> with that variable.'), countdown_cli), 'challenge')
     add('timer-return',r'\r：同じ行でカウントダウン',r'\r: A countdown on one line',
         c.code_html(countdown_return)
         +demo('countdown-return','single',example=countdown_return_preview)

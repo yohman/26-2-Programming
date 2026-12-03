@@ -273,11 +273,13 @@ def practice_solution(key):
     return html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',slide,re.S)[1])
 assert re.findall(r'animate_train\((\d+), ([\d.]+)\)',practice_solution('try-train'))==[('8','0.12'),('8','0.24')]
 timer_cli_slide=ascii_deck.split('data-ink-id="w10-ascii-try-timer-cli"',1)[1].split('</section>',1)[0]
-assert 'python3 time.py 2\npython3 time.py 1' in timer_cli_slide
+assert 'python3 time.py 2\npython3 time.py 0.2' in timer_cli_slide
+assert '<code>int("0.2")</code> raises <code>ValueError</code>' in timer_cli_slide
+assert '<code>float("0.2")</code> converts it to the number <code>0.2</code>' in timer_cli_slide
 timer_cli_solution=practice_solution('try-timer-cli')
-for delay in (2,1):
+for argument,delay in (('2',2.0),('0.2',0.2)):
     stream=io.StringIO()
-    with patch.object(sys,'argv',['time.py',str(delay)]), patch.object(time,'sleep') as wait, contextlib.redirect_stdout(stream):
+    with patch.object(sys,'argv',['time.py',argument]), patch.object(time,'sleep') as wait, contextlib.redirect_stdout(stream):
         exec(timer_cli_solution,{})
     assert stream.getvalue()==countdown_result and [call.args for call in wait.call_args_list]==[(delay,)]*3
 assert '15–35: animate with sleep() and' in ascii_agenda

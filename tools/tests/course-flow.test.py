@@ -1,6 +1,7 @@
 """Verify saved outputs, portable scripts, download bundles and timer behavior."""
 from pathlib import Path
-import ast, contextlib, csv, html, importlib.util, io, json, re, runpy, subprocess, sys, tempfile, types, zipfile
+import ast, contextlib, csv, html, importlib.util, io, json, re, runpy, subprocess, sys, tempfile, time, types, zipfile
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
@@ -84,7 +85,7 @@ manifest=json.loads((ROOT/'tools/course-flow-manifest.json').read_text())
 assert ascii_deck.count(' data-slide data-ink-id=')==next(w['slides'] for w in manifest if w['week']==10)
 ascii_flow=re.findall(r'data-slide data-ink-id="w10-ascii-([^"]+)"',ascii_deck)
 assert ascii_flow==['camera','save','run','cli-one',
-                    'timer','timer-return','spinner','dot','emoji',
+                    'timer','try-timer-cli','timer-return','spinner','dot','emoji',
                     'character','try-stairs','train-print','frame','loop','train','try-train','train-cli','cli-remix','challenge','share']
 ascii_challenge=(ascii_folder/'challenge.html').read_text()
 ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
@@ -271,6 +272,14 @@ def practice_solution(key):
     assert 'Hint' in slide and 'One solution' in slide
     return html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',slide,re.S)[1])
 assert re.findall(r'animate_train\((\d+), ([\d.]+)\)',practice_solution('try-train'))==[('8','0.12'),('8','0.24')]
+timer_cli_slide=ascii_deck.split('data-ink-id="w10-ascii-try-timer-cli"',1)[1].split('</section>',1)[0]
+assert 'python3 time.py 2\npython3 time.py 1' in timer_cli_slide
+timer_cli_solution=practice_solution('try-timer-cli')
+for delay in (2,1):
+    stream=io.StringIO()
+    with patch.object(sys,'argv',['time.py',str(delay)]), patch.object(time,'sleep') as wait, contextlib.redirect_stdout(stream):
+        exec(timer_cli_solution,{})
+    assert stream.getvalue()==countdown_result and [call.args for call in wait.call_args_list]==[(delay,)]*3
 assert '15–35: animate with sleep() and' in ascii_agenda
 clear='\x1b[2J\x1b[H'
 assert 'challenge.html#examples' in arcade_timer_slide

@@ -8,12 +8,12 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-camera-columns'
+VERSION = '20261203-countdown-argument'
 CHALLENGE_VERSION = '20261203-arcade-return'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
 SLIDES = ['camera', 'save', 'run', 'cli-one',
-          'timer', 'timer-return', 'spinner', 'dot', 'emoji',
+          'timer', 'try-timer-cli', 'timer-return', 'spinner', 'dot', 'emoji',
           'character', 'try-stairs', 'train-print', 'frame', 'loop', 'train', 'try-train', 'train-cli', 'cli-remix',
           'challenge', 'share']
 SCRIPTS = ['cat.py', 'cats.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'draw.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
@@ -266,6 +266,10 @@ print("GO!")'''
     countdown_lines = output(countdown).splitlines()
     countdown_preview = {'frames': ['\n'.join(countdown_lines[:n]) for n in range(1, len(countdown_lines) + 1)],
                          'delay': 1000}
+    countdown_cli = countdown.replace(
+        'from time import sleep',
+        'from sys import argv\nfrom time import sleep\n\n# ファイル名の後ろの数字を待ち時間（秒）にする\nseconds = int(argv[1])',
+    ).replace('sleep(1)  # 1秒待つ', 'sleep(seconds)')
     countdown_return = r'''from time import sleep
 
 for number in [3, 2, 1]:
@@ -384,6 +388,15 @@ print("\rGO!")'''
         +p('<code>0.2 s</code> を押して比較。数字は同じで、待ち時間だけが変わる。',
            'Play it at <code>0.2 s</code>. The numbers stay the same. Only the pause changes.','ascii-caption')
         +note, 'example')
+    add('try-timer-cli','2分：待ち時間を引数で変える','2 minutes: A countdown with adjustable pauses',
+        p('前のカウントダウンを <code>time.py</code> として保存。ファイル名の後ろに書く数字で、何秒待つかを変えよう。',
+          'Save the previous countdown as <code>time.py</code>. Make the number after the filename control the pause in seconds.','lesson-lead')
+        +c.code_html('python3 time.py 2\npython3 time.py 1',language='shell')
+        +p('コードを変えずに2回実行。どちらも <code>3 → 2 → 1 → GO!</code> と表示され、待ち時間だけが2秒・1秒に変わる。',
+           'Run it twice without editing the file. Both runs show <code>3, 2, 1, GO!</code>, with a two-second pause in the first run and a one-second pause in the second.','ascii-caption')
+        +p(*CLI_WINDOWS,'ascii-caption')
+        +practice_feedback(('猫の例と同じ <code>from sys import argv</code> と <code>int(argv[1])</code> を使う。<code>sleep(1)</code> の <code>1</code> を変数に置き換える。',
+                             'As in the cat example, use <code>from sys import argv</code> and <code>int(argv[1])</code>. Replace the <code>1</code> in <code>sleep(1)</code> with your variable.'), countdown_cli), 'challenge')
     add('timer-return',r'\r：同じ行でカウントダウン',r'\r: A countdown on one line',
         c.code_html(countdown_return)
         +demo('countdown-return','single',example=countdown_return_preview)

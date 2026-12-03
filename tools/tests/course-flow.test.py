@@ -86,7 +86,7 @@ assert ascii_deck.count(' data-slide data-ink-id=')==next(w['slides'] for w in m
 ascii_flow=re.findall(r'data-slide data-ink-id="w10-ascii-([^"]+)"',ascii_deck)
 assert ascii_flow==['moriumi-corner','camera','save','run','cli-one',
                     'timer','try-timer-cli','timer-return','spinner','dot','emoji',
-                    'character','try-alien','train-print','frame','loop','train','try-train','train-cli','cli-remix','challenge','share']
+                    'character','try-alien','train-print','frame','loop','train','try-train','train-cli','cli-remix','ascii-color','challenge','share']
 ascii_challenge=(ascii_folder/'challenge.html').read_text()
 ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
 ascii_payload=lambda page:json.loads(re.search(r'<script type="application/json" id="ascii-data">(.*?)</script>',page,re.S)[1])
@@ -259,12 +259,17 @@ assert re.findall(r'data-ascii-variant="([^"]+)"',train_slide)==['train','train-
 train_cli_slide=ascii_deck.split('data-ink-id="w10-ascii-train-cli"',1)[1].split('</section>',1)[0]
 train_cli_commands=html.unescape(re.search(r'<pre data-language="shell"><code>(.*?)</code></pre>',train_cli_slide,re.S)[1])
 train_edits=[line for line in slide_python('train-cli').splitlines() if line and not line.startswith('#')]
-assert train_edits==['from sys import argv','animate_train(int(argv[1]), 0.12)']
-train_cli_source='\n'.join([train_edits[0],slide_python('train').rsplit('\n',1)[0],train_edits[1]])
-assert train_cli_commands=='python3 my_train.py 6\npython3 my_train.py 12'
-for count in (6,12):
-    train_cli_result=subprocess.check_output([sys.executable,'-c',train_cli_source,str(count)],timeout=4).decode()
-    assert train_cli_result=='\r'+'\r'.join(lecture_demos['train']['frames'][:count])+'\n'
+assert train_edits==['from sys import argv','steps = int(argv[1])','delay = float(argv[2])','animate_train(steps, delay)']
+train_cli_source='\n'.join([train_edits[0],slide_python('train').rsplit('\n',1)[0],*train_edits[1:]])
+assert train_cli_commands=='python3 my_train.py 8 0.24'
+train_challenge_slide=ascii_deck.split('data-ink-id="w10-ascii-try-train"',1)[1].split('</section>',1)[0]
+assert 'python3 my_train.py 8 0.12\npython3 my_train.py 8 0.24\npython3 my_train.py 12 0.24' in train_challenge_slide
+for count,delay in ((8,0.12),(8,0.24),(12,0.24)):
+    stream=io.StringIO()
+    with patch.object(sys,'argv',['my_train.py',str(count),str(delay)]), patch.object(time,'sleep') as wait, contextlib.redirect_stdout(stream):
+        exec(train_cli_source,{})
+    assert stream.getvalue()=='\r'+'\r'.join(lecture_demos['train']['frames'][:count])+'\n'
+    assert [call.args for call in wait.call_args_list]==[(delay,)]*count
 timer_slide=ascii_deck.split('data-ink-id="w10-ascii-timer"',1)[1].split('</section>',1)[0]
 countdown_code=html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',timer_slide,re.S)[1])
 countdown_result=subprocess.check_output([sys.executable,'-c',countdown_code],text=True,timeout=5)
@@ -281,7 +286,10 @@ def practice_solution(key):
     assert '<details><summary>' in slide and '<details open' not in slide
     assert 'Hint' in slide and 'One solution' in slide
     return html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',slide,re.S)[1])
-assert re.findall(r'animate_train\((\d+), ([\d.]+)\)',practice_solution('try-train'))==[('8','0.12'),('8','0.24')]
+assert practice_solution('try-train')==slide_python('train-cli')
+color_slide=ascii_deck.split('data-ink-id="w10-ascii-ascii-color"',1)[1].split('</section>',1)[0]
+assert subprocess.check_output([sys.executable,'-c',slide_python('ascii-color')],timeout=3)==b'\x1b[31m* * *\x1b[0m\n'
+assert '<pre class="lesson-output" hidden aria-live="polite">* * *\n</pre>' in color_slide and '[32m' in color_slide
 timer_cli_slide=ascii_deck.split('data-ink-id="w10-ascii-try-timer-cli"',1)[1].split('</section>',1)[0]
 assert 'python3 time.py 2\npython3 time.py 0.2' in timer_cli_slide
 assert '<code>int("0.2")</code> raises <code>ValueError</code>' in timer_cli_slide

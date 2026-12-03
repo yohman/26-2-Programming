@@ -8,14 +8,14 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-three-line-alien'
+VERSION = '20261203-train-two-arguments'
 CHALLENGE_VERSION = '20261203-arcade-return'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
 SLIDES = ['moriumi-corner', 'camera', 'save', 'run', 'cli-one',
           'timer', 'try-timer-cli', 'timer-return', 'spinner', 'dot', 'emoji',
           'character', 'try-alien', 'train-print', 'frame', 'loop', 'train', 'try-train', 'train-cli', 'cli-remix',
-          'challenge', 'share']
+          'ascii-color', 'challenge', 'share']
 SCRIPTS = ['cat.py', 'cats.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'draw.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
 CAT_CLI_CALLS = ('3', '6')
 TRAIN_CALLS = [('train', 18, 0.12), ('train-short', 8, 0.12), ('train-slow', 18, 0.25)]
@@ -280,9 +280,15 @@ for number in [3, 2, 1]:
 
 print("\rGO!")'''
     countdown_return_preview = frames(countdown_return, '\r')
-    train_answer = '# 8コマ、元の速さ\nanimate_train(8, 0.12)\n\n# 同じ距離、待ち時間は2倍\nanimate_train(8, 0.24)'
-    train_cli_edits = '# 先頭に追加\nfrom sys import argv\n\n# 最後の1行を置き換える\nanimate_train(int(argv[1]), 0.12)'
-    train_cli_commands = 'python3 my_train.py 6\npython3 my_train.py 12'
+    train_cli_edits = ('# 先頭に追加\nfrom sys import argv\n\n# 最後の呼び出しを置き換える\n'
+                       'steps = int(argv[1])\ndelay = float(argv[2])\nanimate_train(steps, delay)')
+    train_cli_example = 'python3 my_train.py 8 0.24'
+    train_cli_commands = '\n'.join(('python3 my_train.py 8 0.12', train_cli_example, 'python3 my_train.py 12 0.24'))
+    color_code = '''red = chr(27) + "[31m"
+reset = chr(27) + "[0m"
+
+print(red + "* * *" + reset)'''
+    color_output = re.fullmatch(r'\x1b\[31m([^\x1b\n]*)\x1b\[0m\n', output(color_code))[1]+'\n'
     spin_steps = 'for symbol in ["|", "/", "-", "\\\\"]:\n    print(symbol)'
     skyline_output = output(skyline)
     examples = [(one_dot, output(one_dot)), (dots, output(dots)), (spin_steps, output(spin_steps)),
@@ -452,24 +458,37 @@ print("\rGO!")'''
         +p(r'<code>\r</code> で同じ行を描き直す。<code>animate_train(steps, delay)</code> の <code>steps</code> はコマ数、<code>delay</code> は待ち時間。ボタンで一方だけ変えてみよう。',
            r'<code>\r</code> redraws the line. In <code>animate_train(steps, delay)</code>, <code>steps</code> sets the frame count and <code>delay</code> sets the pause in seconds. Try changing one at a time.','ascii-caption')
         +note, 'example')
-    add('try-train','2分：同じ距離を半分の速さで','2 minutes: Same route, half the speed',
-        p('前のコードを <code>train.py</code> として保存。最後の呼び出しだけを変え、ターミナルで8コマを元の速さと半分の速さで走らせよう。',
-          'Save the previous example as <code>train.py</code>. Edit only the last call and run 8 frames in your terminal, first at the original speed and then at half speed.','lesson-lead')
-        +practice_feedback(('速度を半分にするには、1コマの待ち時間をどう変える？',
-                             'What should happen to the pause between frames if you want half the speed?'), train_answer), 'challenge')
+    add('try-train','2分：列車の距離と速さを引数で変える','2 minutes: Train distance and speed',
+        p('前のコードを <code>my_train.py</code> として保存。1つ目の引数をコマ数（距離）、2つ目を1コマの待ち時間（秒）にしよう。',
+          'Save the previous example as <code>my_train.py</code>. Use the first argument for the frame count (distance) and the second for the pause between frames (seconds).','lesson-lead')
+        +c.code_html(train_cli_commands,language='shell')
+        +p('コードを変えずに3回実行。最初の2回は同じ距離で、2回目は待ち時間が2倍なので速さは半分。3回目は同じ速さで、さらに遠くへ進む。',
+           'Run all three commands without editing the script. The second train goes the same distance at half the speed. The third goes farther at that same slower speed.','ascii-caption')
+        +p(*CLI_WINDOWS,'ascii-caption')
+        +practice_feedback(('<code>from sys import argv</code> を追加。コマ数は整数、待ち時間は小数。<code>argv[1]</code> と <code>argv[2]</code> をそれぞれ変換し、<code>animate_train()</code> に渡す。',
+                             'Import <code>argv</code> from <code>sys</code>. Convert <code>argv[1]</code> to a whole number and <code>argv[2]</code> to a decimal, then pass both to <code>animate_train()</code>.'), train_cli_edits), 'challenge')
     add('cli-one','引数を1つ：猫は何匹？','One argument: How many cats?',
         '<div class="ascii-argument-grid"><div>'
         +c.code_html(cats_cli)+p(*CAT_CLI_HINT,'ascii-caption')
         +'</div><div>'+c.code_html(cats_commands,cats_output,language='shell')
         +p(*CAT_CLI_TRY,'ascii-caption')+p(*CLI_WINDOWS,'ascii-caption')+'</div></div>', 'command')
-    add('train-cli','コマ数をコマンドから渡す','Frame count from the terminal',
-        p('<code>train.py</code> をコピーして <code>my_train.py</code> にする。<code>cats.py</code> と同じ <code>argv[1]</code> を使い、変えるのは2か所だけ。',
-          'Copy <code>train.py</code> to <code>my_train.py</code>. Use <code>argv[1]</code> just as in <code>cats.py</code>. Only two lines need to change.','lesson-lead')
+    add('train-cli','2つの引数：コマ数と待ち時間','Two arguments: frames and pause',
+        p('関数の中身はそのまま。追加するのはインポートと、ファイルの最後で引数を読み取る処理だけ。',
+          'Keep both functions unchanged. Add the import at the top, then replace the last line with the argument conversion and function call.','lesson-lead')
         +'<div class="ascii-argument-grid"><div>'+c.code_html(train_cli_edits)
-        +'</div><div>'+c.code_html(train_cli_commands,language='shell')
-        +p('コードを編集し直さず、コマンドの数字だけでコマ数が変わる。','The number in the command changes the frame count. No need to edit the script between runs.','ascii-caption')
-        +p(*CLI_WINDOWS,'ascii-caption')+'</div></div>', 'command')
+        +'</div><div>'+c.code_html(train_cli_example,language='shell')
+        +p('<code>argv[1]</code> の <code>"8"</code> は <code>int()</code> でコマ数にする。コマ数が多いほど遠くへ進む。',
+           '<code>int()</code> turns <code>argv[1]</code>, the text <code>"8"</code>, into the frame count. More frames take the train farther.','ascii-caption')
+        +p('<code>argv[2]</code> の <code>"0.24"</code> は <code>float()</code> で秒数にする。待ち時間が長いほど遅くなる。',
+           '<code>float()</code> turns <code>argv[2]</code>, the text <code>"0.24"</code>, into seconds per frame. A longer pause makes the train slower.','ascii-caption')
+        +'</div></div>', 'command')
     add('cli-remix', *CLI_REMIX_TITLE, cli_remix(), 'challenge')
+    add('ascii-color','ターミナルで文字に色を付ける','Color in the terminal',
+        c.code_html(color_code,color_output)
+        +p('<code>chr(27)</code> は色コードの始まりを示す文字（ESC）。<code>[31m</code> で赤にして、<code>[0m</code> で元に戻す。緑なら <code>[32m</code>。',
+           '<code>chr(27)</code> gives you ESC, the character that starts the color code. <code>[31m</code> turns on red, and <code>[0m</code> resets it. Try <code>[32m</code> for green.','ascii-caption')
+        +p('<code>color.py</code> として保存してターミナルで実行。Macは <code>python3 color.py</code>、Windowsは <code>python color.py</code>。',
+           'Save as <code>color.py</code> and run it in your terminal: <code>python3 color.py</code> on Mac or <code>python color.py</code> on Windows.','ascii-caption'), 'color')
     add('challenge','Terminal Arcade：進行','Terminal Arcade timeline',
         arcade_timer()
         +links([('challenge.html#make','チャレンジの手順','Challenge instructions'),

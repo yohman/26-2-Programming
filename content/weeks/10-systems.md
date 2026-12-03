@@ -20,9 +20,6 @@ notebook_title_ja: 最初の .py ファイル
 challenge_title: Terminal Arcade
 challenge_title_ja: Terminal Arcade
 ---
-## Lecture Flow
-EN: 0–10 min: Moriumi’s Corner. 10–15: ASCII camera and your first .py script. 15–35: animate with sleep() and \r, then draw an alien one line at a time before building the train. 35–40: command-line mini-challenge. 40–60: solo build. 60–68: playtest in groups of three and pick one script. 68–80: team remix. 80–95: Arcade showcase. 95–100: final project idea.
-JP: 0–10分：Moriumiさんのコーナー。10–15分：ASCIIカメラと最初の .py。15–35分：sleep() と \r で動かす。関数でエイリアンを描き、同じ考え方で列車を動かす。35–40分：引数でアニメを変える。40–60分：個人制作、60–68分：3人で試して1本選ぶ、68–80分：チームで改良、80–95分：上映、95–100分：最終作品のアイデア。
 ## In-Class Notebook
 EN: Type and run a three-line cat.py in the terminal. Enter a number to see that many cats. Next, build small animations and change the train’s frame count and speed with function arguments.
 JP: cat.py を3行で作り、ターミナルで実行。入力した数だけ猫が並ぶ。次はスピナー・ドット・絵文字を動かし、train.py の関数でコマ数と速さを変える。

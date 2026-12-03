@@ -96,8 +96,8 @@ for page in (ascii_deck,ascii_challenge,ascii_agenda):
 assert 'id="first-file"' in ascii_challenge and 'id="homework"' in ascii_challenge
 corner_slide=ascii_deck.split('data-ink-id="w10-ascii-moriumi-corner"',1)[1].split('</section>',1)[0]
 assert 'Moriumi’s Corner' in corner_slide and 'data-ascii-timer="600"' in corner_slide and '>10:00</output>' in corner_slide
-assert '0–10 min: Moriumi’s Corner.' in ascii_agenda
-assert '40–60: solo build. 60–68: playtest in groups of three and pick one script. 68–80: team remix. 80–95: Arcade showcase.' in ascii_agenda
+assert '## Lecture Flow' not in ascii_agenda and '## In-Class Notebook' in ascii_agenda
+assert '(weeks/week-10/lecture.html) {lecture}' in ascii_agenda
 arcade_timer_slide=ascii_deck.split('data-ink-id="w10-ascii-challenge"',1)[1].split('</section>',1)[0]
 assert ascii_deck.count('data-arcade-timer')==1 and '../week-07/hackathon.js?v=' in ascii_deck
 assert re.findall(r'data-arcade-round="(\d+)"',arcade_timer_slide)==['1200','480','720']
@@ -183,7 +183,7 @@ assert camera_opens[-1]==(0,0) and frame is fake_frame
 capture.release()
 invalid_width=subprocess.run([*camera_command,'--preview','--width','193'],capture_output=True,text=True,timeout=4)
 assert invalid_width.returncode==2 and 'between 24 and 192' in invalid_width.stderr
-assert 'id="cli-challenge"' in ascii_challenge and '35–40: command-line mini-challenge' in ascii_agenda
+assert 'id="cli-challenge"' in ascii_challenge and '(weeks/week-10/challenge.html#cli-challenge) {support}' in ascii_agenda
 cats_script=ascii_folder/'cats.py'
 one_arg_slide=ascii_deck.split('data-ink-id="w10-ascii-cli-one"',1)[1].split('</section>',1)[0]
 one_arg_commands=html.unescape(re.search(r'<pre data-language="shell"><code>(.*?)</code></pre>',one_arg_slide,re.S)[1])
@@ -291,7 +291,6 @@ for argument,delay in (('2',2.0),('0.2',0.2)):
     with patch.object(sys,'argv',['time.py',argument]), patch.object(time,'sleep') as wait, contextlib.redirect_stdout(stream):
         exec(timer_cli_solution,{})
     assert stream.getvalue()==countdown_result and [call.args for call in wait.call_args_list]==[(delay,)]*3
-assert '15–35: animate with sleep() and' in ascii_agenda
 clear='\x1b[2J\x1b[H'
 assert 'challenge.html#examples' in arcade_timer_slide
 assert 'data-ascii-play="200"' in timer_slide and 'data-ascii-play="1000"' in timer_slide

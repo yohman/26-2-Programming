@@ -8,7 +8,7 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-train-steps'
+VERSION = '20261203-camera-columns'
 CHALLENGE_VERSION = '20261203-arcade-return'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
@@ -58,7 +58,8 @@ FIX = (
 )
 COMMANDS = '# macOS\npython3 cat.py\n\n# Windows\npython cat.py'
 CAMERA_COMMAND = 'python3 camera.py'
-CAMERA_OPTIONS = ('', ' --color', ' --width 160', ' --color --width 160')
+CAMERA_CHARS = '--chars "~=-*:"'
+CAMERA_OPTIONS = ('', ' --color', ' --width 160', ' --color --width 160', ' ' + CAMERA_CHARS)
 CAMERA_SETUP = 'python3 -m venv .camera-env\nsource .camera-env/bin/activate\npython3 -m pip install "opencv-python<5"\npython3 camera.py'
 WINDOWS_CAMERA_PYTHON = r'.\.camera-env\Scripts\python.exe'
 WINDOWS_CAMERA_SETUP = '\n'.join([
@@ -355,8 +356,10 @@ print("\rGO!")'''
     add('camera','カメラが文字になる','A camera made of characters',
         '<div class="camera-opening-grid"><div>'
         +c.code_html('\n'.join(CAMERA_COMMAND + options for options in CAMERA_OPTIONS),language='shell')
-        +p('<code>camera.py</code> の後ろに引数を書く。<code>--color</code> は色、<code>--width 160</code> は横160文字。両方を一緒に使える。',
-           'Put the arguments after <code>camera.py</code>. <code>--color</code> adds color and <code>--width 160</code> renders 160 characters across. Use either or both.','ascii-caption')
+        +p('<code>--color</code> でカラー表示。<code>--width 160</code> は、<strong>ASCII文字を1行に160文字</strong>並べる指定。ピクセル数ではない。',
+           '<code>--color</code> adds color. <code>--width 160</code> means <strong>160 ASCII characters per row</strong>, not pixels.','ascii-caption')
+        +p('<code>--chars</code> で使う文字を選ぶ。暗い部分にはインクの少ない文字、明るい部分にはインクの多い文字を使う。',
+           '<code>--chars</code> picks the symbols. The script uses glyphs with less ink for darker areas and more ink for brighter areas.','ascii-caption')
         +p('カメラなしなら <code>--demo</code> を追加。終了はウィンドウで <kbd>Q</kbd> または <kbd>Esc</kbd>。',
            'Add <code>--demo</code> to run without a webcam. Press <kbd>Q</kbd> or <kbd>Esc</kbd> in the window to quit.','ascii-caption')
         +links([('challenge.html#camera','Mac・Windowsでの実行手順','Mac and Windows setup')])
@@ -485,6 +488,7 @@ print("\rGO!")'''
     body += c.code_html(CAMERA_COMMAND+'\npython3 camera.py --color  # カラー / color'
                         +'\npython3 camera.py --width 160  # 高解像度 / more detail'
                         +'\npython3 camera.py --color --width 160  # カラー＋高解像度 / color and more detail'
+                        +'\n'+CAMERA_COMMAND+' '+CAMERA_CHARS+'  # 文字を選ぶ / choose symbols'
                         +'\npython3 camera.py --demo  # カメラなし / no camera',language='shell')
     body += p('<code>--color</code> を付けると、映像の色で文字を表示。カメラなしでカラーを試すには <code>python3 camera.py --demo --color</code>。',
               'Add <code>--color</code> to tint each character using the image. Try <code>python3 camera.py --demo --color</code> to see it without a camera.')
@@ -492,6 +496,8 @@ print("\rGO!")'''
               '<code>--width</code> sets the number of characters across. The default is 96. Try 160 for more detail or 120 if it runs slowly. To try it without a camera, add <code>--demo --color --width 160</code>.')
     body += p('暗い部分は空白や小さな点、明るい部分は <code>#</code> や <code>@</code>。その間も英数字や記号で表す。',
               'Dark areas use spaces and dots. Bright areas use dense characters like <code>#</code> and <code>@</code>. Letters, digits, and punctuation fill in the shades between.')
+    body += p('<code>--chars</code> の後ろに使いたい文字を引用符で囲んで書く。入力順に関係なく、表示したときのインクが少ない順に並べる。カメラなしなら <code>--demo</code> も付ける。',
+              'Put your symbols in quotes after <code>--chars</code>. The script sorts them by how much ink they cover in the display font, regardless of the order you type them. Add <code>--demo</code> to try it without a webcam.')
     body += ('<details><summary>'+bi('Macでの初回セットアップ','First-time setup on Mac')+'</summary>'
              +c.code_html(CAMERA_SETUP,language='shell')
              +p('カメラの許可が出たら、講義で使うターミナルに許可する。確認先：<a href="https://support.apple.com/en-gb/guide/mac-help/mchlf6d108da/26/mac/26">システム設定 → プライバシーとセキュリティ → カメラ</a>。',

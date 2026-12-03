@@ -1,6 +1,6 @@
 """Verify saved outputs, portable scripts, download bundles and timer behavior."""
 from pathlib import Path
-import ast, contextlib, csv, html, io, json, re, runpy, subprocess, sys, tempfile, types, zipfile
+import ast, contextlib, csv, html, importlib.util, io, json, re, runpy, subprocess, sys, tempfile, types, zipfile
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
@@ -108,21 +108,25 @@ camera_slide=ascii_deck.split('data-ink-id="w10-ascii-camera"',1)[1].split('</se
 camera_sample=subprocess.check_output([sys.executable,str(ascii_folder/'camera.py'),'--preview'],text=True,timeout=4).strip('\n')
 assert len(camera_sample.splitlines())>=10 and len(set(camera_sample))>=6
 assert html.escape(camera_sample) in camera_slide and 'python3 camera.py' in camera_slide
-camera_opening_commands=re.search(r'<pre data-language="shell"><code>(.*?)</code></pre>',camera_slide,re.S)[1]
+camera_opening_commands=html.unescape(re.search(r'<pre data-language="shell"><code>(.*?)</code></pre>',camera_slide,re.S)[1])
 assert camera_opening_commands.splitlines()==[
     'python3 camera.py','python3 camera.py --color','python3 camera.py --width 160',
-    'python3 camera.py --color --width 160',
+    'python3 camera.py --color --width 160','python3 camera.py --chars "~=-*:"',
 ]
 assert 'Sample output (no camera)' in camera_slide and 'challenge.html#camera' in camera_slide
+assert '<code>--width 160</code> means <strong>160 ASCII characters per row</strong>, not pixels.' in camera_slide
+assert '<code>--width 160</code> は、<strong>ASCII文字を1行に160文字</strong>並べる指定。ピクセル数ではない。' in camera_slide
+assert 'glyphs with less ink for darker areas' in camera_slide
 assert 'href="camera.py" download="camera.py"' in ascii_challenge and 'python3 camera.py --demo' in ascii_challenge
 assert 'viewer.html?file=weeks%2Fweek-10%2Fcamera.py&amp;title=camera.py&amp;return=weeks%2Fweek-10%2Fchallenge.html%23camera' in ascii_challenge
 assert 'python3 camera.py --color' in ascii_challenge and 'python3 camera.py --demo --color' in ascii_challenge
 assert 'python3 camera.py --width 160' in ascii_challenge and 'python3 camera.py --color --width 160' in ascii_challenge
+assert 'python3 camera.py --chars &quot;~=-*:&quot;' in ascii_challenge and 'display font' in ascii_challenge
 assert 'First-time setup on Windows' in ascii_challenge
 assert r'.\.camera-env\Scripts\python.exe camera.py --demo --color --width 160 --seconds 3' in ascii_challenge
 camera_command=[sys.executable,str(ascii_folder/'camera.py')]
 camera_help=subprocess.check_output([*camera_command,'--help'],text=True,timeout=4)
-assert '--color' in camera_help and '--width' in camera_help and camera_help.isascii()
+assert all(flag in camera_help for flag in ('--color','--width','--chars')) and camera_help.isascii()
 camera_detailed=subprocess.check_output([*camera_command,'--preview','--width','160'],text=True,timeout=4)
 assert len(camera_detailed.splitlines())==63 and max(map(len,camera_detailed.splitlines()))>100
 assert camera_detailed.isascii() and len(set(camera_detailed)-{'\n',' '})>=14
@@ -130,6 +134,27 @@ camera_module=runpy.run_path(camera_command[1])
 ramp=camera_module['RAMP']
 levels={camera_module['level_index'](value) for value in range(256)}
 assert ramp.isascii() and len(ramp)==len(set(ramp))==26 and levels==set(range(len(ramp)))
+for bad_chars in ('','●','a\tb','a'*96):
+    invalid_chars=subprocess.run([*camera_command,'--preview','--chars',bad_chars],capture_output=True,text=True,timeout=4)
+    assert invalid_chars.returncode==2 and 'printable ASCII characters' in invalid_chars.stderr
+if importlib.util.find_spec('cv2') and importlib.util.find_spec('numpy'):
+    import cv2
+    import numpy as np
+    custom_chars='~=-*:'
+    ordered,bank=camera_module['glyph_bank'](cv2,np,custom_chars)
+    assert sorted(ordered)==sorted(custom_chars) and ordered!=custom_chars
+    ink=bank.sum(axis=(1,2))
+    assert np.all(ink[:-1]<=ink[1:])
+    preview_args=[*camera_command,'--preview','--width','160','--chars']
+    custom_preview=subprocess.check_output([*preview_args,custom_chars],text=True,timeout=4)
+    assert set(custom_preview)-{'\n'}<=set(custom_chars) and len(custom_preview.splitlines())==63
+    assert custom_preview==camera_module['preview'](160,ordered)+'\n'
+    assert custom_preview==subprocess.check_output([*preview_args,custom_chars[::-1]],text=True,timeout=4)
+    sample_frame=np.zeros((16,32,3),dtype=np.uint8)
+    sample_frame[:,16:]=255
+    grid,pixels=camera_module['camera_grid'](sample_frame,cv2,np,24,len(bank))
+    assert list(grid[0])==[len(bank)-1]*12+[0]*12
+    assert camera_module['render_grid'](grid,bank,np,pixels).shape==(grid.shape[0]*18,240,3)
 camera_opens=[]
 camera_releases=[]
 fake_frame=types.SimpleNamespace(size=1)

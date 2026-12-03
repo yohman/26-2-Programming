@@ -8,13 +8,13 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-countdown-decimals'
+VERSION = '20261203-moriumi-alien-train'
 CHALLENGE_VERSION = '20261203-arcade-return'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
-SLIDES = ['camera', 'save', 'run', 'cli-one',
+SLIDES = ['moriumi-corner', 'camera', 'save', 'run', 'cli-one',
           'timer', 'try-timer-cli', 'timer-return', 'spinner', 'dot', 'emoji',
-          'character', 'try-stairs', 'train-print', 'frame', 'loop', 'train', 'try-train', 'train-cli', 'cli-remix',
+          'character', 'try-alien', 'train-print', 'frame', 'loop', 'train', 'try-train', 'train-cli', 'cli-remix',
           'challenge', 'share']
 SCRIPTS = ['cat.py', 'cats.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'draw.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
 CAT_CLI_CALLS = ('3', '6')
@@ -240,8 +240,9 @@ def build(root: Path, c):
     demos.update(tiny=frames(tiny, '\x1b[2J\x1b[H'), signal=frames(signal, '\x1b[2J\x1b[H'),
                  launch=frames(launch, '\x1b[2J\x1b[H'))
     demos.update(spinner=frames(spinner, '\r'), dot=frames(dot, '\r'), emoji=frames(emoji, '\r'))
-    frame_def = train[train.index('# 空白'):train.index('\n\ndef animate_train')]
-    single_train = 'print("[==][==][__]>o")'
+    train_art = next(line for line in train.splitlines() if line.startswith('train = '))
+    frame_def = train[train.index(train_art):train.index('\n\ndef animate_train')]
+    single_train = train_art + '\nprint(train)'
     one_frame = frame_def + '\n\n# 同じ関数に違う値を渡して表示\nprint(train_frame(0))\nprint(train_frame(6))'
     frame_loop = frame_def + '\n\n# 位置を変えて、1コマずつ別の行に表示\nfor position in range(0, 10, 3):\n    print(train_frame(position))'
     one_dot = 'print(".")\nprint("🙂")'
@@ -254,8 +255,13 @@ print(draw(".", 0))
 print(draw(".", 4))
 print(draw("*", 4))'''
     character_output = output(character)
-    stairs = draw_def + '\n\n# 位置を0、3、6に変えて1行ずつ表示\nfor position in range(0, 7, 3):\n    print(draw("@", position))'
-    stairs_output = output(stairs)
+    alien_rows = '''rows = ["#     #", "#   #", "#######",
+        "##o###o##", "###########",
+        "#  #####  #", "## ##"]
+spaces = [3, 4, 3, 2, 1, 1, 4]'''
+    alien = (draw_def + '\n\n' + alien_rows
+             + '\n\n# 同じ番号の絵と空白の数を組み合わせる\nfor i in range(len(rows)):\n    print(draw(rows[i], spaces[i]))')
+    alien_output = output(alien)
     countdown = '''from time import sleep
 
 for number in [3, 2, 1]:
@@ -284,7 +290,8 @@ print("\rGO!")'''
     spin_steps = 'for symbol in ["|", "/", "-", "\\\\"]:\n    print(symbol)'
     skyline_output = output(skyline)
     examples = [(one_dot, output(one_dot)), (dots, output(dots)), (spin_steps, output(spin_steps)),
-                (character, character_output), (one_frame, output(one_frame)), (frame_loop, output(frame_loop)), (skyline, skyline_output)]
+                (character, character_output), (alien, alien_output), (single_train, output(single_train)),
+                (one_frame, output(one_frame)), (frame_loop, output(frame_loop)), (skyline, skyline_output)]
     bi, p = c.bi, c.p
     heading = lambda ja, en: '<h2>'+bi(ja, en)+'</h2>'
     cmd = c.code_html(COMMANDS, language='shell')
@@ -325,7 +332,7 @@ print("\rGO!")'''
 
     def add(key, ja, en, body, layout=''):
         assert key not in slides
-        tag = 'h1' if key == SLIDES[0] or layout == 'curtain' else 'h2'
+        tag = 'h1' if key == SLIDES[0] or layout in ('curtain','camera-opening') else 'h2'
         slides[key] = f'<section class="slide lesson-slide ascii-slide ascii-{layout or "plain"}" data-slide data-ink-id="w10-ascii-{key}" hidden><{tag}>{bi(ja,en)}</{tag}>{body}</section>'
 
     def practice_feedback(hint, solution):
@@ -336,6 +343,13 @@ print("\rGO!")'''
         return (p(*CLI_REMIX_PROMPT, 'lesson-lead')+c.code_html(CLI_REMIX_COMMANDS, language='shell')
                 +p(*CLI_REMIX_RUN, 'ascii-caption')
                 +'<details><summary>'+bi('ヒント','Hint')+'</summary>'+p(*CLI_REMIX_HINT)+'</details>')
+
+    def clock_display(initial):
+        return ('<div class="arcade-clock"><output data-arcade-clock role="timer" aria-label="Time remaining / 残り時間">'
+                +initial+'</output>'
+                '<div class="arcade-controls"><button type="button" data-arcade-toggle>'+bi('開始','Start')+'</button>'
+                '<button type="button" data-arcade-reset>'+bi('リセット','Reset')+'</button></div>'
+                '<p data-arcade-status role="status"></p></div>')
 
     def arcade_timer():
         choices = []
@@ -350,13 +364,11 @@ print("\rGO!")'''
         return ('<div class="arcade-timeline ascii-argument-grid" data-arcade-timer>'
                 '<div><div class="arcade-rounds" role="group" aria-label="Rounds / ラウンド">'
                 +''.join(choices)+'</div>'+''.join(details)+'</div>'
-                '<div class="arcade-clock"><output data-arcade-clock role="timer" aria-label="Time remaining / 残り時間">'
-                +f'{ARCADE_ROUNDS[0][0]:02d}:00</output>'
-                '<div class="arcade-controls"><button type="button" data-arcade-toggle>'+bi('開始','Start')+'</button>'
-                '<button type="button" data-arcade-reset>'+bi('リセット','Reset')+'</button></div>'
-                '<p data-arcade-status role="status"></p></div></div>')
+                +clock_display(f'{ARCADE_ROUNDS[0][0]:02d}:00')+'</div>')
 
     note = p('Pythonで実行した出力をブラウザで再生。','The browser replays output captured from Python.','simulation-note')
+    add('moriumi-corner','Moriumiさんのコーナー','Moriumi’s Corner',
+        '<div class="moriumi-timer" data-ascii-timer="600">'+clock_display('10:00')+'</div>', 'curtain')
     add('camera','カメラが文字になる','A camera made of characters',
         '<div class="camera-opening-grid"><div>'
         +c.code_html('\n'.join(CAMERA_COMMAND + options for options in CAMERA_OPTIONS),language='shell')
@@ -420,20 +432,23 @@ print("\rGO!")'''
            '<code>symbol</code> is the character to draw. <code>position</code> is the number of spaces before it. Compare the calls: first change only the position, then only the character.','ascii-caption')
         +p('予想：<code>draw("+", 2)</code> は何を返す？',
            'Predict: What does <code>draw("+", 2)</code> return?','ascii-caption'), 'code')
-    add('try-stairs','3分：@ の階段','3 minutes: A staircase of @ signs',
-        p('前のスライドの <code>draw(symbol, position)</code> を <code>for</code> ループで呼び出し、下の3行を作る。関数の中身は変えない。',
-          'Call <code>draw(symbol, position)</code> in a <code>for</code> loop to print these three lines. Keep the function from the previous slide unchanged.','lesson-lead')
-        +'<div class="ascii-preview"><pre class="ascii-output" data-no-copy>'+html.escape(stairs_output.rstrip('\n'))+'</pre></div>'
-        +p('できたら、空白の数はそのままで <code>@</code> を <code>*</code> に変える。',
-           'Once it works, swap <code>@</code> for <code>*</code> without changing the positions.','ascii-caption')
-        +practice_feedback(('手前の空白は0、3、6個。<code>range(0, 7, 3)</code> でこの3つの数が作れる。',
-                             'The three lines start with 0, 3, and 6 spaces. <code>range(0, 7, 3)</code> gives those three numbers.'), stairs), 'challenge')
+    add('try-alien','3分：エイリアンを1行ずつ描く','3 minutes: Draw an arcade alien',
+        p('前の <code>draw(symbol, position)</code> をそのまま使い、<code>for</code> で1行ずつ描こう。',
+          'Use the same <code>draw(symbol, position)</code> function to draw the alien one row at a time with a <code>for</code> loop.','lesson-lead')
+        +'<div class="ascii-argument-grid"><div class="ascii-preview ascii-alien-art"><pre class="ascii-output" data-no-copy>'
+        +html.escape(alien_output.rstrip('\n'))+'</pre></div><div>'
+        +c.code_html(alien_rows)
+        +p('<code>rows</code> は各行の絵。<code>spaces</code> はその左に置く空白の数。できたら目の <code>o</code> を <code>@</code> に変えよう。',
+           '<code>rows</code> holds the art. <code>spaces</code> tells you how far to indent each row. Once it works, change the eyes from <code>o</code> to <code>@</code>.','ascii-caption')
+        +practice_feedback(('最初の行は <code>draw(rows[0], spaces[0])</code>。<code>range(len(rows))</code> で同じ番号 <code>i</code> を両方のリストに使う。',
+                             'Start with <code>draw(rows[0], spaces[0])</code>. Loop over <code>range(len(rows))</code> so the same index <code>i</code> picks the art and its indent.'), alien)
+        +'</div></div>', 'challenge')
     add('train-print','列車を1つ表示する','One train, one print',
         c.code_html(single_train,output(single_train)), 'code')
     add('frame','空白で列車の位置を変える','Spaces set the train’s position',
         c.code_html(one_frame,output(one_frame))
-        +p('<code>" " * position</code> で空白を作り、<code>+</code> で列車の前につなぐ。<code>0</code> なら空白なし、<code>6</code> なら右に6文字分ずれる。',
-           '<code>" " * position</code> makes the spaces. <code>+</code> puts them before the train. With <code>0</code> it starts at the left edge. With <code>6</code> it starts six spaces to the right.','ascii-caption'), 'code')
+        +p('前のスライドと同じ <code>train</code> を使う。関数は <code>" " * position</code> で作った空白をその前につなぐ。<code>0</code> と <code>6</code> を比べよう。',
+           'Keep the same <code>train</code> string. The function puts <code>" " * position</code> in front of it. Compare positions <code>0</code> and <code>6</code>.','ascii-caption'), 'code')
     add('loop','ループで列車の位置を変える','A loop prints several train frames',
         c.code_html(frame_loop,output(frame_loop))
         +p('同じ関数を <code>for</code> で呼び出す。位置を 0、3、6、9 に変えて、1コマずつ別の行に表示する。',
@@ -609,8 +624,8 @@ print("\rGO!")'''
     for key,value in values.items():
         front = re.sub(r'^'+key+r':.*$',key+': '+value,front,flags=re.M) if re.search(r'^'+key+r':',front,re.M) else front+'\n'+key+': '+value
     sections = [
-        ('Lecture Flow', (r'0–15分：ASCIIカメラと最初の .py。15–35分：sleep() と \r で動かす。関数で記号を配置し、同じ考え方で列車を動かす。35–40分：引数でアニメを変える。40–60分：個人制作、60–68分：3人で試して1本選ぶ、68–80分：チームで改良、80–95分：上映、95–100分：最終作品のアイデア。',
-                          r'0–15 min: ASCII camera and your first .py script. 15–35: animate with sleep() and \r, then use a function to place characters before building the train. 35–40: command-line mini-challenge. 40–60: solo build. 60–68: playtest in groups of three and pick one script. 68–80: team remix. 80–95: Arcade showcase. 95–100: final project idea.')),
+        ('Lecture Flow', (r'0–10分：Moriumiさんのコーナー。10–15分：ASCIIカメラと最初の .py。15–35分：sleep() と \r で動かす。関数でエイリアンを描き、同じ考え方で列車を動かす。35–40分：引数でアニメを変える。40–60分：個人制作、60–68分：3人で試して1本選ぶ、68–80分：チームで改良、80–95分：上映、95–100分：最終作品のアイデア。',
+                          r'0–10 min: Moriumi’s Corner. 10–15: ASCII camera and your first .py script. 15–35: animate with sleep() and \r, then draw an alien one line at a time before building the train. 35–40: command-line mini-challenge. 40–60: solo build. 60–68: playtest in groups of three and pick one script. 68–80: team remix. 80–95: Arcade showcase. 95–100: final project idea.')),
         ('In-Class Notebook', ('cat.py を3行で作り、ターミナルで実行。入力した数だけ猫が並ぶ。次はスピナー・ドット・絵文字を動かし、train.py の関数でコマ数と速さを変える。',
                                'Type and run a three-line cat.py in the terminal. Enter a number to see that many cats. Next, build small animations and change the train’s frame count and speed with function arguments.')),
         ('In-Class Challenge', BRIEF),

@@ -51,31 +51,44 @@ test('Week 10 countdown timing controls replay the same output with different pa
  tick();tick();assert.equal(tick,null);assert.equal(picture.textContent,'3\n2\n1\nGO!');
  step.click();assert.equal(picture.textContent,'3');
 });
-test('Terminal Arcade shows one clock, highlights the selected round and pauses it on a switch',()=>{
+test('Moriumi’s Corner has an independent clock; Arcade highlights and pauses rounds on switch',()=>{
  const clock=require('../../weeks/week-07/hackathon.js');
  const button=(seconds)=>({dataset:{arcadeRound:seconds},addEventListener(type,action){this[type]=action;},
   setAttribute(key,value){this[key]=value;},removeAttribute(key){delete this[key];}});
  const rounds=[1200,480,720].map(button),instructions=[{},{hidden:true},{hidden:true}];
  rounds[0]['aria-current']='step';
  const toggle=button(),reset=button(),readout={},status={};
- let now=0,tick,timeUp=false;
+ let now=0,timeUp=false;
+ const ticks=[],tick=()=>ticks.forEach(fn=>fn());
  const queries={'[data-arcade-clock]':readout,'[data-arcade-toggle]':toggle,
   '[data-arcade-reset]':reset,'[data-arcade-status]':status};
  const arcade={querySelector:key=>queries[key],querySelectorAll:key=>key==='[data-arcade-round]'?rounds:instructions,
   classList:{toggle(_class,value){timeUp=value;}}};
+ const cornerReadout={},cornerToggle=button(),cornerReset=button();
+ const cornerQueries={...queries,'[data-arcade-clock]':cornerReadout,'[data-arcade-toggle]':cornerToggle,
+  '[data-arcade-reset]':cornerReset,'[data-arcade-status]':{}};
+ const corner={dataset:{asciiTimer:'600'},querySelector:key=>cornerQueries[key],querySelectorAll:()=>[],
+  classList:{toggle(){}}};
  vm.runInNewContext(fs.readFileSync(path.join(root,'weeks/week-10/ascii.js'),'utf8'),{
   WeatherHackathon:clock,Date:{now:()=>now},
   document:{getElementById:id=>id==='ascii-data'?{textContent:'{}'}:null,querySelectorAll:()=>[],
-   querySelector:key=>key==='[data-arcade-timer]'?arcade:null,documentElement:{lang:'en'},addEventListener(){}},
-  setInterval(fn){tick=fn;return 1;}
+   querySelector:key=>key==='[data-arcade-timer]'?arcade:key==='[data-ascii-timer]'?corner:null,
+   documentElement:{lang:'en'},addEventListener(){}},
+  setInterval(fn){ticks.push(fn);return ticks.length;}
  });
  assert.equal(readout.textContent,'20:00');
+ assert.equal(cornerReadout.textContent,'10:00');
  toggle.click();now=3500;tick();assert.equal(readout.textContent,'19:57');
+ assert.equal(cornerReadout.textContent,'10:00');
+ cornerToggle.click();
  rounds[1].click();assert.equal(readout.textContent,'08:00');assert.equal(toggle.textContent,'Start');
  assert.deepEqual(rounds.map(round=>round['aria-current']),[undefined,'step',undefined]);
  assert.deepEqual(instructions.map(content=>content.hidden),[true,false,true]);
  rounds[2].click();assert.equal(readout.textContent,'12:00');
  now=15000;rounds[0].click();assert.equal(readout.textContent,'19:57');assert.equal(toggle.textContent,'Resume');
+ tick();assert.equal(cornerReadout.textContent,'09:49');
+ cornerReset.click();assert.equal(cornerReadout.textContent,'10:00');
+ assert.equal(readout.textContent,'19:57');
  reset.click();assert.equal(readout.textContent,'20:00');
  rounds[2].click();toggle.click();now+=720000;tick();
  assert.equal(readout.textContent,'00:00');assert.equal(status.textContent,'Time is up');

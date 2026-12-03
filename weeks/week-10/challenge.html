@@ -44,9 +44,11 @@ for face in faces * 2:
 
 print()</code></pre></div><p class=""><span class="ja"><code>faces</code> の順番を入れ替えると、表情の順番も変わる。位置はスピナーと同じく固定。絵文字が見えなければ、<code>":)"</code> などでも試せる。</span><span class="en">Reorder <code>faces</code> to change the sequence of expressions. Like the spinner, the face stays in one spot. If your terminal can’t display emoji, try <code>":)"</code>.</span></p><p class="simulation-note"><span class="ja">Pythonで実行した出力をブラウザで再生。</span><span class="en">The browser replays output captured from Python.</span></p><h3 id="train">train.py</h3><div class="ascii-demo page" data-ascii-demo="train"><div class="ascii-preview"><pre id="ascii-train-page" class="ascii-output" tabindex="0">[==][==][__]&gt;o</pre></div><div class="ascii-actions"><button data-ascii-play data-ascii-variant="train" type="button" aria-controls="ascii-train-page" aria-pressed="false">▶ <code>animate_train(18, 0.12)</code></button><button data-ascii-play data-ascii-variant="train-short" type="button" aria-controls="ascii-train-page" aria-pressed="false">▶ <code>animate_train(8, 0.12)</code></button><button data-ascii-play data-ascii-variant="train-slow" type="button" aria-controls="ascii-train-page" aria-pressed="false">▶ <code>animate_train(18, 0.25)</code></button><button data-ascii-step type="button" aria-controls="ascii-train-page"><span class="ja">1コマ進む</span><span class="en">Next frame</span></button><span data-ascii-index>01 / 18</span></div></div><div class="lesson-code"><div class="code-toolbar"><span>Python</span></div><pre data-language="python"><code>from time import sleep
 
+train = &quot;[==][==][__]&gt;o&quot;
+
 # 空白の数で、列車の位置を変える
 def train_frame(position):
-    return &quot; &quot; * position + &quot;[==][==][__]&gt;o&quot;
+    return &quot; &quot; * position + train
 
 def animate_train(steps, delay):
     for position in range(steps):

@@ -84,9 +84,9 @@ ascii_deck=(ascii_folder/'lecture.html').read_text()
 manifest=json.loads((ROOT/'tools/course-flow-manifest.json').read_text())
 assert ascii_deck.count(' data-slide data-ink-id=')==next(w['slides'] for w in manifest if w['week']==10)
 ascii_flow=re.findall(r'data-slide data-ink-id="w10-ascii-([^"]+)"',ascii_deck)
-assert ascii_flow==['camera','save','run','cli-one',
+assert ascii_flow==['moriumi-corner','camera','save','run','cli-one',
                     'timer','try-timer-cli','timer-return','spinner','dot','emoji',
-                    'character','try-stairs','train-print','frame','loop','train','try-train','train-cli','cli-remix','challenge','share']
+                    'character','try-alien','train-print','frame','loop','train','try-train','train-cli','cli-remix','challenge','share']
 ascii_challenge=(ascii_folder/'challenge.html').read_text()
 ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
 ascii_payload=lambda page:json.loads(re.search(r'<script type="application/json" id="ascii-data">(.*?)</script>',page,re.S)[1])
@@ -94,6 +94,9 @@ for page in (ascii_deck,ascii_challenge,ascii_agenda):
     assert not re.search(r'budget_tool|student-menu|challenge-starter\.ipynb',page)
     assert '2026-12-03T12:00:00+09:00' in page
 assert 'id="first-file"' in ascii_challenge and 'id="homework"' in ascii_challenge
+corner_slide=ascii_deck.split('data-ink-id="w10-ascii-moriumi-corner"',1)[1].split('</section>',1)[0]
+assert 'Moriumi’s Corner' in corner_slide and 'data-ascii-timer="600"' in corner_slide and '>10:00</output>' in corner_slide
+assert '0–10 min: Moriumi’s Corner.' in ascii_agenda
 assert '40–60: solo build. 60–68: playtest in groups of three and pick one script. 68–80: team remix. 80–95: Arcade showcase.' in ascii_agenda
 arcade_timer_slide=ascii_deck.split('data-ink-id="w10-ascii-challenge"',1)[1].split('</section>',1)[0]
 assert ascii_deck.count('data-arcade-timer')==1 and '../week-07/hackathon.js?v=' in ascii_deck
@@ -227,20 +230,26 @@ def slide_python(key):
 draw_slide=ascii_deck.split('data-ink-id="w10-ascii-character"',1)[1].split('</section>',1)[0]
 draw_example=subprocess.check_output([sys.executable,'-c',slide_python('character')],text=True,timeout=3)
 assert draw_example=='.\n    .\n    *\n' and html.escape(draw_example) in draw_slide
-stair_slide=ascii_deck.split('data-ink-id="w10-ascii-try-stairs"',1)[1].split('</section>',1)[0]
-stair_example=subprocess.check_output([sys.executable,'-c',slide_python('try-stairs')],text=True,timeout=3)
-assert stair_example=='@\n   @\n      @\n' and html.escape(stair_example.rstrip('\n')) in stair_slide
-assert 'Hint' in stair_slide and 'One solution' in stair_slide and '<details open' not in stair_slide
+alien_slide=ascii_deck.split('data-ink-id="w10-ascii-try-alien"',1)[1].split('</section>',1)[0]
+alien_starter,alien_solution=map(html.unescape,re.findall(r'<pre data-language="python"><code>(.*?)</code></pre>',alien_slide,re.S))
+alien_example=subprocess.check_output([sys.executable,'-c',alien_solution],text=True,timeout=3)
+assert alien_starter in alien_solution and 'print(draw(rows[i], spaces[i]))' in alien_solution
+assert alien_example.splitlines()==['   #     #','    #   #','   #######','  ##o###o##',' ###########',' #  #####  #','    ## ##']
+assert html.escape(alien_example.rstrip('\n')) in alien_slide
+assert 'Hint' in alien_slide and 'One solution' in alien_slide and '<details open' not in alien_slide
 printed_train=subprocess.check_output([sys.executable,'-c',slide_python('loop')],text=True,timeout=3).splitlines()
 assert len(printed_train)==4 and printed_train==lecture_demos['train']['frames'][0:10:3]
 single_train_slide=ascii_deck.split('data-ink-id="w10-ascii-train-print"',1)[1].split('</section>',1)[0]
 single_source=slide_python('train-print')
-assert single_source==f'print("{printed_train[0]}")'
+train_assignment=f'train = "{printed_train[0]}"'
+assert single_source==f'{train_assignment}\nprint(train)'
 single_train=subprocess.check_output([sys.executable,'-c',single_source],text=True,timeout=3)
 assert single_train==printed_train[0]+'\n' and html.escape(single_train) in single_train_slide
 position_slide=ascii_deck.split('data-ink-id="w10-ascii-frame"',1)[1].split('</section>',1)[0]
 position_source=slide_python('frame')
 assert position_source.endswith('print(train_frame(0))\nprint(train_frame(6))') and '\nfor ' not in position_source
+for key in ('frame','loop','train'):
+    assert train_assignment in slide_python(key) and 'return " " * position + train' in slide_python(key)
 positioned_train=subprocess.check_output([sys.executable,'-c',position_source],text=True,timeout=3)
 assert positioned_train==single_train+'      '+single_train and html.escape(positioned_train) in position_slide
 assert ascii_deck.count('data-ascii-demo="train"')==1

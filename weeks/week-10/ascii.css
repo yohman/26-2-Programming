@@ -10,6 +10,10 @@
 }
 .course-deck .ascii-curtain h1 { font-size: clamp(2.2rem, 6vw, 5.5rem); margin: 0; }
 .course-deck .ascii-curtain .ascii-caption { color: #b6c9c7; margin: 1.4rem 0 0; }
+.ascii-week .moriumi-timer { margin-block: 1.6rem 0; }
+.ascii-week .moriumi-timer .arcade-clock { color: #d5f2da; justify-items: start; text-align: start; }
+.ascii-week .moriumi-timer .arcade-controls button { color: inherit; }
+.ascii-week .moriumi-timer.arcade-time-up .arcade-clock output { color: #ffb0a7; }
 .course-deck .ascii-camera-opening { background: #12252d; color: #d5f2da; }
 .course-deck .ascii-camera-opening h1 { font-size: clamp(2rem, 4.8vw, 4.7rem); margin: 0 0 1.2rem; }
 .camera-opening-grid, .ascii-argument-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3rem); align-items: start; }
@@ -36,6 +40,8 @@
   white-space: pre;
   min-width: max-content;
 }
+.ascii-alien-art { display: grid; place-items: center; }
+.ascii-week .ascii-alien-art .ascii-output { font-size: clamp(1.15rem, 3.25vw, 2.65rem); }
 .ascii-demo.opening .ascii-preview { margin: .6rem 0; background: transparent; }
 .ascii-demo.opening .ascii-output { font-size: clamp(1rem, 4.3vw, 3.2rem); padding: .65rem 0; }
 .ascii-demo.opening .ascii-preview { min-height: 4.5em; }

@@ -51,16 +51,17 @@
     if (document.hidden) demos.forEach(stop => stop());
   });
 
-  const arcade = document.querySelector?.('[data-arcade-timer]');
   const clock = globalThis.WeatherHackathon;
-  if (arcade && clock) {
+  for (const arcade of [document.querySelector?.('[data-ascii-timer]'), document.querySelector?.('[data-arcade-timer]')]) {
+    if (!arcade || !clock) continue;
     const rounds = Array.from(arcade.querySelectorAll('[data-arcade-round]'));
     const instructions = arcade.querySelectorAll('[data-arcade-instructions]');
     const readout = arcade.querySelector('[data-arcade-clock]');
     const toggle = arcade.querySelector('[data-arcade-toggle]');
     const reset = arcade.querySelector('[data-arcade-reset]');
     const status = arcade.querySelector('[data-arcade-status]');
-    const states = rounds.map(round => clock.reset(Number(round.dataset.arcadeRound) * 1000));
+    const durations = rounds.length ? rounds.map(round => round.dataset.arcadeRound) : [arcade.dataset.asciiTimer];
+    const states = durations.map(seconds => clock.reset(Number(seconds) * 1000));
     let active = 0;
     const setText = (node, text) => {
       if (node.textContent !== text) node.textContent = text;

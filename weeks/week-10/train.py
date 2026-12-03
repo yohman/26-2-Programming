@@ -1,8 +1,10 @@
 from time import sleep
 
+train = "[==][==][__]>o"
+
 # 空白の数で、列車の位置を変える
 def train_frame(position):
-    return " " * position + "[==][==][__]>o"
+    return " " * position + train
 
 def animate_train(steps, delay):
     for position in range(steps):

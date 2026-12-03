@@ -8,13 +8,13 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-single-train'
+VERSION = '20261203-train-steps'
 CHALLENGE_VERSION = '20261203-arcade-return'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
 SLIDES = ['camera', 'save', 'run', 'cli-one',
           'timer', 'timer-return', 'spinner', 'dot', 'emoji',
-          'character', 'try-stairs', 'frame', 'loop', 'train', 'try-train', 'train-cli', 'cli-remix',
+          'character', 'try-stairs', 'train-print', 'frame', 'loop', 'train', 'try-train', 'train-cli', 'cli-remix',
           'challenge', 'share']
 SCRIPTS = ['cat.py', 'cats.py', 'tiny.py', 'spinner.py', 'dot.py', 'emoji.py', 'draw.py', 'train.py', 'route.py', 'rain.py', 'skyline.py', 'signal.py', 'launch.py']
 CAT_CLI_CALLS = ('3', '6')
@@ -240,7 +240,7 @@ def build(root: Path, c):
                  launch=frames(launch, '\x1b[2J\x1b[H'))
     demos.update(spinner=frames(spinner, '\r'), dot=frames(dot, '\r'), emoji=frames(emoji, '\r'))
     frame_def = train[train.index('# 空白'):train.index('\n\ndef animate_train')]
-    single_train = frame_def + '\n\nprint(train_frame(0))'
+    single_train = 'print("[==][==][__]>o")'
     one_frame = frame_def + '\n\n# 同じ関数に違う値を渡して表示\nprint(train_frame(0))\nprint(train_frame(6))'
     frame_loop = frame_def + '\n\n# 位置を変えて、1コマずつ別の行に表示\nfor position in range(0, 10, 3):\n    print(train_frame(position))'
     one_dot = 'print(".")\nprint("🙂")'
@@ -410,10 +410,12 @@ print("\rGO!")'''
            'Once it works, swap <code>@</code> for <code>*</code> without changing the positions.','ascii-caption')
         +practice_feedback(('手前の空白は0、3、6個。<code>range(0, 7, 3)</code> でこの3つの数が作れる。',
                              'The three lines start with 0, 3, and 6 spaces. <code>range(0, 7, 3)</code> gives those three numbers.'), stairs), 'challenge')
-    add('frame','列車を1つ表示する','One train, one print',
-        c.code_html(single_train,output(single_train))
-        +p('<code>train_frame(0)</code> は手前に空白のない列車を返す。<code>print()</code> で表示する。<code>0</code> を <code>4</code> にすると？',
-           '<code>train_frame(0)</code> returns the train with no spaces in front. <code>print()</code> displays it. What changes if you pass <code>4</code> instead?','ascii-caption'), 'code')
+    add('train-print','列車を1つ表示する','One train, one print',
+        c.code_html(single_train,output(single_train)), 'code')
+    add('frame','空白で列車の位置を変える','Spaces set the train’s position',
+        c.code_html(one_frame,output(one_frame))
+        +p('<code>" " * position</code> で空白を作り、<code>+</code> で列車の前につなぐ。<code>0</code> なら空白なし、<code>6</code> なら右に6文字分ずれる。',
+           '<code>" " * position</code> makes the spaces. <code>+</code> puts them before the train. With <code>0</code> it starts at the left edge. With <code>6</code> it starts six spaces to the right.','ascii-caption'), 'code')
     add('loop','ループで列車の位置を変える','A loop prints several train frames',
         c.code_html(frame_loop,output(frame_loop))
         +p('同じ関数を <code>for</code> で呼び出す。位置を 0、3、6、9 に変えて、1コマずつ別の行に表示する。',

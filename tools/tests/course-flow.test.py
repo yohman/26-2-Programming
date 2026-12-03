@@ -85,7 +85,7 @@ assert ascii_deck.count(' data-slide data-ink-id=')==next(w['slides'] for w in m
 ascii_flow=re.findall(r'data-slide data-ink-id="w10-ascii-([^"]+)"',ascii_deck)
 assert ascii_flow==['camera','save','run','cli-one',
                     'timer','timer-return','spinner','dot','emoji',
-                    'character','try-stairs','frame','loop','train','try-train','train-cli','cli-remix','challenge','share']
+                    'character','try-stairs','train-print','frame','loop','train','try-train','train-cli','cli-remix','challenge','share']
 ascii_challenge=(ascii_folder/'challenge.html').read_text()
 ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
 ascii_payload=lambda page:json.loads(re.search(r'<script type="application/json" id="ascii-data">(.*?)</script>',page,re.S)[1])
@@ -207,9 +207,16 @@ assert stair_example=='@\n   @\n      @\n' and html.escape(stair_example.rstrip(
 assert 'Hint' in stair_slide and 'One solution' in stair_slide and '<details open' not in stair_slide
 printed_train=subprocess.check_output([sys.executable,'-c',slide_python('loop')],text=True,timeout=3).splitlines()
 assert len(printed_train)==4 and printed_train==lecture_demos['train']['frames'][0:10:3]
-single_train_slide=ascii_deck.split('data-ink-id="w10-ascii-frame"',1)[1].split('</section>',1)[0]
-single_train=subprocess.check_output([sys.executable,'-c',slide_python('frame')],text=True,timeout=3)
+single_train_slide=ascii_deck.split('data-ink-id="w10-ascii-train-print"',1)[1].split('</section>',1)[0]
+single_source=slide_python('train-print')
+assert single_source==f'print("{printed_train[0]}")'
+single_train=subprocess.check_output([sys.executable,'-c',single_source],text=True,timeout=3)
 assert single_train==printed_train[0]+'\n' and html.escape(single_train) in single_train_slide
+position_slide=ascii_deck.split('data-ink-id="w10-ascii-frame"',1)[1].split('</section>',1)[0]
+position_source=slide_python('frame')
+assert position_source.endswith('print(train_frame(0))\nprint(train_frame(6))') and '\nfor ' not in position_source
+positioned_train=subprocess.check_output([sys.executable,'-c',position_source],text=True,timeout=3)
+assert positioned_train==single_train+'      '+single_train and html.escape(positioned_train) in position_slide
 assert ascii_deck.count('data-ascii-demo="train"')==1
 train_slide=ascii_deck.split('data-ink-id="w10-ascii-train"',1)[1].split('</section>',1)[0]
 assert re.findall(r'data-ascii-variant="([^"]+)"',train_slide)==['train','train-short','train-slow']

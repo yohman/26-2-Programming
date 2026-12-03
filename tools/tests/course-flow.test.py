@@ -233,8 +233,9 @@ assert draw_example=='.\n    .\n    *\n' and html.escape(draw_example) in draw_s
 alien_slide=ascii_deck.split('data-ink-id="w10-ascii-try-alien"',1)[1].split('</section>',1)[0]
 alien_starter,alien_solution=map(html.unescape,re.findall(r'<pre data-language="python"><code>(.*?)</code></pre>',alien_slide,re.S))
 alien_example=subprocess.check_output([sys.executable,'-c',alien_solution],text=True,timeout=3)
-assert alien_starter in alien_solution and 'print(draw(rows[i], spaces[i]))' in alien_solution
-assert alien_example.splitlines()==['   #     #','    #   #','   #######','  ##o###o##',' ###########',' #  #####  #','    ## ##']
+assert alien_starter.endswith('print(draw("^   ^", 2))')
+assert alien_solution==alien_starter+'\nprint(draw("(o o)", 2))\nprint(draw("---", 3))'
+assert alien_example.splitlines()==['  ^   ^','  (o o)','   ---']
 assert html.escape(alien_example.rstrip('\n')) in alien_slide
 assert 'Hint' in alien_slide and 'One solution' in alien_slide and '<details open' not in alien_slide
 printed_train=subprocess.check_output([sys.executable,'-c',slide_python('loop')],text=True,timeout=3).splitlines()

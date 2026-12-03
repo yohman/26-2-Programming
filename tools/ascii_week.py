@@ -8,7 +8,7 @@ import subprocess
 import sys
 import zipfile
 
-VERSION = '20261203-moriumi-alien-train'
+VERSION = '20261203-three-line-alien'
 CHALLENGE_VERSION = '20261203-arcade-return'
 RELEASE = '2026-12-03T12:00:00+09:00'
 DUE = '2026-12-09'
@@ -255,12 +255,8 @@ print(draw(".", 0))
 print(draw(".", 4))
 print(draw("*", 4))'''
     character_output = output(character)
-    alien_rows = '''rows = ["#     #", "#   #", "#######",
-        "##o###o##", "###########",
-        "#  #####  #", "## ##"]
-spaces = [3, 4, 3, 2, 1, 1, 4]'''
-    alien = (draw_def + '\n\n' + alien_rows
-             + '\n\n# 同じ番号の絵と空白の数を組み合わせる\nfor i in range(len(rows)):\n    print(draw(rows[i], spaces[i]))')
+    alien_starter = draw_def[draw_def.index('def draw('):] + '\n\nprint(draw("^   ^", 2))'
+    alien = alien_starter + '\nprint(draw("(o o)", 2))\nprint(draw("---", 3))'
     alien_output = output(alien)
     countdown = '''from time import sleep
 
@@ -432,16 +428,14 @@ print("\rGO!")'''
            '<code>symbol</code> is the character to draw. <code>position</code> is the number of spaces before it. Compare the calls: first change only the position, then only the character.','ascii-caption')
         +p('予想：<code>draw("+", 2)</code> は何を返す？',
            'Predict: What does <code>draw("+", 2)</code> return?','ascii-caption'), 'code')
-    add('try-alien','3分：エイリアンを1行ずつ描く','3 minutes: Draw an arcade alien',
-        p('前の <code>draw(symbol, position)</code> をそのまま使い、<code>for</code> で1行ずつ描こう。',
-          'Use the same <code>draw(symbol, position)</code> function to draw the alien one row at a time with a <code>for</code> loop.','lesson-lead')
+    add('try-alien','3分：エイリアンの顔を3行で描く','3 minutes: An alien face in three lines',
+        p('最初の1行は見本。<code>print(draw(...))</code> をあと2行書いて、同じ顔を描こう。',
+          'The first row is done. Type two more <code>print(draw(...))</code> lines to finish the face.','lesson-lead')
         +'<div class="ascii-argument-grid"><div class="ascii-preview ascii-alien-art"><pre class="ascii-output" data-no-copy>'
         +html.escape(alien_output.rstrip('\n'))+'</pre></div><div>'
-        +c.code_html(alien_rows)
-        +p('<code>rows</code> は各行の絵。<code>spaces</code> はその左に置く空白の数。できたら目の <code>o</code> を <code>@</code> に変えよう。',
-           '<code>rows</code> holds the art. <code>spaces</code> tells you how far to indent each row. Once it works, change the eyes from <code>o</code> to <code>@</code>.','ascii-caption')
-        +practice_feedback(('最初の行は <code>draw(rows[0], spaces[0])</code>。<code>range(len(rows))</code> で同じ番号 <code>i</code> を両方のリストに使う。',
-                             'Start with <code>draw(rows[0], spaces[0])</code>. Loop over <code>range(len(rows))</code> so the same index <code>i</code> picks the art and its indent.'), alien)
+        +c.code_html(alien_starter)
+        +practice_feedback(('左端の空白は文字列に入れず、2つ目の引数に空白の数を書く。',
+                             'Count the spaces before each row. Pass that count as the second argument, outside the quotes.'), alien)
         +'</div></div>', 'challenge')
     add('train-print','列車を1つ表示する','One train, one print',
         c.code_html(single_train,output(single_train)), 'code')

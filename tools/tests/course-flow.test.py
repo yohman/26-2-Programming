@@ -85,7 +85,7 @@ assert ascii_deck.count(' data-slide data-ink-id=')==next(w['slides'] for w in m
 ascii_flow=re.findall(r'data-slide data-ink-id="w10-ascii-([^"]+)"',ascii_deck)
 assert ascii_flow==['camera','save','run','cli-one',
                     'timer','timer-return','spinner','dot','emoji',
-                    'loop','train','try-train','train-cli','cli-remix','challenge','share']
+                    'character','try-stairs','loop','train','try-train','train-cli','cli-remix','challenge','share']
 ascii_challenge=(ascii_folder/'challenge.html').read_text()
 ascii_agenda=(ROOT/'content/weeks/10-systems.md').read_text()
 ascii_payload=lambda page:json.loads(re.search(r'<script type="application/json" id="ascii-data">(.*?)</script>',page,re.S)[1])
@@ -198,6 +198,13 @@ countdown_return_preview=lecture_demos['countdown-return']
 def slide_python(key):
     slide=ascii_deck.split(f'data-ink-id="w10-ascii-{key}"',1)[1].split('</section>',1)[0]
     return html.unescape(re.search(r'<pre data-language="python"><code>(.*?)</code></pre>',slide,re.S)[1])
+draw_slide=ascii_deck.split('data-ink-id="w10-ascii-character"',1)[1].split('</section>',1)[0]
+draw_example=subprocess.check_output([sys.executable,'-c',slide_python('character')],text=True,timeout=3)
+assert draw_example=='.\n    .\n    *\n' and html.escape(draw_example) in draw_slide
+stair_slide=ascii_deck.split('data-ink-id="w10-ascii-try-stairs"',1)[1].split('</section>',1)[0]
+stair_example=subprocess.check_output([sys.executable,'-c',slide_python('try-stairs')],text=True,timeout=3)
+assert stair_example=='@\n   @\n      @\n' and html.escape(stair_example.rstrip('\n')) in stair_slide
+assert 'Hint' in stair_slide and 'One solution' in stair_slide and '<details open' not in stair_slide
 printed_train=subprocess.check_output([sys.executable,'-c',slide_python('loop')],text=True,timeout=3).splitlines()
 assert len(printed_train)==4 and printed_train==lecture_demos['train']['frames'][0:10:3]
 assert ascii_deck.count('data-ascii-demo="train"')==1

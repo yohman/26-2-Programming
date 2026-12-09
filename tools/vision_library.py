@@ -22,7 +22,10 @@ YUNET = '''from pathlib import Path
 import cv2
 
 folder = Path(__file__).resolve().parent
-image = cv2.imread(str(folder / "astronaut.png"))
+photo = folder / "astronaut.png"
+image = cv2.imread(str(photo))
+if image is None:
+    raise FileNotFoundError(photo)
 height, width = image.shape[:2]
 model = str(folder / "yunet.onnx")
 detector = cv2.FaceDetectorYN.create(
@@ -39,17 +42,20 @@ if faces is not None:
         cv2.rectangle(image, (x, y), end, (0, 255, 0), 2)
 cv2.imwrite(str(folder / "yunet.jpg"), image)'''
 
-BLAZE = '''import mediapipe as mp
+BLAZE = '''from pathlib import Path
+
+import mediapipe as mp
 from PIL import Image, ImageDraw
 
-photo = "astronaut.png"
+folder = Path(__file__).resolve().parent
+photo = folder / "astronaut.png"
 options = mp.tasks.vision.FaceDetectorOptions(
     base_options=mp.tasks.BaseOptions(
-        model_asset_path="blaze.tflite"
+        model_asset_path=str(folder / "blaze.tflite")
     ),
     min_detection_confidence=0.5,
 )
-source = mp.Image.create_from_file(photo)
+source = mp.Image.create_from_file(str(photo))
 create = mp.tasks.vision.FaceDetector.create_from_options
 with create(options) as detector:
     detections = detector.detect(source).detections
@@ -67,12 +73,15 @@ for face in detections:
         draw.ellipse((px - 3, py - 3, px + 3, py + 3), fill="orange")
 
 print(f"Face boxes: {len(detections)}")
-image.save("blaze.jpg")'''
+image.save(folder / "blaze.jpg")'''
 
-SKIMAGE = '''from skimage import data, feature, io
+SKIMAGE = '''from pathlib import Path
+
+from skimage import data, feature, io
 from PIL import Image, ImageDraw
 
-image = io.imread("astronaut.png")
+folder = Path(__file__).resolve().parent
+image = io.imread(folder / "astronaut.png")
 detector = feature.Cascade(data.lbp_frontal_face_cascade_filename())
 faces = detector.detect_multi_scale(
     image, scale_factor=1.2, step_ratio=1,
@@ -86,7 +95,7 @@ for face in faces:
     w, h = face["width"], face["height"]
     draw.rectangle((x, y, x + w, y + h), outline="lime", width=2)
 print(f"Face boxes: {len(faces)}")
-preview.save("skimage.jpg")'''
+preview.save(folder / "skimage.jpg")'''
 
 LIBRARIES = {
     "yunet": (YUNET, YUNET_DOCS),

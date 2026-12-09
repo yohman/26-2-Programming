@@ -53,12 +53,15 @@ DETROIT_FRAME = "https://i.ytimg.com/vi/Tfgi9A9PfLU/mqdefault.jpg"
 DETROIT_IMAGE = "https://fas.org/wp-content/uploads/2026/05/figure-01.png"
 NASA = "https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut"
 
-DETECT = '''import cv2
+DETECT = '''from pathlib import Path
 
+import cv2
+
+folder = Path(__file__).resolve().parent
 photo = "astronaut.png"
-image = cv2.imread(photo)
+image = cv2.imread(str(folder / photo))
 if image is None:
-    raise FileNotFoundError(photo)
+    raise FileNotFoundError(folder / photo)
 
 gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 model = "haarcascade_frontalface_default.xml"
@@ -77,7 +80,7 @@ DRAW = '''for x, y, w, h in faces:
         image, top_left, bottom_right, (0, 255, 0), 2
     )
 
-cv2.imwrite("result.jpg", image)'''
+cv2.imwrite(str(folder / "result.jpg"), image)'''
 
 FALLBACK = '''import csv
 
@@ -132,7 +135,8 @@ def capture_examples(folder):
             "gray, 1.1, 5, minSize=(20, 20)",
             f"gray, {scale}, {neighbors}, minSize=({size}, {size})",
         )
-        namespace, stdout = {}, io.StringIO()
+        namespace = {"__file__": str(folder / "face_demo.py")}
+        stdout = io.StringIO()
         with contextlib.chdir(folder), contextlib.redirect_stdout(stdout):
             exec(source, namespace)
             exec(DRAW.split('\n\n')[0], namespace)
@@ -203,7 +207,7 @@ def build(root, c):
             +bi("元画像を表示","Show original photo")+'</button></figcaption></figure>'
             '<div class="vision-diagnosis"><pre data-vision-code data-language="python"><code></code></pre>'
             f'<p class="vision-count" data-vision-summary aria-live="polite">{first["summary"]}</p>'
-            +p('Pythonで実行した結果を表示。','Preview of a real Python run.','vision-note')
+            +p('この部分を <code>face_demo.py</code> で置き換えて実行。', 'Replace this part in <code>face_demo.py</code> and run the script again.', 'vision-note')
             +(p('枠が減った場所を見て、誤検出と見落としを区別しよう。','Check the boxes that disappeared. Were they false alarms or real faces?') if detail else '')
             +'</div></div></div>'
         )
@@ -365,7 +369,8 @@ def build(root, c):
             before, draw = code.split("\n\nimage = Image.open",1)
             snippet = (c.code_html(before.replace("from PIL import Image, ImageDraw\n",""))
                        +reveal("枠と点を描くコードを開く","Show the drawing code",
-                               c.code_html("from PIL import Image, ImageDraw\n\nimage = Image.open"+draw)))
+                               p("上のコードの下に追加。", "Add this below the detection code.", "vision-note")
+                               +c.code_html("from PIL import Image, ImageDraw\n\nimage = Image.open"+draw)))
         slide("lab-"+name, title, title,
               p(*description,"vision-note")+'<div class="vision-library-layout"><div>'+snippet+'</div>'
               +outputs+'</div>'+lesson_links(
@@ -480,9 +485,12 @@ def build(root, c):
                   c.code_html('python3 -m pip install "opencv-python<5"',language="shell")
                   +p('Windowsでは <code>python</code>、Notebookでは <code>%pip install "opencv-python&lt;5"</code>。',
                      'On Windows use <code>python</code>. In a notebook use <code>%pip install "opencv-python&lt;5"</code>.'))
-          +lesson_links([("face-lab.html#first-run","VS Codeで実行","Run it in VS Code")]))
+          +lesson_links([("face-lab.html#first-run","VS Codeで実行","Run it in VS Code"),
+                         ("practice.ipynb","Notebookで実行","Run it in a notebook")]))
     slide("draw", "緑の枠を描いて保存", "Draw green boxes and save",
-          '<div class="vision-split vision-results"><div>'+c.code_html(DRAW)
+          '<div class="vision-split vision-results"><div>'
+          +p("前のスライドのコードに続けて書く。", "Add this below the code on the previous slide.", "vision-note")
+          +c.code_html(DRAW)
           +p("<code>x, y</code> は左上。幅 <code>w</code> と高さ <code>h</code> を足すと右下。OpenCVの色は青・緑・赤の順。",
              "<code>x, y</code> mark the top left. Add width <code>w</code> and height <code>h</code> for the other corner. OpenCV uses blue, green, red order.")
           +p("<code>result.jpg</code>","<code>result.jpg</code>","vision-note")+'</div>'
@@ -490,8 +498,8 @@ def build(root, c):
           +'<figcaption>'+html.escape(results["orbit"]["summary"])+'</figcaption></figure></div>'
           +lesson_links([("face_demo.py","全コードを開く","Open the full script")]))
     slide("swap", "ファイル名だけ変える", "Swap the image",
-          p("画像のファイル名を1つ変える。同じコードで何個の枠が返る？",
-            "Change the filename and run the same code. How many boxes will it return?", "lesson-lead")
+          p("<code>face_demo.py</code> の画像名を変えて再実行。枠はいくつ出る？",
+            "Change the filename in <code>face_demo.py</code> and run it again. How many boxes will it return?", "lesson-lead")
           +picker(("orbit","group"),(("宇宙飛行士","Astronaut"),("麗澤の写真","Reitaku photo"))))
     slide("tune", "同じ画像で、設定を1つ変える", "One photo, one setting at a time",
           picker(("group","strict","scales","larger"),
@@ -577,7 +585,7 @@ def build(root, c):
            '<button id="previous-slide" type="button">←</button><span id="slide-count"></span>'
            '<button id="next-slide" type="button">→</button></div>'
            '<button id="slide-fullscreen" class="slide-fullscreen" type="button" aria-pressed="false">⛶</button></nav>')
-    deck_version = VERSION + "-cases"
+    deck_version = VERSION + "-cases-code"
     head = c.page_head("Week 11 · "+SPEC["title"],"course-decks.css","course-decks.js",deck_version)
     assets = ('<link rel="stylesheet" href="../../assets/slide-annotations.css">'
               '<script src="../../assets/slide-annotations.js" defer></script>'
@@ -621,9 +629,9 @@ def build_materials(root, folder, c, header, results):
     body += p('Windowsでは <code>python3</code> の代わりに <code>python</code>。Notebookなら <code>%pip install "opencv-python&lt;5"</code>。',
               'On Windows use <code>python</code>. To install from a notebook, use <code>%pip install "opencv-python&lt;5"</code>.')
     body += f'<h2 id="saved-boxes">{bi("OpenCVなしで進める","Work with the saved boxes")}</h2>'
-    body += p("配布済みの座標CSVを使い、幅20px以上と40px以上を比べる。結果には「保存済み座標」と記す。"
+    body += p("<code>detected-boxes.csv</code> をNotebookと同じフォルダに置く。幅20px以上と40px以上を比べ、結果には「保存済み座標」と記す。"
               "結果画像でどんな枠が消えるかを確認し、気づきを共有する。この方法でも同じ評価。",
-              "Use the saved detection CSV and compare minimum widths of 20 and 40 pixels. Label them as saved detections. "
+              "Put <code>detected-boxes.csv</code> beside your notebook. Compare minimum widths of 20 and 40 pixels, and label them as saved detections. "
               "Use the result image to check which boxes the filter removes, and share what you find. This route earns the same credit.")
     body += c.code_html(FALLBACK)+c.links(resources + [
         ("detected-faces.jpg","保存済みの枠の画像","Image showing the saved boxes"),
@@ -641,14 +649,22 @@ def build_materials(root, folder, c, header, results):
     stdout = io.StringIO()
     with contextlib.chdir(folder), contextlib.redirect_stdout(stdout):
         exec(FALLBACK,{})
+    detect_cell = c.codecell(DETECT.replace("Path(__file__).resolve().parent", "Path.cwd()"),
+                             results["orbit"]["summary"]+"\n", 1)
+    draw_cell = c.codecell(DRAW, count=2)
+    for cell in (detect_cell, draw_cell):
+        cell["metadata"]["tags"] = ["opencv"]
     practice = [
         c.mdcell("# 顔を見つけるPython / From faces to boxes\n\n"
                  'OpenCV route: install with `%pip install "opencv-python<5"`. Put both input images beside this notebook. '
-                 'Run the code in `face_demo.py` or paste the two blocks below into code cells.'),
-        c.mdcell("## Detect\n\n```python\n"+DETECT+"\n```\n\n```text\n"+results["orbit"]["summary"]+"\n```"),
-        c.mdcell("## Draw and save\n\n```python\n"+DRAW+"\n```\n\n![Actual detector output](demo-orbit.jpg)"),
+                 'Open the notebook in the folder with the images and run the cells in order.'),
+        c.mdcell("## 顔を探す / Detect faces"),
+        detect_cell,
+        c.mdcell("## 枠を描いて保存 / Draw and save"),
+        draw_cell,
+        c.mdcell("Open `result.jpg` to check the output.\n\n![Actual detector output](demo-orbit.jpg)"),
         c.mdcell("## 配布済み座標で試す / Use cached boxes\n\nPut `detected-boxes.csv` beside the notebook. Run the cell, then change the minimum width and compare."),
-        c.codecell(FALLBACK,stdout.getvalue(),1),
+        c.codecell(FALLBACK,stdout.getvalue(),3),
     ]
     for name in ("practice.ipynb","week-11-in-class-modules.ipynb"):
         c.notebook(folder/name,practice)

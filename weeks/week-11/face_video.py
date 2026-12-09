@@ -8,6 +8,9 @@ output = folder / "video-boxes.mp4"
 model = folder / "yunet.onnx"
 score = 0.60
 
+if not model.is_file():
+    raise FileNotFoundError(model)
+
 # 動画のサイズと1秒あたりのコマ数を読む
 cap = cv2.VideoCapture(str(source))
 if not cap.isOpened():

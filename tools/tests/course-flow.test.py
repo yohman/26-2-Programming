@@ -6,36 +6,55 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
 from weather_hackathon import execute_cell
+@contextlib.contextmanager
+def practice_folder(folder):
+    if folder.name != "week-11":
+        yield folder
+        return
+    with tempfile.TemporaryDirectory() as directory:
+        work = Path(directory)
+        for name in ("astronaut.png", "reitaku.jpg", "detected-boxes.csv"):
+            (work/name).write_bytes((folder/name).read_bytes())
+        yield work
+
+
+has_opencv = importlib.util.find_spec("cv2") is not None
 cells_run=0
 for week in range(9,15):
     folder=ROOT/f'weeks/week-{week:02}'
     nb=json.loads((folder/'practice.ipynb').read_text())
     scope={}
-    for cell in nb['cells']:
-        if cell['cell_type']!='code':continue
-        source=''.join(cell['source']);stream=io.StringIO()
-        if 'interactive' in cell.get('metadata',{}).get('tags',[]):
-            answers=iter(['show','warmer','quit'])
-            scope['input']=lambda prompt:next(answers)
-        rich=[]
-        if 'notebook-display' in cell.get('metadata',{}).get('tags',[]):
-            scope['HTML']=lambda value:value
-            scope['display']=rich.append
-        source=source.replace('from IPython.display import HTML, display\n','')
-        value=None
-        with contextlib.redirect_stdout(stream),contextlib.chdir(folder):
-            if week==9:
-                printed,value=execute_cell(source,scope)
-                stream.write(printed)
-            else:exec(source,scope)
-        saved_values=[o['data']['text/plain'] for o in cell['outputs'] if o['output_type']=='execute_result']
-        if week==9:assert saved_values==([] if value is None else [repr(value)]),(source,saved_values,value)
-        expected_html=[o['data']['text/html'] for o in cell.get('outputs',[]) if o.get('data',{}).get('text/html')]
-        if expected_html:assert rich[-1]==expected_html[-1]
+    with practice_folder(folder) as work:
+        for cell in nb['cells']:
+            if cell['cell_type']!='code':continue
+            tags = cell.get('metadata', {}).get('tags', [])
+            if 'opencv' in tags and not has_opencv:
+                continue
+            source=''.join(cell['source']);stream=io.StringIO()
+            if 'interactive' in cell.get('metadata',{}).get('tags',[]):
+                answers=iter(['show','warmer','quit'])
+                scope['input']=lambda prompt:next(answers)
+            rich=[]
+            if 'notebook-display' in cell.get('metadata',{}).get('tags',[]):
+                scope['HTML']=lambda value:value
+                scope['display']=rich.append
+            source=source.replace('from IPython.display import HTML, display\n','')
+            value=None
+            with contextlib.redirect_stdout(stream),contextlib.chdir(work):
+                if week==9:
+                    printed,value=execute_cell(source,scope)
+                    stream.write(printed)
+                else:exec(source,scope)
+            saved_values=[o['data']['text/plain'] for o in cell['outputs'] if o['output_type']=='execute_result']
+            if week==9:assert saved_values==([] if value is None else [repr(value)]),(source,saved_values,value)
+            expected_html=[o['data']['text/html'] for o in cell.get('outputs',[]) if o.get('data',{}).get('text/html')]
+            if expected_html:assert rich[-1]==expected_html[-1]
 
-        saved=''.join(''.join(o.get('text','')) for o in cell['outputs'])
-        if saved:assert stream.getvalue()==saved,(week,source)
-        cells_run+=1
+            saved=''.join(''.join(o.get('text','')) for o in cell['outputs'])
+            if saved:assert stream.getvalue()==saved,(week,source)
+            cells_run+=1
+        if week == 11 and has_opencv:
+            assert (work/"result.jpg").stat().st_size > 0
     with zipfile.ZipFile(folder/'starter-files.zip') as pack:
         assert pack.testzip() is None
         assert all(name.startswith(f'week-{week:02}/') and '..' not in name for name in pack.namelist())

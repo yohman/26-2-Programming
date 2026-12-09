@@ -40,6 +40,18 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
     def explain(ja, en):
         return p(ja, en, "vision-note")
 
+    def script_start(filename):
+        return (
+            p(f'<code>{filename}</code> を作り、同じフォルダに <code>astronaut.png</code> を保存。',
+              f'Create <code>{filename}</code> and save <code>astronaut.png</code> beside it.')
+            +asset("astronaut.png?v=clean-profile", "サンプル画像を開く", "Open sample portrait")
+        )
+
+    def run_script(filename):
+        return (c.code_html(f"python3 {filename}", language="shell")
+                +explain(f"Windowsでは <code>python {filename}</code>。",
+                         f"On Windows use <code>python {filename}</code>."))
+
     setup = ('<div class="vision-setup-grid"><div>'
              +c.list_html([
                  ("VS Codeで <strong>File → Open Folder</strong>。新規フォルダを開く。",
@@ -57,12 +69,11 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
     add("setup","準備","Set up VS Code",setup)
 
     add("first-run","顔を探して枠を描く","Find faces and draw boxes",
-        explain("このコードを <code>face_demo.py</code> に貼り付けて保存。",
-                "Paste this code into <code>face_demo.py</code> and save.")
+        script_start("face_demo.py")
+        +explain("下のコードを貼り付けて、ターミナルから実行。",
+                 "Paste the code into the file and run it from the terminal.")
         +c.code_html(detect+"\n\n"+draw)
-        +p("ターミナルで実行。Windowsでは <code>python face_demo.py</code>。",
-           "Run it in the terminal. On Windows use <code>python face_demo.py</code>.")
-        +c.code_html("python3 face_demo.py",language="shell")
+        +run_script("face_demo.py")
         +result(runs["orbit"],("result.jpg をVS Codeで開く","Open result.jpg in VS Code"))
         +explain("<code>imread</code> で画像を読む。検出器は <code>x, y, w, h</code> を返す。<code>for</code> で枠を描き、<code>imwrite</code> で保存する。",
                  "<code>imread</code> opens the photo. The detector returns <code>x, y, w, h</code>. The loop draws each box, then <code>imwrite</code> saves the picture."))
@@ -88,6 +99,8 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
             ("<code>minSize=(48, 48)</code> なら、小さい顔は探さない。","<code>minSize=(48, 48)</code> skips smaller faces."),
         ])
         +'<details class="vision-reveal"><summary>'+bi("他の設定の実行結果","See the other two runs")+'</summary>'
+        +explain("毎回、基準の設定に戻してから1つだけ変える。",
+                 "Restore the baseline settings before trying each change.")
         +'<div class="vision-tutorial-results">'+result(runs["scales"],("細かい縮尺","Finer scales"))
         +result(runs["larger"],("大きい顔だけ","Larger faces only"))+'</div></details>')
 
@@ -107,28 +120,17 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
     }
     models = {"yunet": vision_library.YUNET_MODEL, "blaze": vision_library.BLAZE_MODEL}
     for name, title, code, outputs, description in examples:
-        intro = p(*description)
-        if name == "yunet":
-            intro += explain(
-                "<code>yunet.py</code> を作り、同じフォルダに <code>astronaut.png</code> を保存。",
-                "Create <code>yunet.py</code> and save <code>astronaut.png</code> in the same folder.",
-            )
-            intro += asset("astronaut.png?v=clean-profile","サンプル画像を開く","Open sample portrait")
+        filename = f"{name}.py"
+        intro = p(*description) + script_start(filename)
         model = models.get(name)
         if model:
-            filename = "yunet.onnx" if name == "yunet" else "blaze.tflite"
-            intro += p(f'モデルを同じフォルダに <code>{filename}</code> として保存。',
-                       f'Save the model beside your script as <code>{filename}</code>.')
+            model_filename = "yunet.onnx" if name == "yunet" else "blaze.tflite"
+            intro += p(f'モデルを同じフォルダに <code>{model_filename}</code> として保存。',
+                       f'Save the model beside your script as <code>{model_filename}</code>.')
             intro += asset(model,"モデルファイル","Model file")
         intro += p("Windowsでは <code>python</code> を使う。MediaPipeの比較を試す場合は別のPython環境で行うと、OpenCVのパッケージが重複しない。",
                    "Use <code>python</code> on Windows. For the MediaPipe comparison, use a separate Python environment to avoid installing two OpenCV packages together.") if name == "blaze" else ""
         intro += c.code_html(installs[name],language="shell")
-        run = ""
-        if name == "yunet":
-            run = explain(
-                "<code>python3 yunet.py</code> で実行（Windowsでは <code>python yunet.py</code>）。<code>yunet.jpg</code> はスクリプトと同じ場所に保存される。",
-                "Run <code>python3 yunet.py</code> (<code>python yunet.py</code> on Windows). The script saves <code>yunet.jpg</code> beside itself.",
-            )
         _, _, setting, change, caption = vision_exercises.TUNING[name]
         input_kind = vision_exercises.comparison_image(name)
         a, b = change.split(" → ")
@@ -136,11 +138,12 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
                       +p(*caption)+c.code_html(vision_exercises.tuned_source(name))
                       +'<div class="vision-tutorial-results">'+result(outputs[input_kind],(a,a))
                       +result(exercise_results["tuned"][name],(b,b))+'</div></details>')
-        add(name, title, title, intro+c.code_html(code)+run
+        add(name, title, title, intro+c.code_html(code)+run_script(filename)
             +'<div class="vision-tutorial-results">'+result(outputs["portrait"],("ポートレート","Portrait"))
             +result(outputs["group"],("集合写真","Group photo"))+'</div>'
             +explain("集合写真の結果は、入力ファイル名を <code>reitaku.jpg</code> に変更して実行。",
-                     "The group result comes from re-running the code with <code>reitaku.jpg</code> as the input.")
+                     "To reproduce the group result, save <code>reitaku.jpg</code> beside your script and use it as the input.")
+            +asset("reitaku.jpg", "集合写真を開く", "Open group photo")
             +comparison)
 
     yolo_setup = (p("<code>people.py</code>、<code>reitaku.jpg</code>、<code>yolo11n.pt</code> を同じフォルダに置く。",
@@ -152,7 +155,7 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
                            "For the standard model, <code>classes=[0]</code> selects people. Use face-specific weights to detect faces."))
     add("yolo","YOLOで人物を探す","Find people with YOLO",
         yolo_setup+c.code_html(vision_yolo.CODE)
-        +c.code_html("python3 people.py",language="shell")
+        +run_script("people.py")
         +result(yolo_results["standard"],("出力画像","Output"))
         +'<details class="vision-reveal"><summary>'+bi("confidence を 0.25 から 0.6 に変える",
                                                      "Change confidence from 0.25 to 0.6")+'</summary>'
@@ -169,28 +172,29 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
                  "Save the model as <code>yolo-face.onnx</code>.")
         +c.code_html("python3 -m pip install ultralytics onnx onnxruntime",language="shell")
         +c.code_html(vision_yolo.FACE_CODE)
-        +c.code_html("python3 faces.py",language="shell")
+        +run_script("faces.py")
         +'<div class="vision-tutorial-results">'
         +result(yolo_face,("YOLOv8n-face · conf 0.25","YOLOv8n-face · conf 0.25"))
         +result(yunet_group,("OpenCV YuNet · score 0.50","OpenCV YuNet · score 0.50"))+'</div>'
         +'<details class="vision-reveal"><summary>'+bi("比較に使ったOpenCVコード","OpenCV code used for comparison")+'</summary>'
-        +c.code_html(vision_library.YUNET.replace('"astronaut.png"', '"reitaku.jpg"'))+'</details>')
+        +explain("<code>yunet.py</code> として保存。<code>reitaku.jpg</code> と <code>yunet.onnx</code> を同じフォルダに置く。",
+                 "Save as <code>yunet.py</code> and put <code>reitaku.jpg</code> and <code>yunet.onnx</code> beside it.")
+        +asset(vision_library.YUNET_MODEL, "YuNetモデル", "YuNet model")
+        +c.code_html(vision_library.YUNET.replace('"astronaut.png"', '"reitaku.jpg"'))
+        +run_script("yunet.py")+'</details>')
 
     for key, task in vision_exercises.PROJECTS.items():
-        intro = (p(*task["caption"])
-                 +p("画像をスクリプトと同じフォルダに置く。", "Put this photo beside your script.")
-                 +asset("astronaut.png?v=clean-profile","入力画像を開く","Open input photo"))
+        filename = f"{key}.py"
+        intro = p(*task["caption"]) + script_start(filename)
         if key == "cutout":
-            intro += (p("<code>mediapipe</code> と <code>Pillow</code> が必要。モデルを <code>selfie.tflite</code> として同じフォルダに保存。",
-                        "Install <code>mediapipe</code> and <code>Pillow</code>. Save the model beside the script as <code>selfie.tflite</code>.")
-                      +asset(vision_exercises.SELFIE_MODEL,"人物切り抜きモデル","Selfie Segmenter model"))
-        elif key == "shadows":
-            intro += c.code_html("python3 -m pip install scikit-image", language="shell")
-        add(key, *task["title"], intro+c.code_html(task["code"])
+            intro += p("モデルを <code>selfie.tflite</code> として同じフォルダに保存。",
+                       "Save the model beside the script as <code>selfie.tflite</code>.")
+            intro += asset(vision_exercises.SELFIE_MODEL, "人物切り抜きモデル", "Selfie Segmenter model")
+        install = {"edges": installs["yunet"], "cutout": installs["blaze"], "shadows": installs["skimage"]}[key]
+        add(key, *task["title"], intro+c.code_html(install,language="shell")+c.code_html(task["code"])+run_script(filename)
             +'<div class="vision-tutorial-results">'
             +result({"output":"astronaut.png","summary":""},("入力画像","Input"))
             +result(exercise_results["projects"][key],(task["file"],task["file"]))+'</div>')
-
 
     add("video", "動画で顔を探す", "Find faces in a video",
         p("授業で使った動画の冒頭7秒。1コマずつ読んで、写真と同じYuNetで顔の位置を探す。",
@@ -240,7 +244,7 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
     header = ('<header class="lecture-header"><a data-fixed-return href="lecture.html">← '+bi("講義スライド","Lecture slides")
               +'</a><span class="lecture-mark">PRG / 26–2</span>'
               '<button id="language-toggle" class="language-toggle" type="button">EN</button></header>')
-    version += "-sidebar-flat"
+    version += "-sidebar-flat-code"
     head = c.page_head("Week 11 · Face detection in VS Code","course-pages.css","course-page.js",version)
     c.write(folder/"face-lab.html",head
             +code_assets(version)+f'<script src="vision.js?v={version}" defer></script></head>'

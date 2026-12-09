@@ -1,9 +1,12 @@
+from pathlib import Path
+
 import cv2
 
+folder = Path(__file__).resolve().parent
 photo = "astronaut.png"
-image = cv2.imread(photo)
+image = cv2.imread(str(folder / photo))
 if image is None:
-    raise FileNotFoundError(photo)
+    raise FileNotFoundError(folder / photo)
 
 gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 model = "haarcascade_frontalface_default.xml"
@@ -22,4 +25,4 @@ for x, y, w, h in faces:
         image, top_left, bottom_right, (0, 255, 0), 2
     )
 
-cv2.imwrite("result.jpg", image)
+cv2.imwrite(str(folder / "result.jpg"), image)

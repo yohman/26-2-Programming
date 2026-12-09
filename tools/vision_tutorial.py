@@ -93,6 +93,12 @@ def build(folder, c, version, release, detect, draw, runs, examples):
         if name == "haar":
             continue
         intro = p(*description)
+        if name == "yunet":
+            intro += explain(
+                "<code>yunet.py</code> を作り、同じフォルダに <code>astronaut.png</code> を保存。",
+                "Create <code>yunet.py</code> and save <code>astronaut.png</code> in the same folder.",
+            )
+            intro += asset("astronaut.png?v=clean-profile","サンプル画像を開く","Open sample portrait")
         model = models.get(name)
         if model:
             filename = "yunet.onnx" if name == "yunet" else "blaze.tflite"
@@ -102,7 +108,13 @@ def build(folder, c, version, release, detect, draw, runs, examples):
         intro += p("Windowsでは <code>python</code> を使う。MediaPipeの比較を試す場合は別のPython環境で行うと、OpenCVのパッケージが重複しない。",
                    "Use <code>python</code> on Windows. For the MediaPipe comparison, use a separate Python environment to avoid installing two OpenCV packages together.") if name == "blaze" else ""
         intro += c.code_html(installs[name],language="shell")
-        add(name, title, title, intro+c.code_html(code)
+        run = ""
+        if name == "yunet":
+            run = explain(
+                "<code>python3 yunet.py</code> で実行（Windowsでは <code>python yunet.py</code>）。<code>yunet.jpg</code> はスクリプトと同じ場所に保存される。",
+                "Run <code>python3 yunet.py</code> (<code>python yunet.py</code> on Windows). The script saves <code>yunet.jpg</code> beside itself.",
+            )
+        add(name, title, title, intro+c.code_html(code)+run
             +'<div class="vision-tutorial-results">'+result(outputs["portrait"],("ポートレート","Portrait"))
             +result(outputs["group"],("集合写真","Group photo"))+'</div>'
             +explain("集合写真の結果は、入力ファイル名を <code>vision-input.jpg</code> に変更して実行。",

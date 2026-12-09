@@ -4,7 +4,9 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import shutil
 import sys
+from tempfile import TemporaryDirectory
 
 
 YUNET_FILE = "face_detection_yunet_2023mar.onnx"
@@ -15,11 +17,14 @@ BLAZE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_detector/bla
 BLAZE_DOCS = "https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector/python"
 SKIMAGE_DOCS = "https://scikit-image.org/docs/stable/auto_examples/applications/plot_face_detection.html"
 
-YUNET = '''import cv2
+YUNET = '''from pathlib import Path
 
-image = cv2.imread("astronaut.png")
+import cv2
+
+folder = Path(__file__).resolve().parent
+image = cv2.imread(str(folder / "astronaut.png"))
 height, width = image.shape[:2]
-model = "yunet.onnx"
+model = str(folder / "yunet.onnx")
 detector = cv2.FaceDetectorYN.create(
     model, "", (width, height), 0.5
 )
@@ -32,7 +37,7 @@ if faces is not None:
         x, y, w, h = row[:4].astype(int)
         end = (x + w, y + h)
         cv2.rectangle(image, (x, y), end, (0, 255, 0), 2)
-cv2.imwrite("yunet.jpg", image)'''
+cv2.imwrite(str(folder / "yunet.jpg"), image)'''
 
 BLAZE = '''import mediapipe as mp
 from PIL import Image, ImageDraw
@@ -92,21 +97,29 @@ LIBRARIES = {
 
 def capture(folder, yunet, blaze):
     """Run the exact examples on both class images and record their output."""
+    folder = folder.resolve()
+    yunet, blaze = yunet.resolve(), blaze.resolve()
     results = {}
-    models = {"yunet.onnx": yunet.resolve(), "blaze.tflite": blaze.resolve()}
-    with contextlib.chdir(folder):
+    inputs = (("portrait", "astronaut.png"), ("group", "vision-input.jpg"))
+    with TemporaryDirectory() as directory, contextlib.chdir(directory):
+        work = Path(directory)
+        for _, photo in inputs:
+            shutil.copyfile(folder / photo, work / photo)
+        shutil.copyfile(yunet, work / "yunet.onnx")
+        shutil.copyfile(blaze, work / "blaze.tflite")
+
         for library, (source, _) in LIBRARIES.items():
             results[library] = {}
-            for variant, photo in (("portrait", "astronaut.png"), ("group", "vision-input.jpg")):
+            for variant, photo in inputs:
                 output = f"lab-{library}-{variant}.jpg"
                 code = source.replace('"astronaut.png"', f'"{photo}"').replace(f'"{library}.jpg"', f'"{output}"')
-                for filename, path in models.items():
-                    code = code.replace(f'"{filename}"', repr(str(path)))
+                script = work / f"{library}.py"
                 stdout = io.StringIO()
                 with contextlib.redirect_stdout(stdout):
-                    exec(code, {})
-                if not (folder / output).is_file():
+                    exec(compile(code, str(script), "exec"), {"__file__": str(script)})
+                if not (work / output).is_file():
                     raise OSError(f"No output image for {library}, {variant}")
+                shutil.copyfile(work / output, folder / output)
                 results[library][variant] = dict(output=output, summary=stdout.getvalue().strip())
     (folder / "library-results.json").write_text(json.dumps(results, indent=2) + "\n")
 

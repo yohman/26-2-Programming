@@ -87,7 +87,7 @@ function notebookDownload(record) {
     return actions;
   }
   const button=document.createElement('button');button.type='button';button.className='gallery-download';
-  button.innerHTML='<span class="lang-ja">↓ Notebookをダウンロード (.ipynb)</span><span class="lang-en">↓ Download notebook (.ipynb)</span>';
+  button.innerHTML='<span aria-hidden="true">↓</span><span class="lang-ja">Notebookを保存</span><span class="lang-en">Download notebook</span>';
   button.onclick=async()=>{
     await loadNotebook(record);
     // Download only the already-public, sanitized code and saved outputs.
@@ -101,7 +101,7 @@ function notebookDownload(record) {
   const colab=colabURL(record);
   if(colab){
     const link=document.createElement('a');link.className='gallery-colab';link.href=colab;link.target='_blank';link.rel='noopener noreferrer';
-    link.innerHTML='<span class="lang-ja">Colabで開く ↗</span><span class="lang-en">Open in Colab ↗</span>';
+    link.innerHTML='<span aria-hidden="true">↗</span><span class="lang-ja">Colabで開く</span><span class="lang-en">Open in Colab</span>';
     actions.append(link);
   }
   return actions;
@@ -114,16 +114,73 @@ function fillWeekTOC(selected) {
       const title=assignmentTitle(week,lang);
       return title===label?'':'<span class="gallery-week-title lang-'+lang+'">'+esc(title)+'</span>';
     }).join('');
+    const number=String(week).padStart(2,'0');
     return '<li><a href="gallery.html?week='+week+'"'+(week===selected?' aria-current="true"':'')+
-      '><span class="gallery-week-number">'+label+'</span>'+titles+'</a></li>';
+      '><span class="gallery-week-number"><span class="sr-only">Week </span>'+number+'</span>'+titles+'</a></li>';
   }).join('');
   if(weekTOC.innerHTML===links)return;
   weekTOC.innerHTML=links;
   const active=weekTOC.querySelector('[aria-current]');
-  if(active.offsetLeft<weekTOC.scrollLeft || active.offsetLeft+active.offsetWidth>weekTOC.scrollLeft+weekTOC.clientWidth){
+  if(weekTOC.clientWidth&& (active.offsetLeft<weekTOC.scrollLeft || active.offsetLeft+active.offsetWidth>weekTOC.scrollLeft+weekTOC.clientWidth)){
     weekTOC.scrollLeft=active.offsetLeft;
   }
 }
+const gallerySidebar=document.getElementById('gallery-sidebar');
+const sidebarToggle=document.getElementById('gallery-sidebar-toggle');
+const projectBar=document.getElementById('gallery-project-bar');
+const projectNavigation=document.getElementById('gallery-project-navigation');
+
+function showSidebar(open) {
+  gallerySidebar.hidden=!open;
+  sidebarToggle.setAttribute('aria-expanded',String(open));
+  if(open) weekTOC.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+try {
+  if(localStorage.getItem('programming-gallery-sidebar')==='closed')showSidebar(false);
+} catch {}
+sidebarToggle.addEventListener('click',()=>{
+  const open=gallerySidebar.hidden;
+  showSidebar(open);
+  try { localStorage.setItem('programming-gallery-sidebar',open?'open':'closed'); } catch {}
+});
+
+function updateProjectNavigation(record) {
+  projectBar.hidden=!record;
+  projectNavigation.replaceChildren();
+  if(!record)return;
+  const entries=weekEntries(record.week);
+  const index=entries.indexOf(record);
+  const item=(entry, direction, label, key)=>{
+    const arrow=document.createElement(entry?'a':'span');
+    arrow.className='gallery-icon-button';
+    arrow.textContent=direction==='previous'?'←':'→';
+    if(entry){
+      arrow.href='gallery.html?week='+record.week+'&id='+entry.id;
+      arrow.dataset.galleryDirection=direction;
+      arrow.setAttribute('aria-label',label+' / '+entry.title);
+      arrow.setAttribute('aria-keyshortcuts',key);
+      arrow.title=label;
+    }else{
+      arrow.setAttribute('aria-hidden','true');
+    }
+    return arrow;
+  };
+  const count=document.createElement('span');
+  count.className='gallery-project-position';
+  count.textContent=(index+1)+' / '+entries.length;
+  projectNavigation.append(item(entries[index-1],'previous','前の作品 · Previous project','ArrowLeft'),
+    count,item(entries[index+1],'next','次の作品 · Next project','ArrowRight'));
+}
+window.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||
+     event.target.closest?.('input,textarea,select,pre,[contenteditable]')||
+     window.getSelection()?.isCollapsed===false)return;
+  const direction={ArrowLeft:'previous',ArrowRight:'next'}[event.key];
+  if(!direction)return;
+  const link=projectNavigation.querySelector('[data-gallery-direction="'+direction+'"]');
+  if(link){event.preventDefault();link.click();}
+});
+
 function thumbnail(record) {
   if(record.script_preview)return '<pre>'+esc(record.script_preview)+'</pre>';
   if(record.has_python&&record.has_notebook===false)return '<span class="gallery-python-placeholder">&gt;_</span>';
@@ -140,7 +197,7 @@ async function renderGallery() {
   fillWeekTOC(week);
   galleryHost.replaceChildren();
   const back=document.getElementById('gallery-back');
-  back.hidden=!record;
+  updateProjectNavigation(record);
   back.href='gallery.html?week='+week;
   back.textContent='← '+weekLabel(week);
   if(record){
@@ -152,12 +209,11 @@ async function renderGallery() {
     heading.insertAdjacentHTML('beforeend',groupLabel(record));
     const versions=versionLinks(record,view);if(versions)heading.append(versions);
     if(record.featured)heading.insertAdjacentHTML('afterbegin',featuredBadge);
-    const navigation=()=>notebookNavigation(weekEntries(week),record.id,item=>'gallery.html?week='+week+'&id='+item.id);
     const loading=document.createElement('p');loading.setAttribute('role','status');
     loading.innerHTML='<span class="lang-ja">Notebookを読み込み中…</span><span class="lang-en">Loading notebook…</span>';
     document.title=record.title+' · Student work';
     if(view.has_python&&view.has_notebook===false){
-      galleryHost.append(heading,GalleryPython.preview(view),navigation());
+      galleryHost.append(heading,GalleryPython.preview(view));
       return;
     }
     galleryHost.append(heading,notebookDownload(view),loading);
@@ -167,7 +223,6 @@ async function renderGallery() {
       view.replay ||= {cells:[]};view.attachments ||= [];
       if(view.notebook)loading.replaceWith(renderNotebook(view));
       else loading.remove();
-      galleryHost.append(navigation());
     }catch{
       if(render!==galleryRender)return;
       loading.innerHTML='<span class="lang-ja">Notebookを読み込めませんでした。ページを再読み込みしてください。</span><span class="lang-en">Unable to load the notebook. Please reload this page.</span>';

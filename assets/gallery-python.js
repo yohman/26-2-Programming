@@ -1,6 +1,27 @@
 /* Replay a reviewed terminal recording. Only text is rendered in the browser. */
 const GalleryPython = (() => {
-  let recordings, current;
+  let recordings, files, current;
+
+  const glyphs = {
+    pause: '<path d="M6 4v8m4-8v8"/>',
+    play: '<path d="m6 4 6 4-6 4Z" fill="currentColor" stroke="none"/>',
+    replay: '<path d="M3 7a5 5 0 1 1 1.2 4.7M3 3.5v4h4"/>',
+    download: '<path d="M8 2v8m-3-3 3 3 3-3M3 12v2h10v-2"/>',
+    code: '<path d="m5.5 5-3 3 3 3m5-6 3 3-3 3"/>',
+  };
+
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.3');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.innerHTML = glyphs[name];
+    return svg;
+  }
 
   function loadRecordings() {
     if (!recordings) recordings = fetch('submissions/python-replays.json')
@@ -24,6 +45,69 @@ const GalleryPython = (() => {
     });
   }
 
+  function addSource(record, actions, host) {
+    if (!/^[a-f0-9]{20}$/.test(record.id)) return;
+    if (!files) files = fetch('submissions/python/index.json')
+      .then(response => {
+        if (!response.ok) throw new Error('Source listing unavailable');
+        return response.json();
+      })
+      .catch(() => { files = undefined; });
+
+    files.then(index => {
+      if (!index || !Object.hasOwn(index, record.id)) return;
+      const file = index[record.id];
+      const url = 'submissions/python/' + record.id + '.py?v=' + encodeURIComponent(file.revision);
+      const download = document.createElement('a');
+      download.className = 'gallery-action gallery-python-download';
+      download.href = url;
+      download.download = file.name;
+      download.append(icon('download'), ...bilingual('.py を保存', 'Download .py'));
+
+      const codeButton = document.createElement('button');
+      codeButton.type = 'button';
+      codeButton.className = 'gallery-action gallery-source-toggle';
+      codeButton.setAttribute('aria-expanded', 'false');
+      codeButton.setAttribute('aria-controls', 'python-source-' + record.id);
+      codeButton.append(icon('code'), ...bilingual('コードを見る', 'View code'));
+
+      const panel = document.createElement('div');
+      panel.className = 'gallery-python-source';
+      panel.id = 'python-source-' + record.id;
+      panel.hidden = true;
+      const loading = document.createElement('p');
+      loading.setAttribute('role', 'status');
+      loading.append(...bilingual('読み込み中…', 'Loading code…'));
+      panel.append(loading);
+
+      let sourceLoad;
+      codeButton.onclick = () => {
+        panel.hidden = !panel.hidden;
+        codeButton.setAttribute('aria-expanded', String(!panel.hidden));
+        codeButton.replaceChildren(icon('code'), ...(panel.hidden ?
+          bilingual('コードを見る', 'View code') : bilingual('コードを閉じる', 'Hide code')));
+        if (panel.hidden || sourceLoad) return;
+        loading.replaceChildren(...bilingual('読み込み中…', 'Loading code…'));
+        sourceLoad = fetch(url).then(async response => {
+          if (!response.ok) throw new Error('Source unavailable');
+          const source = new TextDecoder(file.encoding).decode(await response.arrayBuffer());
+          const pre = document.createElement('pre');
+          pre.tabIndex = 0;
+          const code = document.createElement('code');
+          code.innerHTML = notebookCodeHtml(source);
+          pre.append(code);
+          panel.replaceChildren(pre);
+        }).catch(() => {
+          sourceLoad = undefined;
+          loading.replaceChildren(...bilingual('コードを読み込めませんでした。', 'Unable to load the code.'));
+        });
+      };
+
+      actions.append(download, codeButton);
+      host.append(panel);
+    });
+  }
+
   function preview(record) {
     if (current?.id === record.id) return current.host;
 
@@ -32,6 +116,7 @@ const GalleryPython = (() => {
     current = { id: record.id, host };
 
     const screen = document.createElement('pre');
+    screen.className = 'gallery-terminal';
     screen.tabIndex = 0;
     screen.setAttribute('aria-label', 'Python terminal output');
     screen.textContent = record.script_preview || '';
@@ -41,11 +126,15 @@ const GalleryPython = (() => {
     const caption = document.createElement('p');
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'gallery-playback-button';
+    button.className = 'gallery-action gallery-playback-button';
     button.hidden = true;
     caption.append(...bilingual('実行プレビューを読み込み中…', 'Loading recorded run…'));
-    controls.append(caption, button);
+    const actions = document.createElement('div');
+    actions.className = 'gallery-python-actions';
+    actions.append(button);
+    controls.append(caption, actions);
     host.append(screen, controls);
+    addSource(record, actions, host);
 
     function unavailable() {
       caption.replaceChildren(...bilingual('再生できる出力がありません。', 'No recording available.'));
@@ -68,7 +157,8 @@ const GalleryPython = (() => {
         playing = value;
         const label = value ? bilingual('一時停止', 'Pause') :
           frameIndex === frames.length ? bilingual('最初から再生', 'Replay') : bilingual('再生', 'Play');
-        button.replaceChildren(...label);
+        const glyph = value ? 'pause' : frameIndex === frames.length ? 'replay' : 'play';
+        button.replaceChildren(icon(glyph), ...label);
         previous = undefined;
         if (value) motion = requestAnimationFrame(tick);
         else cancelAnimationFrame(motion);

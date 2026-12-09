@@ -1,0 +1,2 @@
+# Preserve the submitted bytes, including newline style and student whitespace.
+*.py -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof,-space-before-tab

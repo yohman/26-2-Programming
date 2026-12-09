@@ -609,11 +609,11 @@ function setupLectureTimelineTabs(root = document) {
 }
 
 function section(week, key) { return week.sections.find(item => item.title.toLowerCase().startsWith(key.toLowerCase())); }
-function previewAll() { return new URLSearchParams(location.search).has('p'); }
+function previewAll() { return isLocalPreview() || new URLSearchParams(location.search).has('p'); }
 function isLocalPreview() { return ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname); }
 function isAvailable(week) { return previewAll() || (week.publication_hold !== 'true' && new Date() >= new Date(week.publish_at)); }
 function preservePreviewParameter(event) {
-  if (!previewAll() || !(event.target instanceof Element)) return;
+  if (!new URLSearchParams(location.search).has('p') || !(event.target instanceof Element)) return;
   const link = event.target.closest('a[href]');
   if (!link) return;
   const url = new URL(link.href, location.href);
@@ -763,12 +763,19 @@ function setupAgendaToggles() {
   const root = document.querySelector('[data-agenda]');
   if (!root) return;
   const state = new URLSearchParams(location.search);
-  const requestedOpen = new Set((state.get('open') || '').split(',').filter(Boolean));
-  if (requestedOpen.size) root.querySelectorAll('details.week').forEach(week => { week.open = requestedOpen.has(week.id.replace('week-', '')); });
-  root.querySelectorAll('details.week').forEach(week => week.addEventListener('toggle', () => {
+  const weeks = [...root.querySelectorAll('details.week')];
+  const preview = previewAll();
+  if (state.has('open')) {
+    const requestedOpen = new Set(state.get('open').split(',').filter(Boolean));
+    weeks.forEach(week => { week.open = requestedOpen.has(week.id.replace('week-', '')); });
+  } else if (preview) {
+    weeks.forEach(week => { week.open = true; });
+  }
+  weeks.forEach(week => week.addEventListener('toggle', () => {
     const url = new URL(location.href);
-    const openWeeks = [...root.querySelectorAll('details.week[open]')].map(item => item.id.replace('week-', ''));
-    if (openWeeks.length) url.searchParams.set('open', openWeeks.join(','));
+    const openWeeks = weeks.filter(item => item.open).map(item => item.id.replace('week-', ''));
+    if (preview && openWeeks.length === weeks.length) url.searchParams.delete('open');
+    else if (preview || openWeeks.length) url.searchParams.set('open', openWeeks.join(','));
     else url.searchParams.delete('open');
     url.searchParams.delete('scroll');
     history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
@@ -824,7 +831,7 @@ function agendaReturnUrl() {
   const root = document.querySelector('[data-agenda]');
   if (root) {
     const openWeeks = [...root.querySelectorAll('details.week[open]')].map(week => week.id.replace('week-', ''));
-    if (openWeeks.length) url.searchParams.set('open', openWeeks.join(','));
+    if (openWeeks.length || previewAll()) url.searchParams.set('open', openWeeks.join(','));
     else url.searchParams.delete('open');
   }
   url.searchParams.set('scroll', String(Math.round(window.scrollY)));
@@ -1056,7 +1063,9 @@ async function setupFileViewer() {
     return;
   }
   if (file === 'content/final-project.md') {
-    location.replace(new URL('final-project.html', location.href).href);
+    const project = new URL('final-project.html', location.href);
+    if (params.has('p')) project.searchParams.set('p','');
+    location.replace(project.href);
     return;
   }
   const title = params.get('title') || file.split('/').pop() || 'File preview';

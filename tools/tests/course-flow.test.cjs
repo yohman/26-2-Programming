@@ -195,7 +195,7 @@ test('agenda jumps to the week fragment after rendering, unless restoring a save
  const agenda={querySelector:selector=>selector==='details.week#week-10'?week:null,
   querySelectorAll:selector=>selector==='details.week'?[week]:[]};
  const location={search:'?open=10&p=',hash:'#week-10'};
- const ctx={location,URLSearchParams,document:{querySelector:()=>agenda},
+ const ctx={location,URLSearchParams,previewAll:()=>true,document:{querySelector:()=>agenda},
   requestAnimationFrame:action=>action(),window:{scrollTo:(x,y)=>calls.push(['saved',x,y])}};
  vm.runInNewContext(site.slice(site.indexOf('function setupAgendaToggles('),site.indexOf('function setupClassTabs(')),ctx);
  ctx.setupAgendaToggles();
@@ -204,6 +204,23 @@ test('agenda jumps to the week fragment after rendering, unless restoring a save
  location.search='?open=10&p=&scroll=512';
  ctx.setupAgendaToggles();
  assert.deepEqual(calls.at(-1),['saved',0,512]);
+});
+test('local and public preview agendas open every week by default',()=>{
+ const site=fs.readFileSync(path.join(root,'assets/site.js'),'utf8');
+ const block=(start,end)=>site.slice(site.indexOf(start),site.indexOf(end,site.indexOf(start)));
+ const script=block('function previewAll()','function preservePreviewParameter(')+block('function setupAgendaToggles(','function setupClassTabs(');
+ for(const [hostname,search,expected] of [
+  ['127.0.0.1','',[true,true]],['localhost','',[true,true]],['[::1]','',[true,true]],
+  ['example.org','?p',[true,true]],['example.org','?p=&open=02',[false,true]],
+  ['127.0.0.1','?open=',[false,false]],['example.org','',[true,false]],
+ ]){
+  const weeks=[{id:'week-01',open:true,addEventListener(){}},{id:'week-02',open:false,addEventListener(){}}];
+  const agenda={querySelectorAll:selector=>selector==='details.week'?weeks:[]};
+  const context={location:{hostname,search,hash:''},URLSearchParams,document:{querySelector:()=>agenda}};
+  vm.runInNewContext(script+'setupAgendaToggles();',context);
+  assert.deepEqual(weeks.map(week=>week.open),expected);
+  assert.equal(context.isAvailable({publication_hold:'true',publish_at:'2050-01-01'}),hostname!=='example.org'||search.startsWith('?p'));
+ }
 });
 test('Terminal Arcade always returns to Week 10 and preserves the preview flag',()=>{
  const source=fs.readFileSync(path.join(root,'weeks/week-10/challenge.html'),'utf8');

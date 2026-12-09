@@ -10,7 +10,8 @@
   }
   const view = document.getElementById('slides-view');
   const query=new URLSearchParams(location.search),body=document.body;
-  if(view&&!query.has('p')&&Date.now()<Date.parse(body.dataset.release)){
+  const preview=query.has('p')||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  if(view&&!preview&&Date.now()<Date.parse(body.dataset.release)){
     document.querySelector('main').innerHTML='<section class="slide"><h1>Week '+body.dataset.week+'</h1><p>'+body.dataset.release.replace('T',' ').replace('+09:00',' JST')+' 公開 / Available</p></section>';
     document.getElementById('language-toggle').hidden=true;return;
   }

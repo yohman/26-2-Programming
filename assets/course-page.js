@@ -1,6 +1,7 @@
 (() => {
  const query=new URLSearchParams(location.search),main=document.getElementById('course-page');
- if(!query.has('p')&&Date.now()<Date.parse(document.body.dataset.release)){main.innerHTML='<h1>Coming soon / 公開前</h1><p>'+document.body.dataset.release.replace('T',' ').replace('+09:00',' JST')+'</p>';}
+ const preview=query.has('p')||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+ if(!preview&&Date.now()<Date.parse(document.body.dataset.release)){main.innerHTML='<h1>Coming soon / 公開前</h1><p>'+document.body.dataset.release.replace('T',' ').replace('+09:00',' JST')+'</p>';}
  main.hidden=false;
  function language(value){document.documentElement.dataset.language=value;document.documentElement.lang=value;document.getElementById('language-toggle').textContent=value==='ja'?'EN':'日本語';try{localStorage.setItem('programming-language',value);}catch{}}
  let initial='ja';try{initial=localStorage.getItem('programming-language')==='en'?'en':'ja';}catch{}language(initial);

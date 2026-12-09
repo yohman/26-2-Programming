@@ -17,7 +17,8 @@
   try { initial = localStorage.getItem('programming-language') === 'en' ? 'en' : 'ja'; } catch {}
   language(initial);
   toggle.addEventListener('click', () => language(document.documentElement.lang === 'ja' ? 'en' : 'ja'));
-  if (!query.has('p') && Date.now() < Date.parse(document.body.dataset.release)) {
+  const preview = query.has('p') || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (!preview && Date.now() < Date.parse(document.body.dataset.release)) {
     const notice = document.createElement('p');
     notice.textContent = initial === 'ja' ? '第7週 · 11月12日 12:00 JST 公開' : 'Week 07 · Available November 12 at noon JST.';
     document.body.append(notice); return;

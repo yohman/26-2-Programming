@@ -1,7 +1,7 @@
 /* Python examples are simulated explicitly in JavaScript, never evaluated as code. */
 (() => {
   const query=new URLSearchParams(location.search);
-  const preview=query.has('p');
+  const preview=query.has('p')||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   if(!preview && Date.now()<Date.parse('2026-11-05T12:00:00+09:00')){
     document.getElementById('language-toggle').hidden=true;
     document.querySelector('main').innerHTML='<section class="slide"><h1>Week 06</h1><p>11月5日 12:00 JST 公開 / Available November 5 at noon JST.</p><a href="../../agenda.html">授業予定 / Agenda</a></section>';

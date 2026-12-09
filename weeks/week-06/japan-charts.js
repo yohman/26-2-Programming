@@ -1,7 +1,8 @@
 (() => {
   const query = new URLSearchParams(location.search);
   const page = document.getElementById('chart-page');
-  if (!query.has('p') && Date.now() < Date.parse('2026-11-05T12:00:00+09:00')) {
+  const preview = query.has('p') || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (!preview && Date.now() < Date.parse('2026-11-05T12:00:00+09:00')) {
     const notice = document.createElement('p');
     notice.textContent = 'Week 06 · 11月5日 12:00 JST 公開 / Available November 5 at noon JST.';
     document.body.append(notice);

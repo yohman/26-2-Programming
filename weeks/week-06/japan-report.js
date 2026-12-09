@@ -1,6 +1,7 @@
 (() => {
   const query=new URLSearchParams(location.search),main=document.getElementById('report-main');
-  if(!query.has('p')&&Date.now()<Date.parse('2026-11-05T12:00:00+09:00')){
+  const preview=query.has('p')||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  if(!preview&&Date.now()<Date.parse('2026-11-05T12:00:00+09:00')){
     main.innerHTML='<h1>Week 06</h1><p>11月5日 12:00 JST 公開 / Available November 5 at noon JST.</p>';
   }
   main.hidden=false;

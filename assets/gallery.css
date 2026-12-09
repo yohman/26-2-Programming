@@ -82,10 +82,28 @@
   gap: clamp(1.65rem, 3vw, 2.65rem) clamp(.85rem, 1.8vw, 1.75rem);
 }
 .gallery-main .gallery-card { position: relative; min-width: 0; }
-.gallery-main .gallery-thumb { height: auto; aspect-ratio: 4 / 3; background: #f5f5f6; border-radius: 3px; }
+.gallery-main .gallery-thumb { position: relative; height: auto; aspect-ratio: 4 / 3; background: #f5f5f6; border-radius: 3px; }
 .gallery-main .gallery-thumb > pre { padding: 1rem; }
 .gallery-main .gallery-python-thumb { background: var(--gallery-terminal); color: #edeef1; }
 .gallery-main .gallery-python-thumb > pre { max-width: 100%; font-size: clamp(.67rem, .9vw, .9rem); }
+.gallery-thumb-playback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gallery-terminal);
+  color: #edeef1;
+  pointer-events: none;
+}
+.gallery-thumb-playback > pre {
+  flex: none;
+  width: max-content;
+  max-height: 33.8em;
+  overflow: hidden;
+  font: .7rem/1.3 var(--mono);
+  white-space: pre;
+}
 .gallery-main .gallery-empty-thumb { display: grid; place-items: center; }
 .gallery-python-placeholder, .gallery-file-placeholder { color: #8c8e97; font: 1.3rem var(--mono); }
 .gallery-main .gallery-card h2 { margin: .65rem 0 .2rem; font-size: 1rem; line-height: 1.4; }

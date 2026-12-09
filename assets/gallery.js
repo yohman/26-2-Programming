@@ -255,6 +255,7 @@ async function renderGallery() {
       else if(!record.thumbnail_code)thumb.classList.add('gallery-empty-thumb');
       thumb.innerHTML=thumbnail(record);
     }
+    if(record.has_python&&record.has_notebook===false)GalleryPython.bindThumbnail(card,thumb,record);
     if(record.featured)thumb.insertAdjacentHTML('afterend',featuredBadge);
     grid.append(card);
   });galleryHost.append(title,grid);

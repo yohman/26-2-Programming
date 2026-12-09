@@ -36,6 +36,87 @@ const GalleryPython = (() => {
     return recordings;
   }
 
+  async function getRecording(id) {
+    const data = await loadRecordings();
+    return Object.hasOwn(data, id) ? data[id] : null;
+  }
+
+  function createPlayback(screen, frames, { onState, onFrame } = {}) {
+    let frameIndex = 0, elapsed = 0, previous, print, motion, playing = false;
+    const finished = () => frameIndex === frames.length;
+
+    function setPlaying(value) {
+      playing = value;
+      previous = undefined;
+      onState?.(playing, finished());
+      if (value) motion = requestAnimationFrame(tick);
+      else cancelAnimationFrame(motion);
+    }
+    function tick(time) {
+      if (!screen.isConnected) return setPlaying(false);
+      elapsed += previous === undefined ? 0 : Math.min(time - previous, 120);
+      previous = time;
+      while (frameIndex < frames.length && frames[frameIndex][0] <= elapsed) {
+        print(frames[frameIndex++][1]);
+      }
+      if (finished()) setPlaying(false);
+      else motion = requestAnimationFrame(tick);
+    }
+    function start() {
+      screen.replaceChildren();
+      print = TerminalOutput.create(screen, onFrame);
+      frameIndex = elapsed = 0;
+      setPlaying(true);
+    }
+    return {
+      start,
+      stop: () => setPlaying(false),
+      toggle: () => { if (finished()) start(); else setPlaying(!playing); },
+    };
+  }
+
+  function bindThumbnail(card, thumb, record) {
+    let request = 0;
+    let cleanup;
+
+    function stop() {
+      request++;
+      cleanup?.();
+      cleanup = undefined;
+    }
+
+    async function start() {
+      if (cleanup || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const pending = ++request;
+      try {
+        const recording = await getRecording(record.id);
+        if (pending !== request || !thumb.isConnected || !recording?.frames?.length) return;
+
+        const panel = document.createElement('div');
+        panel.className = 'gallery-thumb-playback';
+        const screen = document.createElement('pre');
+        panel.append(screen);
+        thumb.append(panel);
+        let scale = 1;
+        const player = createPlayback(screen, recording.frames, { onFrame: () => {
+          // Fit the recording inside the tile without zooming back in between frames.
+          scale = Math.min(scale, (panel.clientWidth - 16) / (screen.offsetWidth || 1),
+            (panel.clientHeight - 16) / (screen.offsetHeight || 1));
+          screen.style.transform = 'scale(' + Math.max(0, scale) + ')';
+        }});
+        cleanup = () => { player.stop(); panel.remove(); };
+        player.start();
+      } catch {
+        // Keep the still thumbnail when a recording cannot be loaded.
+      }
+    }
+
+    card.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') start(); });
+    card.addEventListener('pointerleave', stop);
+    card.addEventListener('focus', () => { if (card.matches(':focus-visible')) start(); });
+    card.addEventListener('blur', stop);
+  }
+
   function bilingual(ja, en) {
     return ['ja', 'en'].map((language, index) => {
       const label = document.createElement('span');
@@ -151,9 +232,9 @@ const GalleryPython = (() => {
       caption.replaceChildren(...bilingual('再生できる出力がありません。', 'No recording available.'));
     }
 
-    loadRecordings().then(data => {
-      if (!Object.hasOwn(data, record.id) || !data[record.id]?.frames?.length) return unavailable();
-      const { frames, status, adjustment, arguments: args } = data[record.id];
+    getRecording(record.id).then(recording => {
+      if (!recording?.frames?.length) return unavailable();
+      const { frames, status, adjustment, arguments: args } = recording;
       caption.replaceChildren(...(status === 'complete' ?
         bilingual('Pythonの実行記録', 'Recorded Python run') :
         bilingual('Pythonの実行記録（一部）', 'Excerpt from the Python run')));
@@ -163,40 +244,16 @@ const GalleryPython = (() => {
       screen.hidden = false;
       button.hidden = false;
 
-      let frameIndex, elapsed, previous, print, motion, playing = false;
-      function setPlaying(value) {
-        playing = value;
-        if (value) labelAction(button, 'pause', '一時停止', 'Pause');
-        else if (frameIndex === frames.length) labelAction(button, 'replay', '最初から再生', 'Replay');
+      const player = createPlayback(screen, frames, { onState: (playing, finished) => {
+        if (playing) labelAction(button, 'pause', '一時停止', 'Pause');
+        else if (finished) labelAction(button, 'replay', '最初から再生', 'Replay');
         else labelAction(button, 'play', '再生', 'Play');
-        previous = undefined;
-        if (value) motion = requestAnimationFrame(tick);
-        else cancelAnimationFrame(motion);
-      }
-      function tick(time) {
-        if (!host.isConnected) return setPlaying(false);
-        elapsed += previous === undefined ? 0 : Math.min(time - previous, 120);
-        previous = time;
-        while (frameIndex < frames.length && frames[frameIndex][0] <= elapsed) {
-          print(frames[frameIndex++][1]);
-        }
-        if (frameIndex === frames.length) setPlaying(false);
-        else motion = requestAnimationFrame(tick);
-      }
-      function start() {
-        screen.replaceChildren();
-        print = TerminalOutput.create(screen);
-        frameIndex = elapsed = 0;
-        setPlaying(true);
-      }
-      button.onclick = () => {
-        if (frameIndex === frames.length) start();
-        else setPlaying(!playing);
-      };
-      start();
+      }});
+      button.onclick = player.toggle;
+      player.start();
     }).catch(unavailable);
     return host;
   }
 
-  return { preview };
+  return { preview, bindThumbnail };
 })();

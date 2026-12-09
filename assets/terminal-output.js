@@ -2,7 +2,7 @@
 const TerminalOutput = (() => {
   const colors = ['#abb6c3','#ff828c','#79d9a6','#ffd47b','#8bbcff','#e3a7f6','#7de0df','#f2f6ff'];
 
-  function create(screen) {
+  function create(screen, onFrame) {
     let rows = [[]], row = 0, col = 0, color = '', pending = '', frame = 0;
     function line() { return rows[row] ||= []; }
     function escape(sequence) {
@@ -48,6 +48,7 @@ const TerminalOutput = (() => {
       }
       screen.replaceChildren(fragment);
       screen.scrollTop = screen.scrollHeight;
+      onFrame?.();
     }
     return chunk => {
       const input = pending + chunk;

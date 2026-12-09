@@ -31,7 +31,7 @@ def build(folder, c, version, release, detect, draw, runs, examples):
                   "Save <code>astronaut.png</code> in the folder and create a new file called <code>face_demo.py</code>."),
                  ("<strong>Terminal → New Terminal</strong> で次のコマンドを実行。",
                   "Choose <strong>Terminal → New Terminal</strong> and run the command below."),
-             ])+asset("astronaut.png","サンプル画像を開く","Open sample portrait")+'</div>'
+             ])+asset("astronaut.png?v=clean-profile","サンプル画像を開く","Open sample portrait")+'</div>'
              +'<pre class="vision-file-tree" data-no-copy>face-lab/\n├── astronaut.png\n└── face_demo.py</pre></div>'
              +p("Mac", "Mac")+c.code_html('python3 -m pip install "opencv-python<5"',language="shell")
              +p("Windows", "Windows")+c.code_html('python -m pip install "opencv-python<5"',language="shell")

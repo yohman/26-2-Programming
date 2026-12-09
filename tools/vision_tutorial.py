@@ -240,7 +240,7 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
     header = ('<header class="lecture-header"><a data-fixed-return href="lecture.html">← '+bi("講義スライド","Lecture slides")
               +'</a><span class="lecture-mark">PRG / 26–2</span>'
               '<button id="language-toggle" class="language-toggle" type="button">EN</button></header>')
-    version += "-sidebar"
+    version += "-sidebar-flat"
     head = c.page_head("Week 11 · Face detection in VS Code","course-pages.css","course-page.js",version)
     c.write(folder/"face-lab.html",head
             +code_assets(version)+f'<script src="vision.js?v={version}" defer></script></head>'

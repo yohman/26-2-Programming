@@ -232,3 +232,30 @@
   .vision-phases { grid-template-columns: 1fr; gap: .8rem; }
   .vision-project-list dd { border-top: 0; padding-top: 0; }
 }
+
+.vision-scenes {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem;
+  margin-inline: calc(-1 * var(--vision-gutter));
+}
+.vision-scenes .vision-clip img {
+  aspect-ratio: 16 / 9; max-height: 49dvh; object-fit: cover; object-position: center;
+}
+.vision-scenes .vision-clip-label { margin-inline: var(--vision-gutter); }
+.vision-clip a { color: inherit; text-decoration: none; }
+.vision-clip-label { display: flex; gap: .6rem; align-items: baseline; margin-top: .65rem;
+  color: var(--vision-copy); font-size: .91rem; line-height: 1.5; }
+.vision-clip a:hover .vision-clip-label { text-decoration: underline; }
+.vision-play { color: var(--vision-accent); font-size: .78em; }
+.vision-case-spread {
+  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: clamp(1rem, 3.5vw, 3.5rem); align-items: start;
+}
+.vision-case-spread .vision-case-date { margin: 0 0 .7rem; color: var(--vision-accent); font-weight: 700; }
+.vision-case-spread .vision-reveal .vision-clip img { max-height: 25dvh; }
+.vision-deck.lecture-embedded .vision-scenes { margin-inline: calc(-1 * max(1rem, 4vw)); }
+@media (max-width: 700px) {
+  .vision-case-spread { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 500px) {
+  .vision-scenes { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}

@@ -19,7 +19,7 @@ DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
 SLIDES = (
-    "show-tell", "airport", "origin", "feret", "movie", "detroit", "three-questions", "match",
+    "show-tell", "movie", "airport", "london", "brussels", "detroit", "three-questions", "match",
     "predict", "stages", "detect", "draw", "swap", "tune", "extend",
     "limits", "lab-yunet", "lab-blaze", "lab-skimage", "lab-yolo", "lab-yolo-face",
     "face-comparison", "tool-choice", "tune-libraries", "image-projects",
@@ -29,18 +29,28 @@ SPEC = dict(title="From faces to boxes", title_ja="顔を見つけるPython",
             date=DATE, due=DUE, slides=SLIDES)
 
 BLEDSOE_DIAGRAM = "https://media.wired.com/photos/5e0fd872e3c859000832965f/master/w_1600,c_limit/WI020120_FF_WoodyBledsoe_03.jpg"
-BLEDSOE_PHOTO = "https://media.wired.com/photos/5e0fd5ef190eac0008951e39/master/w_1600,c_limit/WI020120_FF_WoodyBledsoe_02.jpg"
 MIT_DEMO = "https://vismod.media.mit.edu/vismod/demos/facerec/feret.html"
 MIT_RESULT = "https://vismod.media.mit.edu/vismod/demos/facerec/Images/feret_photobook.gif"
 MOVIE_CLIP = "https://www.youtube.com/watch?v=901lYbPmqu4"
-MOVIE_FRAME = "https://i.ytimg.com/vi/901lYbPmqu4/hqdefault.jpg"
+MOVIE_FRAME = "https://i.ytimg.com/vi/901lYbPmqu4/mqdefault.jpg"
 MALL_CLIP = "https://www.youtube.com/watch?v=oBaiKsYUdvg"
-MALL_FRAME = "https://i.ytimg.com/vi/oBaiKsYUdvg/hqdefault.jpg"
-DETROIT_VIDEO = "https://www.fox2detroit.com/news/father-arrested-after-license-matches-surveillance-in-detroit-facial-recognition-software-aclu-say.amp"
-DETROIT_IMAGE = "https://fas.org/wp-content/uploads/2026/05/figure-01.png"
-NARITA_GALLERY = "https://www.aviationwire.jp/archives/224608"
+MALL_FRAME = "https://i.ytimg.com/vi/oBaiKsYUdvg/mqdefault.jpg"
+NARITA_VIDEO = "https://www.youtube.com/watch?v=FQWEcAWLxa4"
+NARITA_GUIDE = "https://www.narita-airport.jp/html/faceexpress/ja/index.html"
 NARITA_CAMERA = "https://www.aviationwire.jp/wp-content/uploads/2021/04/210413_0198_rjaa_naa_nec_jal-640.jpg"
 NARITA_GATE = "https://www.aviationwire.jp/wp-content/uploads/2021/04/210413_0590_rjaa_naa_nec_jal-640.jpg"
+HANEDA_VIDEO = "https://www.youtube.com/watch?v=CsnzrLurP00"
+HANEDA_FRAME = "https://i.ytimg.com/vi/CsnzrLurP00/mqdefault.jpg"
+LONDON_VIDEO = "https://www.youtube.com/watch?v=h7XQ3K1EBlY"
+LONDON_FRAME = "https://i.ytimg.com/vi/h7XQ3K1EBlY/maxresdefault.jpg"
+LONDON_POLICY = "https://www.met.police.uk/police-forces/metropolitan-police/areas/about-us/about-the-met/facial-recognition-technology/"
+BRUSSELS_VIDEO = "https://www.youtube.com/watch?v=EIWXPP1KPHk"
+BRUSSELS_ORIGINAL = "https://www.theguardian.com/world/video/2016/mar/28/brussels-bombing-suspect-airport-cctv-video"
+BRUSSELS_ARTICLE = "https://www.brusselstimes.com/brussels/37264/the-man-in-the-hat-identified-thanks-to-fbi-software/"
+BRUSSELS_FRAME = "https://api.brusselstimes.com/wp-content/uploads/2016/04/k2_items_src_86ba837db3442742cdc94a4b3902235d.jpg"
+DETROIT_VIDEO = "https://www.youtube.com/watch?v=Tfgi9A9PfLU"
+DETROIT_FRAME = "https://i.ytimg.com/vi/Tfgi9A9PfLU/mqdefault.jpg"
+DETROIT_IMAGE = "https://fas.org/wp-content/uploads/2026/05/figure-01.png"
 NASA = "https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut"
 
 DETECT = '''import cv2
@@ -156,7 +166,7 @@ def build(root, c):
         )
 
     def source(url, ja, en):
-        return f'<a class="vision-source" href="{html.escape(url, quote=True)}">{bi(ja, en)} ↗</a>'
+        return f'<a class="vision-source" href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">{bi(ja, en)} ↗</a>'
 
     def reveal(ja, en, body):
         return f'<details class="vision-reveal"><summary>{bi(ja, en)}</summary>{body}</details>'
@@ -170,8 +180,11 @@ def build(root, c):
             content = f'<a href="{html.escape(href, quote=True)}" target="_blank" rel="noopener">{content}</a>'
         return '<figure class="vision-evidence">'+content+'<figcaption>'+bi(*label)+'</figcaption></figure>'
 
-    def year(label):
-        return '<p class="vision-year">'+label+'</p>'
+    def clip(image, alt, label, url):
+        return ('<figure class="vision-evidence vision-clip"><a href="'+html.escape(url, quote=True)
+                +'" target="_blank" rel="noopener">'+picture(image, alt)
+                +'<span class="vision-clip-label"><span class="vision-play" aria-hidden="true">▶</span>'
+                +bi(*label)+'</span></a></figure>')
 
     def lesson_links(items):
         return c.links(items, 11, "lecture.html")
@@ -212,61 +225,69 @@ def build(root, c):
              "Run two classmates’ scripts. Which input changes the result?", "lesson-lead")
           +lesson_links([("../week-10/challenge.html#examples", "先週の実行例", "Last week’s examples")]), "vision-opening")
 
-    slide("origin", "人が測る。機械が比べる。", "People measure. Computers compare.",
-          '<div class="vision-split vision-history">'+visual(
-              BLEDSOE_DIAGRAM, "A photographed diagram from Bledsoe’s early research showing marked points on a face",
-              ("ブレッドソーの計測図 · 写真 Dan Winters / WIRED", "Bledsoe’s measurement diagram · Photo Dan Winters / WIRED"),
-              BLEDSOE_DIAGRAM)
-          +'<div>'+year("1960s")+p("目と目の間はどれくらい？","How far apart are the eyes?","lesson-lead")
-          +reveal("実験に使った顔", "Reveal a face from the study",
-                  visual(BLEDSOE_PHOTO, "A photograph of Woody Bledsoe from the 1965 study",
-                         ("1965年の実験写真 · Dan Winters / WIRED", "1965 study photo · Dan Winters / WIRED"), BLEDSOE_PHOTO))
+    slide("movie", "広告があなたの名前を呼んだら？", "What if a billboard called you by name?",
+          '<div class="vision-scenes">'
+          +clip(MALL_FRAME, "John Anderton walks past personalized mall advertisements",
+                ("モールの広告 · 約40秒", "Personalized ads at the mall · About 40 seconds"), MALL_CLIP)
+          +clip(MOVIE_FRAME, "A spider robot searches an apartment in Minority Report",
+                ("スパイダー・ロボットの捜索", "The spider robots search an apartment"), MOVIE_CLIP)
+          +'</div>'+p("2002 · マイノリティ・リポート。映画の装置は目を読み取る。",
+                       "2002 · Minority Report. The scanners in the film read eyes.", "vision-note"))
+
+    slide("airport", "成田では、顔で搭乗できる", "At Narita, your face can get you on board",
+          '<div class="vision-picture-pair">'
+          +visual(NARITA_CAMERA, "A traveler registers at the Narita airport check-in machine",
+                  ("チェックイン機で顔写真を登録", "Register a face photo at check-in"))
+          +visual(NARITA_GATE, "A passenger demonstrates facial recognition at the Narita boarding gate",
+                  ("搭乗口でカメラに顔を向ける", "Look at the camera at the boarding gate"))
+          +'</div>'+p("Face Express · 使うかどうかは自分で選べる。",
+                      "Face Express · Travelers choose whether to use it.", "vision-note")
+          +source(NARITA_VIDEO, "成田空港の公式動画（日本語）▶", "Narita Airport’s official video (Japanese) ▶")
+          +source(NARITA_GUIDE, "空港の写真つき案内", "Airport photo guide"))
+
+    slide("london", "街を歩くだけで照合される", "What if walking down the street triggered a search?",
+          '<div class="vision-case-spread">'
+          +clip(LONDON_FRAME, "Metropolitan Police video preview of live facial recognition deployments",
+                ("ロンドン警視庁の実際の映像 · 最初の33秒", "Met Police footage · Watch the first 33 seconds"), LONDON_VIDEO)
+          +'<div>'+p("ロンドン · 2025", "London · 2025", "vision-case-date")
+          +p("街頭カメラの顔を、警察のリストとリアルタイムで照合。候補が出ると警察官に知らせる。",
+             "Street cameras compare faces against a police watchlist in real time and alert officers to a possible match.", "lesson-lead")
+          +source(LONDON_POLICY, "ロンドン警視庁の説明", "Met Police explanation")+'</div></div>')
+
+    slide("brussels", "テロ捜査で、防犯カメラの顔を照合", "A face match in a counterterrorism investigation",
+          '<div class="vision-case-spread">'
+          +clip(BRUSSELS_FRAME, "Airport CCTV showing the suspect whom Belgian police were trying to identify",
+                ("ベルギー警察が公開した防犯カメラ映像 · BBC", "Police CCTV footage · BBC"), BRUSSELS_VIDEO)
+          +'<div>'+p("ブリュッセル空港 · 2016", "Brussels Airport · 2016", "vision-case-date")
+          +p("空港でのテロ事件後、捜査員は顔認識を使い、拘束した人物が映像の人物かを確かめた。",
+             "After the airport attack, investigators used face recognition to help confirm that a man already in custody was the person in the footage.", "lesson-lead")
+          +source(BRUSSELS_ORIGINAL, "空港内の短い映像 ▶", "Short airport clip ▶")
+          +source(BRUSSELS_ARTICLE, "照合結果の報道", "Reporting on the match")+'</div></div>')
+
+    slide("detroit", "この2枚、同じ人？", "Do these photos show the same person?",
+          '<div class="vision-case-spread">'
+          +visual(DETROIT_IMAGE, "A shop security camera image and the photo of Robert Williams returned as a candidate",
+                  ("左：店の防犯カメラ　右：顔認識の候補", "Left: shop CCTV. Right: face recognition candidate."),
+                  DETROIT_IMAGE)
+          +'<div>'+p("デトロイト · 2020", "Detroit · 2020", "vision-case-date")
+          +reveal("警察はどう判断した？", "What did the police decide?",
+                  p("ロバート・ウィリアムズは別人だった。警察は彼を逮捕し、約30時間拘束した。",
+                    "Robert Williams was the wrong person. Police arrested him and detained him for about 30 hours.")
+                  +clip(DETROIT_FRAME, "Robert Williams in a video about his wrongful arrest",
+                        ("本人の証言 · ACLU", "Hear from Robert Williams · ACLU"), DETROIT_VIDEO))
           +'</div></div>')
-
-    slide("feret", "顔で写真を検索する", "Search by face",
-          '<div class="vision-split vision-history">'+visual(
-              MIT_RESULT, "The original MIT Photobook interface showing ranked face-search results",
-              ("実際の検索画面 · MIT Media Lab", "Original search results · MIT Media Lab"), MIT_DEMO)
-          +'<div>'+year("1990s · Photobook")
-          +p("左上の1枚で検索。残りは似ている順。","Top left is the query. The rest are ranked by similarity.","lesson-lead")
-          +source(MIT_DEMO,"MITの検索例を見る","See MIT’s face search in action")+'</div></div>')
-
-    slide("movie", "映画では、目が身分証になる", "In the movie, eyes are an ID",
-          '<div class="vision-picture-pair">'
-          +visual(MALL_FRAME, "A frame from Minority Report’s mall scene", ("広告が名前を呼ぶ ▶","Ads call people by name ▶"), MALL_CLIP)
-          +visual(MOVIE_FRAME, "A frame from Minority Report’s spider-robot scene", ("目のスキャンから逃げる ▶","Evading the eye scanners ▶"), MOVIE_CLIP)
-          +'</div>'+p("2002 · マイノリティ・リポート","2002 · Minority Report","vision-note"))
-
-    slide("detroit", "同じ人に見える？", "Do these photos show the same person?",
-          '<div class="vision-split vision-history">'+visual(
-              DETROIT_IMAGE, "The surveillance image searched by police and the Robert Williams photo returned as a candidate",
-              ("左：防犯カメラ　右：検索候補 · Federation of American Scientists",
-               "Left: surveillance image. Right: candidate photo. · Federation of American Scientists"), DETROIT_IMAGE)
-          +'<div>'+year("2020 · Detroit")
-          +p("候補に出たロバート・ウィリアムズは、映像の人物とは別人だった。",
-             "The search returned Robert Williams. The surveillance video showed a different person.","lesson-lead")
-          +source(DETROIT_VIDEO,"事件の報道映像","Watch the news footage")+'</div></div>')
-
-    slide("airport", "成田の顔パス", "Face Express at Narita",
-          '<div class="vision-picture-pair">'
-          +visual(NARITA_CAMERA, "A staff member demonstrates face recognition at a Narita self-service check-in kiosk",
-                  ("チェックイン機で顔を登録","Enroll at the kiosk"), NARITA_GALLERY)
-          +visual(NARITA_GATE, "A staff member demonstrates face verification at a Narita boarding gate",
-                  ("搭乗口のカメラがもう一度顔を見る","The boarding camera sees your face again"), NARITA_GALLERY)
-          +'</div>'+p("搭乗券の代わりに、カメラは何を比べる？",
-                     "What does the camera compare when you board?", "vision-note")+source(NARITA_GALLERY,"成田での実演を写真で見る","See the photo walkthrough at Narita"))
 
     slide("three-questions", "顔を使った3つの問い", "Three questions about a face",
           '<div class="vision-questions vision-image-reveals">'
           +reveal("どこに顔がある？", "Where is a face?",
                   visual(detected, "The face in the NASA portrait marked by OpenCV",
                          ("検出 · 顔の位置に枠","Detection · a box at the face")))
-          +reveal("登録した本人？", "Is this the enrolled person?",
-                  visual(NARITA_GATE, "Face Express recognition being demonstrated at a Narita boarding gate",
-                         ("照合 · 1対1","Verification · one face against one reference")))
+          +reveal("パスポートの本人？", "Does this face match the passport?",
+                  clip(HANEDA_FRAME, "A traveler tries the Haneda Airport immigration gate",
+                       ("羽田の入国審査 · 旅券写真との1対1照合", "Haneda immigration · One-to-one passport check"), HANEDA_VIDEO))
           +reveal("候補の中の誰？", "Who could it be?",
-                  visual(MIT_RESULT, "Original ranked face results returned by MIT Photobook",
-                         ("識別 · 1対多","Identification · one face against many")))
+                  visual(DETROIT_IMAGE, "A police CCTV query and the face the system returned",
+                         ("警察の画像検索 · 1対多","Police face search · One face against many")))
           +'</div>')
 
     slide("match", "顔 → 数字 → 照合", "Face → numbers → match",
@@ -277,7 +298,11 @@ def build(root, c):
           +bi("数字の並びに変える（模式図）","Encode features as numbers (illustration)")+'</figcaption></figure>'
           +visual(MIT_RESULT,"MIT’s Photobook ranked gallery",("似ている顔を探す","Find similar faces"))
           +'</div>'+p("ここからは最初のステップ。顔がある場所をPythonで探そう。",
-                      "Start with the first step. Use Python to find where a face is.", "vision-note"))
+                      "Start with the first step. Use Python to find where a face is.", "vision-note")
+          +reveal("1960年代にはどう測った？", "How did researchers measure faces in the 1960s?",
+                  visual(BLEDSOE_DIAGRAM, "Woody Bledsoe’s early manual facial measurement diagram",
+                         ("初期の顔の計測図 · 写真 Dan Winters / WIRED",
+                          "Early facial measurements · Photo Dan Winters / WIRED"), BLEDSOE_DIAGRAM)))
 
     slide("limits", "同じ写真。違う結果。", "Same photo. Different results.",
           '<div class="vision-picture-pair">'
@@ -552,11 +577,12 @@ def build(root, c):
            '<button id="previous-slide" type="button">←</button><span id="slide-count"></span>'
            '<button id="next-slide" type="button">→</button></div>'
            '<button id="slide-fullscreen" class="slide-fullscreen" type="button" aria-pressed="false">⛶</button></nav>')
-    head = c.page_head("Week 11 · "+SPEC["title"],"course-decks.css","course-decks.js",VERSION)
+    deck_version = VERSION + "-cases"
+    head = c.page_head("Week 11 · "+SPEC["title"],"course-decks.css","course-decks.js",deck_version)
     assets = ('<link rel="stylesheet" href="../../assets/slide-annotations.css">'
               '<script src="../../assets/slide-annotations.js" defer></script>'
               '<script src="../../assets/slide-swipe.js" defer></script>'
-              f'<link rel="stylesheet" href="vision.css?v={VERSION}"><script src="vision.js?v={VERSION}" defer></script>')
+              f'<link rel="stylesheet" href="vision.css?v={deck_version}"><script src="vision.js?v={deck_version}" defer></script>')
     data = json.dumps(results,ensure_ascii=False).replace("</","<\\/")
     c.write(folder/"lecture.html", head+assets+'</head>'
             f'<body class="lecture-page course-deck vision-deck" data-week="11" data-release="{RELEASE}">'+header+

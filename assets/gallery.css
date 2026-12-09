@@ -191,6 +191,25 @@ a.gallery-icon-button:hover { text-decoration: underline; text-underline-offset:
 .gallery-python-actions { display: flex; flex-wrap: wrap; gap: .15rem; margin-inline-start: auto; }
 .gallery-python-actions .gallery-action { min-width: 2.625rem; color: var(--gallery-muted); }
 .gallery-python-actions .gallery-action:is(:hover, [aria-expanded="true"]) { color: var(--gallery-ink); }
+.gallery-python-input {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.625rem;
+  margin-inline-end: .4rem;
+  color: var(--gallery-muted);
+  font: 400 .75rem/1.4 var(--sans);
+}
+.gallery-python-input select {
+  max-width: 12rem;
+  padding: .3rem .45rem;
+  border: 1px solid var(--gallery-rule);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--gallery-ink);
+  font: inherit;
+}
+.gallery-python-input select:focus-visible { outline: 2px solid var(--gallery-ink); outline-offset: 2px; }
 .gallery-python-source { margin-top: .5rem; }
 .gallery-python-source pre {
   max-height: 36rem;

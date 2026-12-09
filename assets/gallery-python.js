@@ -1,6 +1,6 @@
 /* Replay a reviewed terminal recording. Only text is rendered in the browser. */
 const GalleryPython = (() => {
-  let recordings, files, current;
+  let recordings, inputRecordings, files, current;
 
   const glyphs = {
     pause: '<path d="M6 4v8m4-8v8"/>',
@@ -134,6 +134,44 @@ const GalleryPython = (() => {
     control.replaceChildren(icon(glyph), label);
   }
 
+  function addInputs(record, actions, play) {
+    if (!inputRecordings) inputRecordings = fetch('submissions/python-inputs.json')
+      .then(response => {
+        if (!response.ok) throw new Error('Input choices unavailable');
+        return response.json();
+      })
+      .catch(() => { inputRecordings = undefined; });
+
+    inputRecordings.then(index => {
+      if (!index || !Object.hasOwn(index, record.id)) return;
+      const config = index[record.id];
+      const label = document.createElement('label');
+      label.className = 'gallery-python-input';
+      label.append(...bilingual(...config.label));
+      const select = document.createElement('select');
+      const options = Object.entries(config.choices);
+      for (const [value] of options) {
+        const option = document.createElement('option');
+        option.value = value;
+        select.append(option);
+      }
+      select.value = config.default;
+      function showLanguage() {
+        const language = document.documentElement.dataset.language === 'en' ? 1 : 0;
+        for (const option of select.options) {
+          option.textContent = config.choices[option.value].label[language];
+        }
+      }
+      showLanguage();
+      new MutationObserver(showLanguage).observe(document.documentElement, {
+        attributes: true, attributeFilter: ['data-language'],
+      });
+      select.onchange = () => play(config.choices[select.value].recording);
+      label.append(select);
+      actions.prepend(label);
+    });
+  }
+
   function addSource(record, actions, host) {
     if (!/^[a-f0-9]{20}$/.test(record.id)) return;
     if (!files) files = fetch('submissions/python/index.json')
@@ -232,9 +270,11 @@ const GalleryPython = (() => {
       caption.replaceChildren(...bilingual('再生できる出力がありません。', 'No recording available.'));
     }
 
-    getRecording(record.id).then(recording => {
+    let player;
+    function play(recording) {
       if (!recording?.frames?.length) return unavailable();
       const { frames, status, adjustment, arguments: args } = recording;
+      caption.classList.add('sr-only');
       caption.replaceChildren(...(status === 'complete' ?
         bilingual('Pythonの実行記録', 'Recorded Python run') :
         bilingual('Pythonの実行記録（一部）', 'Excerpt from the Python run')));
@@ -244,13 +284,18 @@ const GalleryPython = (() => {
       screen.hidden = false;
       button.hidden = false;
 
-      const player = createPlayback(screen, frames, { onState: (playing, finished) => {
+      player?.stop();
+      player = createPlayback(screen, frames, { onState: (playing, finished) => {
         if (playing) labelAction(button, 'pause', '一時停止', 'Pause');
         else if (finished) labelAction(button, 'replay', '最初から再生', 'Replay');
         else labelAction(button, 'play', '再生', 'Play');
       }});
-      button.onclick = player.toggle;
+      button.onclick = () => player.toggle();
       player.start();
+    }
+    getRecording(record.id).then(recording => {
+      play(recording);
+      addInputs(record, actions, play);
     }).catch(unavailable);
     return host;
   }

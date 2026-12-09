@@ -135,7 +135,19 @@
   const full=document.getElementById('slide-fullscreen');function sync(){full.setAttribute('aria-pressed',String(document.fullscreenElement===view||view.classList.contains('is-fullscreen-fallback')));}full.onclick=async()=>{if(document.fullscreenElement===view)await document.exitFullscreen();else if(view.classList.contains('is-fullscreen-fallback'))view.classList.remove('is-fullscreen-fallback');else try{await view.requestFullscreen();}catch{view.classList.add('is-fullscreen-fallback');}sync();};document.addEventListener('fullscreenchange',sync);document.addEventListener('keydown',e=>{if(e.key==='Escape'){view.classList.remove('is-fullscreen-fallback');sync();}});
   document.getElementById('language-toggle').onclick=()=>language(document.documentElement.lang==='ja'?'en':'ja');try{language(localStorage.getItem('programming-language')==='en'?'en':'ja');}catch{language('ja');}
   const back=document.getElementById('lecture-return');try{const url=new URL(query.get('return')||back.href,location.href);if(url.origin===location.origin&&/\/(agenda|index)\.html$/.test(url.pathname))back.href=url.href;}catch{}
-  if(query.get('embed')==='1'){body.classList.add('lecture-embedded');document.querySelector('.lecture-header').hidden=true;document.querySelectorAll('.lesson-links a').forEach(a=>a.target='_top');}
+  if(query.get('embed')==='1'){
+    body.classList.add('lecture-embedded');
+    document.querySelector('.lecture-header').hidden=true;
+    document.querySelectorAll('.lesson-links a').forEach(link=>{
+      if(link.origin===location.origin&&link.target!=='_blank')link.target='_top';
+    });
+  }
+  view.querySelectorAll('a[href]').forEach(link=>{
+    if(/(^|\.)youtube\.com$|^youtu\.be$/i.test(link.hostname)){
+      link.target='_blank';
+      link.relList.add('noopener','noreferrer');
+    }
+  });
   if(query.has('p'))document.querySelectorAll('a[href]').forEach(link=>{const u=new URL(link.href,location.href);if(u.origin===location.origin&&u.pathname.endsWith('.html')){u.searchParams.set('p','');link.href=u.href;}});
   show((Number(query.get('slide'))||1)-1);
 })();

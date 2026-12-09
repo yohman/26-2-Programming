@@ -98,7 +98,7 @@
 .gallery-notebook-title p { color: var(--muted); margin: .55rem 0; }
 .gallery-download-actions, .gallery-versions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; margin: 1rem 0; }
 .gallery-download-actions p, .gallery-versions { color: var(--muted); font-size: .85rem; }
-.gallery-download, .gallery-colab {
+.gallery-download, .gallery-colab, .gallery-playback-button {
   padding: .65rem .9rem;
   border: 0;
   background: var(--blue-pale);
@@ -107,13 +107,13 @@
   text-decoration: none;
   cursor: pointer;
 }
-.gallery-download:hover, .gallery-colab:hover { background: #dfe8f1; }
-.gallery-download:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.gallery-download:hover, .gallery-colab:hover, .gallery-playback-button:hover { background: #dfe8f1; }
+.gallery-download:focus-visible, .gallery-playback-button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .gallery-versions a { color: var(--blue); }
 .gallery-versions a[aria-current="page"] { font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .gallery-page .review-notebook { margin-top: 1.5rem; }
 .gallery-page .review-output iframe { max-width: 100%; }
-.gallery-python-preview pre { padding: clamp(1rem, 4vw, 3rem); overflow: auto; font: clamp(1rem, 2vw, 1.4rem)/1.4 var(--mono); }
+.gallery-python-preview pre { padding: clamp(1rem, 4vw, 3rem); overflow: auto; font: clamp(.76rem, 1.2vw, 1.1rem)/1.4 var(--mono); }
 .gallery-python-preview p { color: var(--muted); font-size: .85rem; }
 
 @media (max-width: 760px) {
@@ -130,3 +130,13 @@
   .gallery-main .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gallery-main .gallery-thumb > pre { padding: .5rem; }
 }
+
+.gallery-python-preview pre {
+  min-height: 17rem;
+  max-height: 65vh;
+  margin: 1.25rem 0 0;
+  tab-size: 4;
+}
+.gallery-playback-controls { display: flex; gap: 1rem; align-items: center; justify-content: space-between; margin: .65rem 0 1.5rem; }
+.gallery-playback-controls p { margin: 0; }
+.gallery-playback-controls button { flex: none; }

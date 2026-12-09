@@ -156,7 +156,7 @@ def stop(process):
     process.wait()
 
 
-def stream(admin, script, attachments, args, stdin):
+def stream(admin, script, attachments, args, stdin, *, include_stderr=True):
     """Yield output and status records. The command has no network or personal files."""
     if sys.platform != "darwin" or not MAC_SANDBOX.is_file():
         yield {"error": "The macOS sandbox is unavailable."}
@@ -187,7 +187,8 @@ def stream(admin, script, attachments, args, stdin):
             process = subprocess.Popen(
                 [str(MAC_SANDBOX), "-p", profile(work), sys.executable, "-I", "-B", "-u",
                  "-c", LAUNCHER, entry.name, *args],
-                cwd=work, stdin=input_file, stdout=slave, stderr=slave, start_new_session=True,
+                cwd=work, stdin=input_file, stdout=slave,
+                stderr=slave if include_stderr else subprocess.DEVNULL, start_new_session=True,
                 env={"HOME": str(work), "TMPDIR": str(work), "PATH": "",
                      "TERM": "xterm-256color", "LANG": "en_US.UTF-8", "MPLBACKEND": "Agg"},
             )

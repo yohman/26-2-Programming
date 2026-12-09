@@ -157,17 +157,7 @@ async function renderGallery() {
     loading.innerHTML='<span class="lang-ja">Notebookを読み込み中…</span><span class="lang-en">Loading notebook…</span>';
     document.title=record.title+' · Student work';
     if(view.has_python&&view.has_notebook===false){
-      const preview=document.createElement('section');
-      preview.className='gallery-python-preview';
-      if(view.script_preview){
-        const art=document.createElement('pre');art.textContent=view.script_preview;
-        const note=document.createElement('p');
-        note.innerHTML='<span class="lang-ja">提出コードに含まれる文字絵の一部</span><span class="lang-en">A still from the submitted ASCII art</span>';
-        preview.append(art,note);
-      }else{
-        preview.innerHTML='<p><span class="lang-ja">Pythonスクリプト作品</span><span class="lang-en">Python script submission</span></p>';
-      }
-      galleryHost.append(heading,preview,navigation());
+      galleryHost.append(heading,GalleryPython.preview(view),navigation());
       return;
     }
     galleryHost.append(heading,notebookDownload(view),loading);

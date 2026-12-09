@@ -585,7 +585,7 @@ def build(root, c):
            '<button id="previous-slide" type="button">←</button><span id="slide-count"></span>'
            '<button id="next-slide" type="button">→</button></div>'
            '<button id="slide-fullscreen" class="slide-fullscreen" type="button" aria-pressed="false">⛶</button></nav>')
-    deck_version = VERSION + "-cases-code"
+    deck_version = "20261210-external-tabs"
     head = c.page_head("Week 11 · "+SPEC["title"],"course-decks.css","course-decks.js",deck_version)
     assets = ('<link rel="stylesheet" href="../../assets/slide-annotations.css">'
               '<script src="../../assets/slide-annotations.js" defer></script>'

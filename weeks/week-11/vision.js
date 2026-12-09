@@ -6,7 +6,7 @@
     const buttons = [...lab.querySelectorAll('[data-vision-choice]')];
     const image = lab.querySelector('[data-vision-image]');
     const original = lab.querySelector('[data-vision-original]');
-    const code = lab.querySelector('[data-vision-code]');
+    const code = lab.querySelector('[data-vision-code] code');
     const summary = lab.querySelector('[data-vision-summary]');
     let selected;
     let showOriginal = false;
@@ -31,6 +31,7 @@
           + `    minNeighbors=${run.neighbors}, minSize=(${run.size}, ${run.size})\n`
           + ')'
         : `photo = "${run.photo}"`;
+      window.highlightCoursePython?.(code);
     }
 
     buttons.forEach(button => button.addEventListener('click', () => show(button)));

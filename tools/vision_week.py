@@ -11,7 +11,7 @@ import vision_library
 import vision_tutorial
 
 
-VERSION = "20261209-face-visuals"
+VERSION = "20261209-face-code"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
@@ -95,10 +95,10 @@ def capture_examples(folder):
 
     runs = [
         ("orbit", "astronaut.png", 1.1, 5, 20),
-        ("group", "vision-input.jpg", 1.1, 5, 20),
-        ("strict", "vision-input.jpg", 1.1, 8, 20),
-        ("scales", "vision-input.jpg", 1.05, 5, 20),
-        ("larger", "vision-input.jpg", 1.1, 5, 48),
+        ("group", "reitaku.jpg", 1.1, 5, 20),
+        ("strict", "reitaku.jpg", 1.1, 8, 20),
+        ("scales", "reitaku.jpg", 1.05, 5, 20),
+        ("larger", "reitaku.jpg", 1.1, 5, 48),
     ]
     results = {}
     for key, photo, scale, neighbors, size in runs:
@@ -169,7 +169,7 @@ def build(root, c):
             f'<img src="{first["output"]}" alt="Python output with green face boxes" data-vision-image>'
             '<figcaption><button type="button" class="vision-original" data-vision-original aria-pressed="false">'
             +bi("元画像を表示","Show original photo")+'</button></figcaption></figure>'
-            '<div class="vision-diagnosis"><pre data-vision-code></pre>'
+            '<div class="vision-diagnosis"><pre data-vision-code data-language="python"><code></code></pre>'
             f'<p class="vision-count" data-vision-summary aria-live="polite">{first["summary"]}</p>'
             +p('Pythonで実行した結果を表示。','Preview of a real Python run.','vision-note')
             +(p('枠が減った場所を見て、誤検出と見落としを区別しよう。','Check the boxes that disappeared. Were they false alarms or real faces?') if detail else '')
@@ -264,7 +264,7 @@ def build(root, c):
     slide("lab-compare", "同じ写真を、4つの方法で", "Same photos. Four detectors.",
           '<div class="vision-inputs"><figure>'+picture("astronaut.png", "Astronaut portrait")
           +'<figcaption>'+bi("顔が大きい写真","A close portrait")+'</figcaption></figure><figure>'
-          +picture("vision-input.jpg","Reitaku group photo")
+          +picture("reitaku.jpg","Reitaku group photo")
           +'<figcaption>'+bi("顔が小さい集合写真","A group with small faces")+'</figcaption></figure></div>'
           +p("緑の枠が付いた場所を見よう。枠の数だけで良し悪しは決まらない。",
              "Look at where the boxes land. More boxes can mean more faces found, more mistakes, or both.", "vision-note"))
@@ -420,7 +420,7 @@ def build_materials(root, folder, c, header, results):
         ("starter-files.zip","練習ファイル一式","Starter pack"),
         ("face_demo.py","短いPythonスクリプト","Minimal Python script"),
         ("astronaut.png","入力画像1","Input image 1"),
-        ("vision-input.jpg","入力画像2（麗澤）","Input image 2 (Reitaku)"),
+        ("reitaku.jpg","入力画像2（麗澤）","Input image 2 (Reitaku)"),
         ("detected-boxes.csv","配布済みの検出座標","Cached detection CSV"),
         ("practice.ipynb","実行例Notebook","Worked-example notebook"),
         ("challenge-starter.ipynb","記録用Notebook","Challenge notebook"),
@@ -444,7 +444,7 @@ def build_materials(root, folder, c, header, results):
     body += f'<h2 id="homework">{bi("宿題・提出","Homework and submission")}</h2>'+p(*HOMEWORK)
     body += p("締切は12月16日 23:59（日本時間）。","Due December 16 at 23:59 JST.")
     head = c.page_head("Week 11 · Face detection challenge","course-pages.css","course-page.js",VERSION)
-    c.write(folder/"challenge.html",head+f'</head><body class="course-challenge" data-release="{RELEASE}">'+header+
+    c.write(folder/"challenge.html",head+vision_tutorial.code_assets(VERSION)+f'</head><body class="course-challenge vision-challenge" data-release="{RELEASE}">'+header+
             '<main id="course-page" hidden><h1>'+bi("顔検出チャレンジ","Face detection challenge")+'</h1>'+body+
             c.links([("lecture.html","講義スライド","Lecture slides")],11,"challenge.html")+'</main></body></html>\n')
     stdout = io.StringIO()
@@ -467,7 +467,7 @@ def build_materials(root, folder, c, header, results):
     c.notebook(folder/"challenge-starter.ipynb",challenge)
     c.notebook(folder/"challenge-face-detection.ipynb",practice+challenge)
     files = [name for name,_,_ in resources if not name.endswith((".zip", ".html"))]
-    files += ["demo-orbit.jpg","challenge-face-detection.ipynb","detect_faces.py","reitaku.jpg","detected-faces.jpg"]
+    files += ["demo-orbit.jpg","challenge-face-detection.ipynb","detect_faces.py","detected-faces.jpg"]
     with zipfile.ZipFile(folder/"starter-files.zip","w") as bundle:
         for name in files:
             item = zipfile.ZipInfo("week-11/"+name,date_time=(2026,12,9,0,0,0))

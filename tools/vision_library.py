@@ -100,7 +100,7 @@ def capture(folder, yunet, blaze):
     folder = folder.resolve()
     yunet, blaze = yunet.resolve(), blaze.resolve()
     results = {}
-    inputs = (("portrait", "astronaut.png"), ("group", "vision-input.jpg"))
+    inputs = (("portrait", "astronaut.png"), ("group", "reitaku.jpg"))
     with TemporaryDirectory() as directory, contextlib.chdir(directory):
         work = Path(directory)
         for _, photo in inputs:

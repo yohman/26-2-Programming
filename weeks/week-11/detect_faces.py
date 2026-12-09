@@ -25,7 +25,6 @@ def detect(image_path):
 def main():
     source = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("reitaku.jpg")
     image, faces = detect(source)
-    cv2.imwrite("vision-input.jpg", image)
     with open("detected-boxes.csv", "w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, lineterminator=chr(10))
         writer.writerow(["x", "y", "w", "h"])

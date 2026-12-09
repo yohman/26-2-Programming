@@ -1,11 +1,23 @@
 /* Python examples: built Python outputs and explicitly labelled JS simulations. */
 (() => {
+  function highlight(code){
+    if(code.closest('pre')?.dataset.language==='shell')return;
+    const source=code.textContent,pattern=/(#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(def|return|for|while|in|if|else|elif|break|continue|True|False|None|import|from|as|with|and|not|try|except|global)\b|\b(print|range|len|append|input|int|float|list|dict|open|enumerate|affordable|remaining|large_boxes|hit|tick_state|get|boxplot|rectangle|after|main|assert|imread|imwrite|cvtColor|detectMultiScale|detect|resolve|create|astype|CascadeClassifier|Path)\b|\b(\d+(?:\.\d+)?)\b/g;
+    let pos=0;code.replaceChildren();for(const match of source.matchAll(pattern)){code.append(document.createTextNode(source.slice(pos,match.index)));const token=document.createElement('span');token.className=match[1]?'syntax-comment':match[2]?'syntax-string':match[3]?'syntax-keyword':match[4]?'syntax-function':'syntax-number';token.textContent=match[0];code.append(token);pos=match.index+match[0].length;}code.append(document.createTextNode(source.slice(pos)));
+  }
+  function highlightExamples() {
+    document.querySelectorAll('pre[data-language="python"] code').forEach(highlight);
+  }
+  const view = document.getElementById('slides-view');
   const query=new URLSearchParams(location.search),body=document.body;
-  if(!query.has('p')&&Date.now()<Date.parse(body.dataset.release)){
+  if(view&&!query.has('p')&&Date.now()<Date.parse(body.dataset.release)){
     document.querySelector('main').innerHTML='<section class="slide"><h1>Week '+body.dataset.week+'</h1><p>'+body.dataset.release.replace('T',' ').replace('+09:00',' JST')+' 公開 / Available</p></section>';
     document.getElementById('language-toggle').hidden=true;return;
   }
-  const view=document.getElementById('slides-view'),stage=view.querySelector('.slide-stage');
+  window.highlightCoursePython = highlight;
+  highlightExamples();
+  if (!view) return;
+  const stage=view.querySelector('.slide-stage');
   const slides=[...document.querySelectorAll('[data-slide]')],data=JSON.parse(document.getElementById('lesson-data').textContent);
   const previous=document.getElementById('previous-slide'),next=document.getElementById('next-slide');
   document.querySelectorAll('input[type="number"]').forEach(input=>input.required=true);
@@ -96,12 +108,6 @@
     stage.scrollTop=0;window.scrollTo({top:0,behavior:'instant'});
     view.dispatchEvent(new CustomEvent('lecture:slidechange',{detail:{index}}));
   }
-  function highlight(code){
-    if(code.closest('pre')?.dataset.language==='shell')return;
-    const source=code.textContent,pattern=/(#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(def|return|for|while|in|if|else|elif|break|continue|True|False|None|import|from|as|with|and|not|try|except|global)\b|\b(print|range|len|append|input|int|float|list|dict|open|enumerate|affordable|remaining|large_boxes|hit|tick_state|get|boxplot|rectangle|after|main|assert)\b|\b(\d+(?:\.\d+)?)\b/g;
-    let pos=0;code.replaceChildren();for(const match of source.matchAll(pattern)){code.append(document.createTextNode(source.slice(pos,match.index)));const token=document.createElement('span');token.className=match[1]?'syntax-comment':match[2]?'syntax-string':match[3]?'syntax-keyword':match[4]?'syntax-function':'syntax-number';token.textContent=match[0];code.append(token);pos=match.index+match[0].length;}code.append(document.createTextNode(source.slice(pos)));
-  }
-  document.querySelectorAll('pre[data-language="python"] code').forEach(highlight);
   document.querySelectorAll('[data-run]').forEach((button,i)=>{const output=button.closest('.lesson-code').nextElementSibling;output.id='run-output-'+i;button.setAttribute('aria-controls',output.id);button.onclick=()=>{output.hidden=!output.hidden;button.setAttribute('aria-expanded',String(!output.hidden));};});
   const pyList=items=>'['+items.map(item=>JSON.stringify(item)).join(', ')+']';
   function updateCode(root,source){const code=root.querySelector('[data-demo-code] code');code.textContent=source;highlight(code);}

@@ -5,6 +5,11 @@ import html
 import vision_library
 
 
+def code_assets(version):
+    return (f'<link rel="stylesheet" href="vision.css?v={version}">'
+            f'<script src="../../assets/course-decks.js?v={version}" defer></script>')
+
+
 def build(folder, c, version, release, detect, draw, runs, examples):
     bi, p = c.bi, c.p
     sections = []
@@ -51,10 +56,10 @@ def build(folder, c, version, release, detect, draw, runs, examples):
                  "<code>imread</code> opens the photo. The detector returns <code>x, y, w, h</code>. The loop draws each box, then <code>imwrite</code> saves the picture."))
 
     add("swap","別の画像を試す","Swap the input photo",
-        p("集合写真を同じフォルダに <code>vision-input.jpg</code> として保存。次の1行を変えて再実行。",
-          "Save the group photo beside the script as <code>vision-input.jpg</code>. Replace this one line and run again.")
-        +asset("vision-input.jpg","集合写真を開く","Open group photo")
-        +c.code_html('photo = "vision-input.jpg"')
+        p("集合写真を同じフォルダに <code>reitaku.jpg</code> として保存。次の1行を変えて再実行。",
+          "Save the group photo beside the script as <code>reitaku.jpg</code>. Replace this one line and run again.")
+        +asset("reitaku.jpg","集合写真を開く","Open group photo")
+        +c.code_html('photo = "reitaku.jpg"')
         +result(runs["group"],("集合写真での出力","Group photo result"))
         +explain("同じ名前の <code>result.jpg</code> が更新される。前の画像を残すなら、保存名を変える。",
                  "Running again replaces <code>result.jpg</code>. Change the save filename to keep both versions."))
@@ -117,8 +122,8 @@ def build(folder, c, version, release, detect, draw, runs, examples):
         add(name, title, title, intro+c.code_html(code)+run
             +'<div class="vision-tutorial-results">'+result(outputs["portrait"],("ポートレート","Portrait"))
             +result(outputs["group"],("集合写真","Group photo"))+'</div>'
-            +explain("集合写真の結果は、入力ファイル名を <code>vision-input.jpg</code> に変更して実行。",
-                     "The group result comes from re-running the code with <code>vision-input.jpg</code> as the input."))
+            +explain("集合写真の結果は、入力ファイル名を <code>reitaku.jpg</code> に変更して実行。",
+                     "The group result comes from re-running the code with <code>reitaku.jpg</code> as the input."))
 
     links = "".join(f'<a href="#{key}">{bi(ja,en)}</a>' for key,ja,en,_ in sections)
     panels = "".join(f'<section id="{key}" data-vision-topic><h2 tabindex="-1">{bi(ja,en)}</h2>{body}</section>'
@@ -128,7 +133,7 @@ def build(folder, c, version, release, detect, draw, runs, examples):
               '<button id="language-toggle" class="language-toggle" type="button">EN</button></header>')
     head = c.page_head("Week 11 · Face detection in VS Code","course-pages.css","course-page.js",version)
     c.write(folder/"face-lab.html",head
-            +f'<link rel="stylesheet" href="vision.css?v={version}"><script src="vision.js?v={version}" defer></script></head>'
+            +code_assets(version)+f'<script src="vision.js?v={version}" defer></script></head>'
             +f'<body class="vision-tutorial" data-release="{release}">'+header
             +'<main id="course-page" hidden><h1>'+bi("VS Codeで顔検出","Face detection in VS Code")+'</h1>'
             +'<div class="vision-tutorial-grid"><nav aria-label="Code examples" data-vision-toc>'+links+'</nav>'

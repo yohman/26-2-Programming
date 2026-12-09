@@ -107,8 +107,8 @@
 .vision-tutorial h2 { margin: 0 0 1rem; font-size: clamp(1.35rem, 2.7vw, 2.35rem); line-height: 1.22; letter-spacing: -.025em; }
 .vision-tutorial [data-vision-topic] > p { color: var(--vision-copy); }
 .vision-tutorial .lesson-code { margin: 1rem 0; }
-.vision-tutorial .code-toolbar { background: var(--vision-soft); color: var(--muted); padding: .4rem .75rem; font: .77rem var(--mono); }
-.vision-tutorial .lesson-code pre { margin: 0; padding: .9rem; background: #142331; color: #f4f7f8; overflow: auto; font: .94rem/1.58 var(--mono); }
+:is(.vision-tutorial, .vision-challenge) .code-toolbar { background: var(--vision-soft); color: var(--muted); padding: .4rem .75rem; font: .77rem var(--mono); }
+:is(.vision-tutorial, .vision-challenge) .lesson-code pre { margin: 0; padding: .9rem; background: #142331; color: #f4f7f8; overflow: auto; font: .94rem/1.58 var(--mono); }
 .vision-tutorial :is(.vision-console,.vision-file-tree) { margin: .6rem 0; background: var(--vision-soft); color: var(--ink); padding: .8rem; overflow: auto; }
 .vision-tutorial .vision-tutorial-results { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem; }
 .vision-tutorial-result { margin-top: 1rem; }
@@ -156,3 +156,9 @@
   .vision-case img, .vision-result img { max-height: 42vh; }
 }
 @media (max-width: 480px) { .vision-stages { gap: .4rem; } .vision-stages figcaption { font-size: .82rem; } }
+
+:is(.vision-deck, .vision-tutorial, .vision-challenge) pre .syntax-keyword { color: #f3baf0; }
+:is(.vision-deck, .vision-tutorial, .vision-challenge) pre .syntax-string { color: #c4e3a8; }
+:is(.vision-deck, .vision-tutorial, .vision-challenge) pre .syntax-function { color: #96dbff; }
+:is(.vision-deck, .vision-tutorial, .vision-challenge) pre .syntax-number { color: #ffd38d; }
+:is(.vision-deck, .vision-tutorial, .vision-challenge) pre .syntax-comment { color: #adbbc9; }

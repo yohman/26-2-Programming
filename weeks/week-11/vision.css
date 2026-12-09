@@ -162,3 +162,24 @@
 :is(.vision-deck, .vision-tutorial, .vision-challenge) pre .syntax-function { color: #96dbff; }
 :is(.vision-deck, .vision-tutorial, .vision-challenge) pre .syntax-number { color: #ffd38d; }
 :is(.vision-deck, .vision-tutorial, .vision-challenge) pre .syntax-comment { color: #adbbc9; }
+
+[data-vision-panel][hidden] { display: none; }
+[data-vision-panel] .vision-evidence img { max-height: 50vh; }
+.vision-evidence img[src*="project-cutout"], .vision-tutorial-result img[src*="project-cutout"] {
+  background: #e9eef0;
+}
+.vision-gallery-grid {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+.vision-gallery-grid section { min-width: 0; }
+.vision-gallery-grid p { color: var(--vision-copy); }
+.vision-student-numbers {
+  margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1rem;
+  padding-block: .7rem; border-top: 1px solid var(--line);
+}
+.vision-student-numbers strong {
+  display: block; color: var(--vision-accent); font: 500 clamp(2.4rem, 8vw, 6rem)/1.1 var(--mono);
+}
+.vision-student-numbers figcaption { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; }
+@media (max-width: 760px) { .vision-gallery-grid { grid-template-columns: 1fr; } }

@@ -31,4 +31,5 @@ JP: 画像実験の記録と最終作品の1ページ計画をUNIPAへ提出。�
 - [実行例 / Worked examples](weeks/week-11/practice.ipynb) {fundamentals}
 - [Challenge and files](weeks/week-11/challenge.html) {challenge}
 - [Homework and submission](weeks/week-11/challenge.html#homework) {homework}
+- [Student work from 2025](weeks/week-11/last-year.html) {support}
 - [Final Project Requirements](content/final-project.md) {support}

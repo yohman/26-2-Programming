@@ -2,6 +2,7 @@
 
 import html
 
+import vision_exercises
 import vision_library
 
 
@@ -10,7 +11,7 @@ def code_assets(version):
             f'<script src="../../assets/course-decks.js?v={version}" defer></script>')
 
 
-def build(folder, c, version, release, detect, draw, runs, examples):
+def build(folder, c, version, release, detect, draw, runs, examples, exercise_results):
     bi, p = c.bi, c.p
     sections = []
 
@@ -21,6 +22,7 @@ def build(folder, c, version, release, detect, draw, runs, examples):
         return f'<a href="{path}">{bi(ja,en)} ↗</a>'
 
     def result(run, label):
+        summary = '<br><code>'+html.escape(run["summary"])+'</code>' if run["summary"] else ""
         return ('<figure class="vision-tutorial-result"><img src="'
                 +run["output"]+'" alt="Output from the face detector">'
                 '<figcaption>'+bi(*label)+'<br><code>'+html.escape(run["summary"])+'</code></figcaption></figure>')
@@ -119,11 +121,35 @@ def build(folder, c, version, release, detect, draw, runs, examples):
                 "<code>python3 yunet.py</code> で実行（Windowsでは <code>python yunet.py</code>）。<code>yunet.jpg</code> はスクリプトと同じ場所に保存される。",
                 "Run <code>python3 yunet.py</code> (<code>python yunet.py</code> on Windows). The script saves <code>yunet.jpg</code> beside itself.",
             )
+        _, _, setting, change, caption = vision_exercises.TUNING[name]
+        input_kind = vision_exercises.comparison_image(name)
+        a, b = change.split(" → ")
+        comparison = ('<details class="vision-reveal"><summary>'+bi(f"{setting} を変える ({change})",f"Change {setting} ({change})")+'</summary>'
+                      +p(*caption)+c.code_html(vision_exercises.tuned_source(name))
+                      +'<div class="vision-tutorial-results">'+result(outputs[input_kind],(a,a))
+                      +result(exercise_results["tuned"][name],(b,b))+'</div></details>')
         add(name, title, title, intro+c.code_html(code)+run
             +'<div class="vision-tutorial-results">'+result(outputs["portrait"],("ポートレート","Portrait"))
             +result(outputs["group"],("集合写真","Group photo"))+'</div>'
             +explain("集合写真の結果は、入力ファイル名を <code>reitaku.jpg</code> に変更して実行。",
-                     "The group result comes from re-running the code with <code>reitaku.jpg</code> as the input."))
+                     "The group result comes from re-running the code with <code>reitaku.jpg</code> as the input.")
+            +comparison)
+
+    for key, task in vision_exercises.PROJECTS.items():
+        intro = (p(*task["caption"])
+                 +p("画像をスクリプトと同じフォルダに置く。", "Put this photo beside your script.")
+                 +asset("astronaut.png?v=clean-profile","入力画像を開く","Open input photo"))
+        if key == "cutout":
+            intro += (p("<code>mediapipe</code> と <code>Pillow</code> が必要。モデルを <code>selfie.tflite</code> として同じフォルダに保存。",
+                        "Install <code>mediapipe</code> and <code>Pillow</code>. Save the model beside the script as <code>selfie.tflite</code>.")
+                      +asset(vision_exercises.SELFIE_MODEL,"人物切り抜きモデル","Selfie Segmenter model"))
+        elif key == "shadows":
+            intro += c.code_html("python3 -m pip install scikit-image", language="shell")
+        add(key, *task["title"], intro+c.code_html(task["code"])
+            +'<div class="vision-tutorial-results">'
+            +result({"output":"astronaut.png","summary":""},("入力画像","Input"))
+            +result(exercise_results["projects"][key],(task["file"],task["file"]))+'</div>')
+
 
     links = "".join(f'<a href="#{key}">{bi(ja,en)}</a>' for key,ja,en,_ in sections)
     panels = "".join(f'<section id="{key}" data-vision-topic><h2 tabindex="-1">{bi(ja,en)}</h2>{body}</section>'

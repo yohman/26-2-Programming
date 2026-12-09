@@ -1,0 +1,30 @@
+{
+  "tuned": {
+    "yunet": {
+      "output": "tune-yunet.jpg",
+      "summary": "Face boxes: 57"
+    },
+    "blaze": {
+      "output": "tune-blaze.jpg",
+      "summary": "Face boxes: 0"
+    },
+    "skimage": {
+      "output": "tune-skimage.jpg",
+      "summary": "Face boxes: 4"
+    }
+  },
+  "projects": {
+    "edges": {
+      "output": "project-edges.png",
+      "summary": ""
+    },
+    "cutout": {
+      "output": "project-cutout.png",
+      "summary": ""
+    },
+    "shadows": {
+      "output": "project-shadows.png",
+      "summary": ""
+    }
+  }
+}

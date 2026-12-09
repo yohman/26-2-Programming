@@ -75,3 +75,14 @@
   window.addEventListener('popstate', selectTopic);
   selectTopic();
 })();
+
+document.querySelectorAll('[data-vision-switch]').forEach(group => {
+  const buttons = [...group.querySelectorAll('[data-vision-select]')];
+  const panels = [...group.querySelectorAll('[data-vision-panel]')];
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const control of buttons) control.setAttribute('aria-pressed', String(control === button));
+      for (const panel of panels) panel.hidden = panel.dataset.visionPanel !== button.dataset.visionSelect;
+    });
+  }
+});

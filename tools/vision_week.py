@@ -7,18 +7,20 @@ import json
 import re
 import zipfile
 
+import vision_exercises
+import vision_gallery
 import vision_library
 import vision_tutorial
 
 
-VERSION = "20261209-face-code"
+VERSION = "20261209-image-examples"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
 SLIDES = (
     "show-tell", "origin", "feret", "movie", "detroit", "airport",
-    "three-questions", "match", "limits", "lab-compare",
-    "lab-haar", "lab-yunet", "lab-blaze", "lab-skimage", "tool-choice",
+    "three-questions", "match", "limits", "lab-compare", "tool-choice",
+    "lab-haar", "lab-yunet", "lab-blaze", "lab-skimage", "tune-libraries", "image-projects",
     "predict", "stages", "detect", "draw", "swap", "tune", "extend",
     "challenge", "project",
 )
@@ -126,6 +128,7 @@ def build(root, c):
     folder = root / "weeks/week-11"
     results = capture_examples(folder)
     library_results = json.loads((folder / "library-results.json").read_text())
+    exercise_results = json.loads((folder / "vision-exercises.json").read_text())
     bi, p = c.bi, c.p
     slides = {}
 
@@ -269,6 +272,29 @@ def build(root, c):
           +p("緑の枠が付いた場所を見よう。枠の数だけで良し悪しは決まらない。",
              "Look at where the boxes land. More boxes can mean more faces found, more mistakes, or both.", "vision-note"))
 
+    table = (
+        ("OpenCV", ("集合写真の顔検出・輪郭抽出","Group-photo detection and edge extraction"),
+         ("今回の集合写真はYuNet。まずHaarで始めるならモデル同梱。",
+          "YuNet gave the strongest visual result here. Haar is the simplest setup."),
+         ("YuNetはONNXモデルが必要。","YuNet needs an ONNX model.")),
+        ("MediaPipe", ("カメラに近い顔・人物の切り抜き","Close-up faces and person cutouts"),
+         ("顔の特徴点や人物の領域を取り出せる。","Get face landmarks or separate a person from the background."),
+         ("タスクごとにモデルが必要。近距離用の顔モデルは集合写真が苦手。",
+          "Each task needs a model. The short-range face model struggled with this group.")),
+        ("scikit-image", ("明るさ・色・画像の比較","Brightness, color and image experiments"),
+         ("数値や画像を加工しやすい。LBPモデルも同梱。","Easy to process pixel arrays, with a built-in LBP detector."),
+         ("今回のLBPは正面の顔向け。","The LBP detector is designed for frontal faces.")),
+    )
+    slide("tool-choice", "何を作るかで選ぶ", "Choose for the job",
+          '<div class="vision-table-wrap"><table class="vision-table"><thead><tr>'
+          +''.join('<th scope="col">'+bi(a,b)+'</th>' for a,b in (("ライブラリ","Library"),("使う場面","Choose it for"),
+                 ("長所","Strength"),("準備・注意","Setup and trade-offs")))+'</tr></thead><tbody>'
+          +''.join('<tr><th scope="row">'+name+'</th>'+''.join('<td>'+bi(*pair)+'</td>' for pair in cols)+'</tr>' for name,*cols in table)
+          +'</tbody></table></div>'
+          +p("麗澤の集合写真では、見比べるとOpenCVのYuNetが最もよく顔を捉えた。",
+             "OpenCV YuNet gave the best visual result on this Reitaku photo.", "vision-note")
+          +lesson_links([("face-lab.html","VS Codeで試す","Try in VS Code")]))
+
     haar_runs = {name: results[key] for name, key in (("portrait","orbit"),("group","group"))}
     examples = (
         ("haar","OpenCV · Haar Cascade", DETECT+"\n\n"+DRAW, haar_runs,
@@ -303,25 +329,51 @@ def build(root, c):
               +outputs+'</div>'+lesson_links(
                   [("face-lab.html#"+("first-run" if name == "haar" else name),"コードと画像を見る","Open code and results")]))
 
-    table = (
-        ("OpenCV Haar", ("やさしい","Easy"), ("基本を学ぶ・正面の顔","Learn the basics on frontal faces"),
-         ("モデル同梱。設定が少ない。","Built-in model and few settings."), ("小さい顔や横顔を見落としやすい。","Can miss small or turned faces.")),
-        ("OpenCV YuNet", ("中くらい","Moderate"), ("顔の枠と位置の手がかり","Boxes and face landmarks"),
-         ("スコアで候補を絞れる。","Scores let you filter candidates."), ("ONNXファイルと画像サイズが必要。","Requires ONNX weights and input dimensions.")),
-        ("MediaPipe", ("中くらい","Moderate"), ("近距離の顔・動画","Close faces and video"),
-         ("6つの点。動画用APIもある。","Six landmarks and a video API."), ("モデルの準備が必要。近距離用は遠い顔に弱い。","Needs a model file. Short-range weights can miss distant faces.")),
-        ("scikit-image", ("やさしい","Easy"), ("画像処理の実験・座標の分析","Image experiments and coordinate analysis"),
-         ("座標を辞書で扱える。モデル同梱。","Coordinate dictionaries and a built-in model."), ("正面向きが前提。顔の特徴点は返さない。","Frontal model. Returns boxes only.")),
-    )
-    slide("tool-choice", "何を作るかで選ぶ", "Choose for the job",
-          '<div class="vision-table-wrap"><table class="vision-table"><thead><tr>'
-          +''.join('<th scope="col">'+bi(a,b)+'</th>' for a,b in (("方法","Method"),("難しさ","Setup"),("得意","Use it for"),
-                 ("長所","Strength"),("注意","Trade-off")))+'</tr></thead><tbody>'
-          +''.join('<tr><th scope="row">'+name+'</th>'+''.join('<td>'+bi(*pair)+'</td>' for pair in cols)+'</tr>' for name,*cols in table)
-          +'</tbody></table></div>'
-          +p("今日は OpenCV Haar。追加のモデルファイルなしで、画像→枠→件数を作れる。",
-             "Today we’ll use OpenCV Haar. Its built-in model gets us from a photo to boxes and a count.", "lesson-lead")
-          +lesson_links([("face-lab.html","VS Codeで作る手順","VS Code walkthrough")]))
+    catalog = {"yunet": "OpenCV", "blaze": "MediaPipe", "skimage": "scikit-image"}
+
+    def switcher(items):
+        controls, panels = [], []
+        for index, (key, label, body) in enumerate(items):
+            pressed = "false" if index else "true"
+            hidden = " hidden" if index else ""
+            controls.append(f'<button type="button" data-vision-select="{key}" aria-pressed="{pressed}">{label}</button>')
+            panels.append(f'<section data-vision-panel="{key}"{hidden}>{body}</section>')
+        return ('<div data-vision-switch><div class="vision-controls">'+''.join(controls)
+                +'</div>'+''.join(panels)+'</div>')
+
+    tunes = []
+    for name, label in catalog.items():
+        _, _, _, change, caption = vision_exercises.TUNING[name]
+        photo = vision_exercises.comparison_image(name)
+        baseline = library_results[name][photo]
+        variant = exercise_results["tuned"][name]
+        values = change.split(" → ")
+        figures = '<div class="vision-picture-pair">'+''.join(
+            visual(run["output"],f"{label} detection output", (heading,heading),run["output"])
+            for run, heading in (
+                (baseline, values[0]+" · "+baseline["summary"]),
+                (variant, values[1]+" · "+variant["summary"]),
+            )
+        )+'</div>'
+        controls = ('<div class="vision-library-layout"><div>'
+                    +p(*caption,"vision-note")+c.code_html(vision_exercises.tuning_block(name))
+                    +lesson_links([("face-lab.html#"+name,"全コード","Full code")])+'</div>'+figures+'</div>')
+        tunes.append((name,label,controls))
+    slide("tune-libraries", "設定を1つだけ変える", "Change one setting",
+          switcher(tunes)+p("同じ写真を使い、枠が変わった場所を見る。",
+                            "Use the same image and look at which boxes changed.", "vision-note"))
+
+    projects = []
+    for name, task in vision_exercises.PROJECTS.items():
+        result = exercise_results["projects"][name]
+        rendered = ('<div class="vision-library-layout"><div>'
+                    +p(*task["title"],"lesson-lead")+c.code_html(task["code"])+'</div>'
+                    '<div>'+visual(result["output"],task["title"][1],(task["file"],task["file"]),result["output"])
+                    +p(*task["caption"],"vision-note")
+                    +lesson_links([("face-lab.html#"+name,"実行手順","Run this example")])+'</div></div>')
+        projects.append((name,task["name"],rendered))
+    slide("image-projects", "画像から何を作れる？", "What can you make from one image?",
+          switcher(projects))
 
     slide("predict", "Pythonでできる？", "Can we do this with Python?",
           '<div class="vision-split vision-case"><figure>'+picture("astronaut.png","Public-domain NASA astronaut portrait")
@@ -383,7 +435,8 @@ def build(root, c):
              "Write a prediction. Make one change. Compare the boxes by eye and document a miss or false alarm when you find one.")
           +lesson_links([("face-lab.html","OpenCVコード集","OpenCV walkthrough"),
                          ("challenge.html","チャレンジと必要ファイル","Challenge and files"),
-                         ("practice.ipynb","実行例Notebook","Worked-example notebook")]),"vision-warm")
+                         ("practice.ipynb","実行例Notebook","Worked-example notebook"),
+                         ("last-year.html","2025年の学生作品","Student work from 2025")]),"vision-warm")
     slide("project", "最終作品の1ページ計画", "A one-page final project plan",
           p(*HOMEWORK,"lesson-lead")
           +p("締切は12月16日 23:59（日本時間）。","Due December 16 at 23:59 JST.")
@@ -410,7 +463,8 @@ def build(root, c):
             f'<script id="vision-data" type="application/json">{data}</script></body></html>\n')
     c.write(folder/"face_demo.py",DETECT+'\n\n'+DRAW+'\n')
     build_materials(root, folder, c, header, results)
-    vision_tutorial.build(folder, c, VERSION, RELEASE, DETECT, DRAW, results, examples)
+    vision_tutorial.build(folder, c, VERSION, RELEASE, DETECT, DRAW, results, examples, exercise_results)
+    vision_gallery.build(folder, c, VERSION, RELEASE)
 
 
 def build_materials(root, folder, c, header, results):
@@ -425,7 +479,7 @@ def build_materials(root, folder, c, header, results):
         ("practice.ipynb","実行例Notebook","Worked-example notebook"),
         ("challenge-starter.ipynb","記録用Notebook","Challenge notebook"),
     ]
-    body = p(*ACTIVITY)+f'<h2>{bi("OpenCVで試す","Run OpenCV")}</h2>'
+    body = c.links([("last-year.html","2025年の学生作品を見る","See student work from 2025")],11,"challenge.html")+p(*ACTIVITY)+f'<h2>{bi("OpenCVで試す","Run OpenCV")}</h2>'
     body += p("練習ファイルを同じフォルダに置く。<code>face_demo.py</code> を実行すると、件数を表示して <code>result.jpg</code> を保存する。",
               "Put the scripts and images in one folder. Run <code>face_demo.py</code> to print the count and save <code>result.jpg</code>.")
     body += c.code_html('python3 -m pip install "opencv-python<5"\npython3 face_demo.py',language="shell")
@@ -497,6 +551,7 @@ def update_agenda(root,c):
 - [実行例 / Worked examples](weeks/week-11/practice.ipynb) {fundamentals}
 - [Challenge and files](weeks/week-11/challenge.html) {challenge}
 - [Homework and submission](weeks/week-11/challenge.html#homework) {homework}
+- [Student work from 2025](weeks/week-11/last-year.html) {support}
 - [Final Project Requirements](content/final-project.md) {support}
 """
     c.write(path,"---"+front.rstrip()+"\n---\n"+body)

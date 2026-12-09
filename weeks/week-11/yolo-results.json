@@ -1,0 +1,12 @@
+{
+  "standard": {
+    "output": "yolo-standard.jpg",
+    "summary": "Person boxes: 19",
+    "threshold": 0.25
+  },
+  "strict": {
+    "output": "yolo-strict.jpg",
+    "summary": "Person boxes: 10",
+    "threshold": 0.6
+  }
+}

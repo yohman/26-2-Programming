@@ -11,16 +11,17 @@ import vision_exercises
 import vision_gallery
 import vision_library
 import vision_tutorial
+import vision_yolo
 
 
-VERSION = "20261209-image-examples"
+VERSION = "20261209-yolo"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
 SLIDES = (
     "show-tell", "origin", "feret", "movie", "detroit", "airport",
     "three-questions", "match", "limits", "lab-compare", "tool-choice",
-    "lab-haar", "lab-yunet", "lab-blaze", "lab-skimage", "tune-libraries", "image-projects",
+    "lab-haar", "lab-yunet", "lab-blaze", "lab-skimage", "lab-yolo", "tune-libraries", "image-projects",
     "predict", "stages", "detect", "draw", "swap", "tune", "extend",
     "challenge", "project",
 )
@@ -129,6 +130,7 @@ def build(root, c):
     results = capture_examples(folder)
     library_results = json.loads((folder / "library-results.json").read_text())
     exercise_results = json.loads((folder / "vision-exercises.json").read_text())
+    yolo_results = json.loads((folder / "yolo-results.json").read_text())
     bi, p = c.bi, c.p
     slides = {}
 
@@ -284,6 +286,11 @@ def build(root, c):
         ("scikit-image", ("明るさ・色・画像の比較","Brightness, color and image experiments"),
          ("数値や画像を加工しやすい。LBPモデルも同梱。","Easy to process pixel arrays, with a built-in LBP detector."),
          ("今回のLBPは正面の顔向け。","The LBP detector is designed for frontal faces.")),
+        ("Ultralytics YOLO", ("人物・物体を探す／独自の対象を学習","Detect objects or train for your own targets"),
+         ("画像のどこに何があるかを返す。村人などの独自クラスにも使える。",
+          "Returns where and what the objects are, including custom targets after training."),
+         ("検出できるクラスは重みで決まる。顔検出には専用の重みが必要。",
+          "The weights determine the classes. Use face-specific weights for face boxes.")),
     )
     slide("tool-choice", "何を作るかで選ぶ", "Choose for the job",
           '<div class="vision-table-wrap"><table class="vision-table"><thead><tr>'
@@ -329,6 +336,16 @@ def build(root, c):
               +outputs+'</div>'+lesson_links(
                   [("face-lab.html#"+("first-run" if name == "haar" else name),"コードと画像を見る","Open code and results")]))
 
+    standard_yolo = yolo_results["standard"]
+    slide("lab-yolo", "YOLOで人物を探す", "Find people with YOLO",
+          p("標準のYOLO11nでは <code>classes=[0]</code> が人物。",
+             "In the standard YOLO11n model, <code>classes=[0]</code> selects people.", "vision-note")
+          +'<div class="vision-library-layout"><div>'+c.code_html(vision_yolo.CODE)+'</div>'
+          +'<div>'+visual(standard_yolo["output"],"YOLO11n detected people outlined on the Reitaku group photo",
+                         ("人物の枠 · "+standard_yolo["summary"],standard_yolo["summary"]),standard_yolo["output"])
+          +lesson_links([("face-lab.html#yolo","YOLOを試す","Run YOLO"),
+                         ("last-year.html","2025年のYOLO作品","2025 YOLO projects")])+'</div></div>')
+
     catalog = {"yunet": "OpenCV", "blaze": "MediaPipe", "skimage": "scikit-image"}
 
     def switcher(items):
@@ -359,6 +376,15 @@ def build(root, c):
                     +p(*caption,"vision-note")+c.code_html(vision_exercises.tuning_block(name))
                     +lesson_links([("face-lab.html#"+name,"全コード","Full code")])+'</div>'+figures+'</div>')
         tunes.append((name,label,controls))
+    yolo_figures = '<div class="vision-picture-pair">'+''.join(
+        visual(run["output"],"YOLO detection result", (f'{run["threshold"]} · {run["summary"]}',)*2,run["output"])
+        for run in yolo_results.values()
+    )+'</div>'
+    tunes.append(("yolo","YOLO",'<div class="vision-library-layout"><div>'
+                  +p("confidence を上げると、スコアが低い枠が消える。",
+                     "Increase confidence to drop lower-scoring boxes.","vision-note")
+                  +c.code_html('confidence = 0.6')
+                  +lesson_links([("face-lab.html#yolo","全コード","Full code")])+'</div>'+yolo_figures+'</div>'))
     slide("tune-libraries", "設定を1つだけ変える", "Change one setting",
           switcher(tunes)+p("同じ写真を使い、枠が変わった場所を見る。",
                             "Use the same image and look at which boxes changed.", "vision-note"))
@@ -463,7 +489,7 @@ def build(root, c):
             f'<script id="vision-data" type="application/json">{data}</script></body></html>\n')
     c.write(folder/"face_demo.py",DETECT+'\n\n'+DRAW+'\n')
     build_materials(root, folder, c, header, results)
-    vision_tutorial.build(folder, c, VERSION, RELEASE, DETECT, DRAW, results, examples, exercise_results)
+    vision_tutorial.build(folder, c, VERSION, RELEASE, DETECT, DRAW, results, examples, exercise_results, yolo_results)
     vision_gallery.build(folder, c, VERSION, RELEASE)
 
 

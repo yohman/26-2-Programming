@@ -4,6 +4,7 @@ import html
 
 import vision_exercises
 import vision_library
+import vision_yolo
 
 
 def code_assets(version):
@@ -11,7 +12,7 @@ def code_assets(version):
             f'<script src="../../assets/course-decks.js?v={version}" defer></script>')
 
 
-def build(folder, c, version, release, detect, draw, runs, examples, exercise_results):
+def build(folder, c, version, release, detect, draw, runs, examples, exercise_results, yolo_results):
     bi, p = c.bi, c.p
     sections = []
 
@@ -134,6 +135,23 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
             +explain("集合写真の結果は、入力ファイル名を <code>reitaku.jpg</code> に変更して実行。",
                      "The group result comes from re-running the code with <code>reitaku.jpg</code> as the input.")
             +comparison)
+
+    yolo_setup = (p("<code>people.py</code>、<code>reitaku.jpg</code>、<code>yolo11n.pt</code> を同じフォルダに置く。",
+                    "Save <code>people.py</code>, <code>reitaku.jpg</code>, and <code>yolo11n.pt</code> in the same folder.")
+                  +asset("reitaku.jpg","集合写真を開く","Open group photo")+' · '
+                  +asset(vision_yolo.MODEL,"YOLO11nモデル","YOLO11n model")
+                  +c.code_html('python3 -m pip install ultralytics',language="shell")
+                  +explain("標準モデルで <code>classes=[0]</code> は人物。顔の枠が必要なら顔専用のモデルを使う。",
+                           "For the standard model, <code>classes=[0]</code> selects people. Use face-specific weights to detect faces."))
+    add("yolo","YOLOで人物を探す","Find people with YOLO",
+        yolo_setup+c.code_html(vision_yolo.CODE)
+        +c.code_html("python3 people.py",language="shell")
+        +result(yolo_results["standard"],("出力画像","Output"))
+        +'<details class="vision-reveal"><summary>'+bi("confidence を 0.25 から 0.6 に変える",
+                                                     "Change confidence from 0.25 to 0.6")+'</summary>'
+        +c.code_html("confidence = 0.6")
+        +'<div class="vision-tutorial-results">'+result(yolo_results["standard"],("0.25","0.25"))
+        +result(yolo_results["strict"],("0.6","0.6"))+'</div></details>')
 
     for key, task in vision_exercises.PROJECTS.items():
         intro = (p(*task["caption"])

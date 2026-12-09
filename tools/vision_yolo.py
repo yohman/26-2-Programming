@@ -25,6 +25,42 @@ result.save(filename=str(folder / "people.jpg"),
             labels=False, conf=False)'''
 
 
+FACE_MODEL = (
+    "https://huggingface.co/deepghs/yolo-face/resolve/"
+    "b6b06ab1a58eba921209ee6431a79ffedc498eb1/yolov8n-face/model.onnx"
+)
+FACE_CODE = """from pathlib import Path
+
+from ultralytics import YOLO
+
+folder = Path(__file__).resolve().parent
+model = YOLO(str(folder / "yolo-face.onnx"), task="detect")
+result = model.predict(
+    str(folder / "reitaku.jpg"),
+    conf=0.25, imgsz=640, device="cpu", verbose=False,
+)[0]
+
+print(f"Face boxes: {len(result.boxes)}")
+result.save(filename=str(folder / "faces-yolo.jpg"),
+            labels=False, conf=False)"""
+
+
+def capture_face(folder, weights):
+    """Capture the face-specific comparison output."""
+    with TemporaryDirectory() as name:
+        work = Path(name)
+        shutil.copyfile(folder / "reitaku.jpg", work / "reitaku.jpg")
+        shutil.copyfile(weights, work / "yolo-face.onnx")
+        script = work / "faces.py"
+        script.write_text(FACE_CODE + "\n")
+        stdout = subprocess.check_output([sys.executable, str(script)], text=True, cwd=folder)
+        summary = next(line for line in stdout.splitlines() if line.startswith("Face boxes: "))
+        file = "faces-yolo.jpg"
+        shutil.copyfile(work / file, folder / file)
+    result = {"output": file, "summary": summary, "threshold": 0.25}
+    (folder / "yolo-face-results.json").write_text(json.dumps(result, indent=2) + "\n")
+
+
 def capture(folder, weights):
     """Run the shown code at two confidence thresholds."""
     runs = {}
@@ -44,6 +80,10 @@ def capture(folder, weights):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("Usage: python tools/vision_yolo.py PATH_TO_YOLO11N")
-    capture(Path(__file__).resolve().parents[1] / "weeks/week-11", Path(sys.argv[1]))
+    folder = Path(__file__).resolve().parents[1] / "weeks/week-11"
+    if len(sys.argv) == 3 and sys.argv[1] == "--face":
+        capture_face(folder, Path(sys.argv[2]))
+    elif len(sys.argv) == 2:
+        capture(folder, Path(sys.argv[1]))
+    else:
+        raise SystemExit("Usage: python tools/vision_yolo.py [--face] MODEL_FILE")

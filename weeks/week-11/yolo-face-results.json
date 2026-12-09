@@ -1,0 +1,5 @@
+{
+  "output": "faces-yolo.jpg",
+  "summary": "Face boxes: 62",
+  "threshold": 0.25
+}

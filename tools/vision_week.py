@@ -14,14 +14,14 @@ import vision_tutorial
 import vision_yolo
 
 
-VERSION = "20261209-yolo"
+VERSION = "20261209-yolo-face"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
 SLIDES = (
     "show-tell", "origin", "feret", "movie", "detroit", "airport",
     "three-questions", "match", "limits", "lab-compare", "tool-choice",
-    "lab-haar", "lab-yunet", "lab-blaze", "lab-skimage", "lab-yolo", "tune-libraries", "image-projects",
+    "lab-haar", "lab-yunet", "lab-blaze", "lab-skimage", "lab-yolo", "lab-yolo-face", "face-comparison", "tune-libraries", "image-projects",
     "predict", "stages", "detect", "draw", "swap", "tune", "extend",
     "challenge", "project",
 )
@@ -131,6 +131,7 @@ def build(root, c):
     library_results = json.loads((folder / "library-results.json").read_text())
     exercise_results = json.loads((folder / "vision-exercises.json").read_text())
     yolo_results = json.loads((folder / "yolo-results.json").read_text())
+    yolo_face = json.loads((folder / "yolo-face-results.json").read_text())
     bi, p = c.bi, c.p
     slides = {}
 
@@ -346,6 +347,26 @@ def build(root, c):
           +lesson_links([("face-lab.html#yolo","YOLOを試す","Run YOLO"),
                          ("last-year.html","2025年のYOLO作品","2025 YOLO projects")])+'</div></div>')
 
+    slide("lab-yolo-face", "YOLOで顔を探す", "Find faces with YOLO",
+          '<div class="vision-library-layout"><div>'+c.code_html(vision_yolo.FACE_CODE)+'</div>'
+          +'<div>'+visual(yolo_face["output"],"Face boxes returned by YOLOv8n-face on the Reitaku photo",
+                         ("顔専用モデル · "+yolo_face["summary"],"Face-specific model · "+yolo_face["summary"]),
+                         yolo_face["output"])
+          +lesson_links([("face-lab.html#yolo-face","モデルと実行手順","Model and setup")])+'</div></div>')
+
+    yunet_group = library_results["yunet"]["group"]
+    slide("face-comparison", "同じ写真、2つの顔検出", "Same photo, two face detectors",
+          '<div class="vision-picture-pair">'
+          +visual(yolo_face["output"],"YOLOv8n-face output on reitaku.jpg",
+                  ("YOLOv8n-face · "+yolo_face["summary"]+" · conf 0.25",
+                   "YOLOv8n-face · "+yolo_face["summary"]+" · conf 0.25"), yolo_face["output"])
+          +visual(yunet_group["output"],"OpenCV YuNet output on reitaku.jpg",
+                  ("OpenCV YuNet · "+yunet_group["summary"]+" · score 0.50",
+                   "OpenCV YuNet · "+yunet_group["summary"]+" · score 0.50"), yunet_group["output"])
+          +'</div>'+p("囲まれた顔は同じ？",
+                        "Did they find the same faces?", "lesson-lead")
+          +lesson_links([("face-lab.html#yolo-face","両方のコード","Both scripts")]))
+
     catalog = {"yunet": "OpenCV", "blaze": "MediaPipe", "skimage": "scikit-image"}
 
     def switcher(items):
@@ -489,7 +510,7 @@ def build(root, c):
             f'<script id="vision-data" type="application/json">{data}</script></body></html>\n')
     c.write(folder/"face_demo.py",DETECT+'\n\n'+DRAW+'\n')
     build_materials(root, folder, c, header, results)
-    vision_tutorial.build(folder, c, VERSION, RELEASE, DETECT, DRAW, results, examples, exercise_results, yolo_results)
+    vision_tutorial.build(folder, c, VERSION, RELEASE, DETECT, DRAW, results, examples, exercise_results, yolo_results, yolo_face, yunet_group)
     vision_gallery.build(folder, c, VERSION, RELEASE)
 
 

@@ -12,7 +12,7 @@ def code_assets(version):
             f'<script src="../../assets/course-decks.js?v={version}" defer></script>')
 
 
-def build(folder, c, version, release, detect, draw, runs, examples, exercise_results, yolo_results):
+def build(folder, c, version, release, detect, draw, runs, examples, exercise_results, yolo_results, yolo_face, yunet_group):
     bi, p = c.bi, c.p
     sections = []
 
@@ -152,6 +152,22 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
         +c.code_html("confidence = 0.6")
         +'<div class="vision-tutorial-results">'+result(yolo_results["standard"],("0.25","0.25"))
         +result(yolo_results["strict"],("0.6","0.6"))+'</div></details>')
+
+    add("yolo-face","YOLOで顔を探す","Find faces with YOLO",
+        p("<code>faces.py</code>、<code>reitaku.jpg</code>、<code>yolo-face.onnx</code> を同じフォルダに置く。",
+          "Keep <code>faces.py</code>, <code>reitaku.jpg</code>, and <code>yolo-face.onnx</code> in the same folder.")
+        +asset("reitaku.jpg","集合写真を開く","Open group photo")+' · '
+        +asset(vision_yolo.FACE_MODEL,"顔検出モデルを開く","Open the face model")
+        +explain("モデルを <code>yolo-face.onnx</code> として保存する。",
+                 "Save the model as <code>yolo-face.onnx</code>.")
+        +c.code_html("python3 -m pip install ultralytics onnx onnxruntime",language="shell")
+        +c.code_html(vision_yolo.FACE_CODE)
+        +c.code_html("python3 faces.py",language="shell")
+        +'<div class="vision-tutorial-results">'
+        +result(yolo_face,("YOLOv8n-face · conf 0.25","YOLOv8n-face · conf 0.25"))
+        +result(yunet_group,("OpenCV YuNet · score 0.50","OpenCV YuNet · score 0.50"))+'</div>'
+        +'<details class="vision-reveal"><summary>'+bi("比較に使ったOpenCVコード","OpenCV code used for comparison")+'</summary>'
+        +c.code_html(vision_library.YUNET.replace('"astronaut.png"', '"reitaku.jpg"'))+'</details>')
 
     for key, task in vision_exercises.PROJECTS.items():
         intro = (p(*task["caption"])

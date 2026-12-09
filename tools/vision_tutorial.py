@@ -210,16 +210,41 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
         +p("<code>score</code> を <code>0.60</code> から <code>0.70</code> に変えて、背景に出る枠が減るか試そう。",
            "Try changing <code>score</code> from <code>0.60</code> to <code>0.70</code>. Do fewer boxes appear in the background?"))
 
-    links = "".join(f'<a href="#{key}">{bi(ja,en)}</a>' for key,ja,en,_ in sections)
+    groups = (
+        ("start", "はじめに", "Start here", ("setup", "first-run", "swap")),
+        ("inspect", "設定と結果", "Tune and inspect", ("tune", "coordinates")),
+        ("models", "検出モデル", "Detection models", ("yunet", "blaze", "skimage", "yolo", "yolo-face")),
+        ("media", "画像加工と動画", "Image edits and video", ("edges", "cutout", "shadows", "video")),
+    )
+    labels = {key: (ja, en) for key, ja, en, _ in sections}
+    labels.update({
+        "first-run": ("顔に枠を描く", "Draw face boxes"),
+        "tune": ("検出の設定", "Tune the detector"),
+        "coordinates": ("枠の座標", "Box coordinates"),
+        "skimage": ("scikit-image · LBP", "scikit-image · LBP"),
+    })
+
+    nav_groups = []
+    for group, ja, en, keys in groups:
+        heading_id = f"vision-group-{group}"
+        links = "".join(f'<li><a href="#{key}">{bi(*labels.pop(key))}</a></li>' for key in keys)
+        nav_groups.append(
+            f'<section class="vision-toc-group" aria-labelledby="{heading_id}">'
+            f'<h2 id="{heading_id}">{bi(ja, en)}</h2><ul>{links}</ul></section>'
+        )
+    assert not labels, f"Unlisted tutorial topics: {', '.join(labels)}"
+    toc = ('<details class="vision-toc" open><summary>'+bi("コード例を選ぶ", "Choose an example")+'</summary>'
+           '<nav aria-label="Code examples / コード例" data-vision-toc>'+''.join(nav_groups)+'</nav></details>')
     panels = "".join(f'<section id="{key}" data-vision-topic><h2 tabindex="-1">{bi(ja,en)}</h2>{body}</section>'
                      for key,ja,en,body in sections)
     header = ('<header class="lecture-header"><a data-fixed-return href="lecture.html">← '+bi("講義スライド","Lecture slides")
               +'</a><span class="lecture-mark">PRG / 26–2</span>'
               '<button id="language-toggle" class="language-toggle" type="button">EN</button></header>')
+    version += "-sidebar"
     head = c.page_head("Week 11 · Face detection in VS Code","course-pages.css","course-page.js",version)
     c.write(folder/"face-lab.html",head
             +code_assets(version)+f'<script src="vision.js?v={version}" defer></script></head>'
             +f'<body class="vision-tutorial" data-release="{release}">'+header
             +'<main id="course-page" hidden><h1>'+bi("VS Codeで顔検出","Face detection in VS Code")+'</h1>'
-            +'<div class="vision-tutorial-grid"><nav aria-label="Code examples" data-vision-toc>'+links+'</nav>'
+            +'<div class="vision-tutorial-grid">'+toc
             +'<article data-code-wrap aria-label="Selected example">'+panels+'</article></div></main></body></html>\n')

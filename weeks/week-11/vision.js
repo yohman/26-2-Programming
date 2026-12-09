@@ -47,8 +47,19 @@
 (() => {
   const toc = document.querySelector('[data-vision-toc]');
   if (!toc) return;
-  const links = [...toc.querySelectorAll('a[href^="#"]')];
+  const menu = toc.closest('details');
+  const compact = window.matchMedia('(max-width: 760px)');
+  const links = [...toc.querySelectorAll('a[href]')];
   const sections = [...document.querySelectorAll('[data-vision-topic]')];
+
+  function showCurrentLink() {
+    const link = toc.querySelector('[aria-current="location"]');
+    if (!link || !menu.open) return;
+    const bounds = toc.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    if (item.top < bounds.top) toc.scrollTop += item.top - bounds.top - 8;
+    if (item.bottom > bounds.bottom) toc.scrollTop += item.bottom - bounds.bottom + 8;
+  }
 
   function selectTopic() {
     const requested = location.hash.slice(1);
@@ -58,6 +69,7 @@
       if (link.hash === '#' + active.id) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
+    showCurrentLink();
     return active;
   }
 
@@ -66,13 +78,22 @@
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      if (compact.matches) menu.open = false;
       const topic = selectTopic();
       topic.querySelector('h2').focus({preventScroll: true});
       window.scrollTo({top: 0});
     });
   }
+
+  function adjustMenu() {
+    menu.open = !compact.matches;
+  }
+
+  compact.addEventListener('change', adjustMenu);
+  menu.addEventListener('toggle', showCurrentLink);
   window.addEventListener('hashchange', selectTopic);
   window.addEventListener('popstate', selectTopic);
+  adjustMenu();
   selectTopic();
 })();
 

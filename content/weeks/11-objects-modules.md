@@ -10,8 +10,8 @@ title_ja: 顔を見つけるPython
 course_date: 2026-12-10
 homework_due: 2026-12-16T23:59:00+09:00
 course_time: 13:10–14:50
-overview: Python show-and-tell, a brief history of face recognition, four detector demos, and a hands-on OpenCV face detection lab.
-overview_ja: 先週のPython作品発表、顔認識の歴史とライブラリ比較、OpenCVで顔を見つける実験。
+overview: Run last week’s Python projects, compare face detectors, try to fool one, and watch YuNet detect faces in a video.
+overview_ja: 先週のPython作品を実行。顔検出器を比較し、どこで間違うかを実験。最後は動画のデモ。
 
 homework_title: Image checks and a project plan
 homework_title_ja: 画像の確認と作品計画
@@ -20,14 +20,15 @@ homework_title_ja: 画像の確認と作品計画
 EN: Load an image, draw face boxes, then swap the picture and change one detector setting at a time.
 JP: 画像を読んで顔の枠を表示。画像を入れ替え、検出の設定を一つずつ試す。
 ## In-Class Challenge
-EN: Change the input image or one detector setting. Compare the annotated images and counts. Use the supplied detection CSV if OpenCV is unavailable.
-JP: 画像か検出設定を1つ変え、結果画像と件数を比べる。OpenCVの準備ができない場合は配布済みの座標CSVで同じ比較を行う。
+EN: Find a case that trips up the detector. Change one image or setting, then show both results to a classmate and inspect the boxes together.
+JP: 顔検出器が迷う場面を探そう。画像か設定を1つ変え、2つの結果を友だちに見せて、枠を一緒に確かめる。
 ## Take-Home Assignment
-EN: Submit your image experiment and a one-page final project plan to UNIPA. Include the audience, input, output, needed files and three checks.
-JP: 画像実験の記録と最終作品の1ページ計画をUNIPAへ提出。計画には対象者、入力、出力、必要ファイル、確認方法を3つ書く。
+EN: Turn your in-class comparison into a short report with two results, a finding, and one piece of peer feedback. Submit it to UNIPA with a one-page final project plan covering the user or question, input, output, needed files, and three checks.
+JP: 授業の比較を1つの実験レポートにまとめ、結果2つ・気づいたこと・友だちの指摘を残す。最終作品の1ページ計画（使う人または問い・入力・出力・必要ファイル・テスト3つ）と一緒にUNIPAへ。
 ## Resources
 - [Week 11 Lecture — From faces to boxes](weeks/week-11/lecture.html) {lecture}
 - [VS Code code lab](weeks/week-11/face-lab.html) {support}
+- [動画で顔を探す / Video face detection](weeks/week-11/face-lab.html#video) {support}
 - [実行例 / Worked examples](weeks/week-11/practice.ipynb) {fundamentals}
 - [Challenge and files](weeks/week-11/challenge.html) {challenge}
 - [Homework and submission](weeks/week-11/challenge.html#homework) {homework}

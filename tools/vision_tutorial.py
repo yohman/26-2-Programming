@@ -12,7 +12,16 @@ def code_assets(version):
             f'<script src="../../assets/course-decks.js?v={version}" defer></script>')
 
 
-def build(folder, c, version, release, detect, draw, runs, examples, exercise_results, yolo_results, yolo_face, yunet_group):
+def video_player(bi):
+    return (
+        '<video class="vision-video" controls playsinline preload="none" width="960" height="540" '
+        'poster="video-boxes.jpg" aria-label="OpenCV YuNet face detection demo">'
+        '<source src="video-boxes.mp4" type="video/mp4">'
+        '<a href="video-boxes.mp4">' + bi("結果動画を開く", "Open the result video") + '</a></video>'
+    )
+
+
+def build(folder, c, version, release, detect, draw, runs, examples, exercise_results, yolo_results, yolo_face, yunet_group, video_code):
     bi, p = c.bi, c.p
     sections = []
 
@@ -98,8 +107,6 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
     }
     models = {"yunet": vision_library.YUNET_MODEL, "blaze": vision_library.BLAZE_MODEL}
     for name, title, code, outputs, description in examples:
-        if name == "haar":
-            continue
         intro = p(*description)
         if name == "yunet":
             intro += explain(
@@ -184,6 +191,24 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
             +result({"output":"astronaut.png","summary":""},("入力画像","Input"))
             +result(exercise_results["projects"][key],(task["file"],task["file"]))+'</div>')
 
+
+    add("video", "動画で顔を探す", "Find faces in a video",
+        p("授業で使った動画の冒頭7秒。1コマずつ読んで、写真と同じYuNetで顔の位置を探す。",
+          "This seven-second clip starts last year’s video. Read it frame by frame and use the same YuNet detector as for photos.")
+        +video_player(bi)
+        +p("<code>face_video.py</code>、<code>video.mp4</code>、<code>yunet.onnx</code> を同じフォルダに置く。",
+           "Put <code>face_video.py</code>, <code>video.mp4</code>, and <code>yunet.onnx</code> in the same folder.")
+        +asset("video.mp4", "元動画", "Original clip")
+        +asset(vision_library.YUNET_MODEL, "モデル（yunet.onnx として保存）", "Model (save as yunet.onnx)")
+        +c.code_html('python3 -m pip install "opencv-python>=4.8,<5"', language="shell")
+        +c.code_html(video_code.rstrip())
+        +c.code_html("python3 face_video.py", language="shell")
+        +explain("Windowsは <code>python face_video.py</code>。処理が終わると、同じフォルダに無音の "
+                 "<code>video-boxes.mp4</code> ができる。ブラウザ用の見本はH.264に変換済み。",
+                 "On Windows use <code>python face_video.py</code>. The silent <code>video-boxes.mp4</code> is saved "
+                 "beside the script. The preview is encoded as H.264 for browsers.")
+        +p("<code>score</code> を <code>0.60</code> から <code>0.70</code> に変えて、背景に出る枠が減るか試そう。",
+           "Try changing <code>score</code> from <code>0.60</code> to <code>0.70</code>. Do fewer boxes appear in the background?"))
 
     links = "".join(f'<a href="#{key}">{bi(ja,en)}</a>' for key,ja,en,_ in sections)
     panels = "".join(f'<section id="{key}" data-vision-topic><h2 tabindex="-1">{bi(ja,en)}</h2>{body}</section>'

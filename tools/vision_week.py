@@ -14,16 +14,16 @@ import vision_tutorial
 import vision_yolo
 
 
-VERSION = "20261209-yolo-face"
+VERSION = "20261209-video-challenge"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
 SLIDES = (
-    "show-tell", "origin", "feret", "movie", "detroit", "airport",
-    "three-questions", "match", "limits", "lab-compare", "tool-choice",
-    "lab-haar", "lab-yunet", "lab-blaze", "lab-skimage", "lab-yolo", "lab-yolo-face", "face-comparison", "tune-libraries", "image-projects",
+    "show-tell", "airport", "origin", "feret", "movie", "detroit", "three-questions", "match",
     "predict", "stages", "detect", "draw", "swap", "tune", "extend",
-    "challenge", "project",
+    "limits", "lab-yunet", "lab-blaze", "lab-skimage", "lab-yolo", "lab-yolo-face",
+    "face-comparison", "tool-choice", "tune-libraries", "image-projects",
+    "challenge", "homework", "project", "project-checks", "video-code", "video-result",
 )
 SPEC = dict(title="From faces to boxes", title_ja="顔を見つけるPython",
             date=DATE, due=DUE, slides=SLIDES)
@@ -74,21 +74,34 @@ FALLBACK = '''import csv
 with open("detected-boxes.csv", encoding="utf-8", newline="") as file:
     boxes = list(csv.DictReader(file))
 
-large = 0
-for box in boxes:
-    width = int(box["w"])
-    if width >= 40:
-        large += 1
+for min_width in (20, 40):
+    kept = 0
+    for box in boxes:
+        if int(box["w"]) >= min_width:
+            kept += 1
+    print(f"Width ≥ {min_width} px: {kept} of {len(boxes)} saved boxes")'''
 
-print(f"{len(boxes)} saved boxes; {large} at least 40 pixels wide")'''
-
-HOMEWORK = (
-    "画像実験の記録と最終作品の1ページ計画をUNIPAへ提出。計画には対象者、入力、出力、必要ファイル、確認方法を3つ書く。",
-    "Submit your image experiment and a one-page final project plan to UNIPA. Include the audience, input, output, needed files and three checks.",
-)
+VIDEO_LOOP_JA = "# 動画を1コマずつ読み、顔の枠を描いて保存する"
 ACTIVITY = (
-    "画像か検出設定を1つ変え、結果画像と件数を比べる。OpenCVの準備ができない場合は配布済みの座標CSVで同じ比較を行う。",
-    "Change the input image or one detector setting. Compare the annotated images and counts. Use the supplied detection CSV if OpenCV is unavailable.",
+    "顔検出器が迷う場面を探そう。画像か設定を1つ変え、2つの結果を友だちに見せて、枠を一緒に確かめる。",
+    "Find a case that trips up the detector. Change one image or setting, then show both results to a classmate and inspect the boxes together.",
+)
+CHALLENGE_STEPS = (
+    ("5分 · 予想", "5 min · Predict",
+     "何を変えると、見落としや誤検出が起きそう？",
+     "What change might cause a missed face or a false box?"),
+    ("15分 · 実験", "15 min · Test",
+     "2回実行し、画像と枠の数を残す。変えるのは1つだけ。",
+     "Run twice and save the two images and box counts. Keep the rest the same."),
+    ("10分 · 見せ合い", "10 min · Compare",
+     "友だちと見比べ、気づいた枠を1つ示す。次に試すことをメモ。",
+     "Compare with a classmate. Point to one box worth checking and note what to try next."),
+)
+HOMEWORK = (
+    "授業の比較を1つの実験レポートにまとめ、結果2つ・気づいたこと・友だちの指摘を残す。"
+    "最終作品の1ページ計画（使う人または問い・入力・出力・必要ファイル・テスト3つ）と一緒にUNIPAへ。",
+    "Turn your in-class comparison into a short report with two results, a finding, and one piece of peer feedback. "
+    "Submit it to UNIPA with a one-page final project plan covering the user or question, input, output, needed files, and three checks.",
 )
 
 
@@ -185,11 +198,18 @@ def build(root, c):
     detected = results["orbit"]["output"]
     group = results["group"]["output"]
     misses = library_results["blaze"]["group"]["output"]
+    video_code = (folder / "face_video.py").read_text()
+    video_loop = video_code.split(VIDEO_LOOP_JA + "\n", 1)[1].split("\ncap.release()", 1)[0].rstrip()
+    challenge_phases = '<ol class="vision-phases">' + "".join(
+        '<li><strong>' + bi(ja, en) + '</strong>' + p(ja_detail, en_detail) + '</li>'
+        for ja, en, ja_detail, en_detail in CHALLENGE_STEPS
+    ) + '</ol>'
 
     slide("show-tell", "先週の .py を見せ合おう", "Show us your .py",
           '<div class="vision-terminal" aria-hidden="true">$ python3 <strong>train.py</strong></div>'
           +'<div class="vision-ascii" aria-label="ASCII train">[==][==][__]&gt;o</div>'
-          +p("実行 → 1か所変える → もう一度", "Run → change one thing → run again", "lesson-lead")
+          +p("2人の作品を実行。どの入力を変えると結果が変わる？",
+             "Run two classmates’ scripts. Which input changes the result?", "lesson-lead")
           +lesson_links([("../week-10/challenge.html#examples", "先週の実行例", "Last week’s examples")]), "vision-opening")
 
     slide("origin", "人が測る。機械が比べる。", "People measure. Computers compare.",
@@ -232,8 +252,9 @@ def build(root, c):
           +visual(NARITA_CAMERA, "A staff member demonstrates face recognition at a Narita self-service check-in kiosk",
                   ("チェックイン機で顔を登録","Enroll at the kiosk"), NARITA_GALLERY)
           +visual(NARITA_GATE, "A staff member demonstrates face verification at a Narita boarding gate",
-                  ("搭乗口でも顔を照合","Verify again at the boarding gate"), NARITA_GALLERY)
-          +'</div>'+source(NARITA_GALLERY,"成田での実演を写真で見る","See the photo walkthrough at Narita"))
+                  ("搭乗口のカメラがもう一度顔を見る","The boarding camera sees your face again"), NARITA_GALLERY)
+          +'</div>'+p("搭乗券の代わりに、カメラは何を比べる？",
+                     "What does the camera compare when you board?", "vision-note")+source(NARITA_GALLERY,"成田での実演を写真で見る","See the photo walkthrough at Narita"))
 
     slide("three-questions", "顔を使った3つの問い", "Three questions about a face",
           '<div class="vision-questions vision-image-reveals">'
@@ -255,7 +276,8 @@ def build(root, c):
           +'<code>[ 0.8, −0.3, 0.5, … ]</code></div><figcaption>'
           +bi("数字の並びに変える（模式図）","Encode features as numbers (illustration)")+'</figcaption></figure>'
           +visual(MIT_RESULT,"MIT’s Photobook ranked gallery",("似ている顔を探す","Find similar faces"))
-          +'</div>')
+          +'</div>'+p("ここからは最初のステップ。顔がある場所をPythonで探そう。",
+                      "Start with the first step. Use Python to find where a face is.", "vision-note"))
 
     slide("limits", "同じ写真。違う結果。", "Same photo. Different results.",
           '<div class="vision-picture-pair">'
@@ -266,14 +288,6 @@ def build(root, c):
                          ("BlazeFace（近距離用）· 0枠","BlazeFace (short range) · 0 boxes")))
           +'</div>'+p("写っている人は同じ。枠はいくつ正しい？",
                         "The people are the same. How many boxes are right?", "vision-note"))
-
-    slide("lab-compare", "同じ写真を、4つの方法で", "Same photos. Four detectors.",
-          '<div class="vision-inputs"><figure>'+picture("astronaut.png", "Astronaut portrait")
-          +'<figcaption>'+bi("顔が大きい写真","A close portrait")+'</figcaption></figure><figure>'
-          +picture("reitaku.jpg","Reitaku group photo")
-          +'<figcaption>'+bi("顔が小さい集合写真","A group with small faces")+'</figcaption></figure></div>'
-          +p("緑の枠が付いた場所を見よう。枠の数だけで良し悪しは決まらない。",
-             "Look at where the boxes land. More boxes can mean more faces found, more mistakes, or both.", "vision-note"))
 
     table = (
         ("OpenCV", ("集合写真の顔検出・輪郭抽出","Group-photo detection and edge extraction"),
@@ -303,10 +317,7 @@ def build(root, c):
              "OpenCV YuNet gave the best visual result on this Reitaku photo.", "vision-note")
           +lesson_links([("face-lab.html","VS Codeで試す","Try in VS Code")]))
 
-    haar_runs = {name: results[key] for name, key in (("portrait","orbit"),("group","group"))}
     examples = (
-        ("haar","OpenCV · Haar Cascade", DETECT+"\n\n"+DRAW, haar_runs,
-         ("明暗のパターンを調べる。モデルはOpenCVに同梱。","Looks for light-and-dark patterns. OpenCV includes the model.")),
         ("yunet","OpenCV · YuNet", vision_library.YUNET, library_results["yunet"],
          ("ニューラルネットで枠・顔の特徴点・スコアを返す。","A neural detector returns boxes, landmarks and a score.")),
         ("blaze","MediaPipe · BlazeFace", vision_library.BLAZE, library_results["blaze"],
@@ -325,8 +336,6 @@ def build(root, c):
                         +'</a><figcaption>'+bi(*label)+'<br><code>'+html.escape(run["summary"])+'</code></figcaption></figure>')
         outputs += '</div>'
         snippet = c.code_html(code)
-        if name == "haar":
-            snippet = c.code_html(DETECT)+reveal("枠を描くコード", "Show the drawing code", c.code_html(DRAW))
         if name == "blaze":
             before, draw = code.split("\n\nimage = Image.open",1)
             snippet = (c.code_html(before.replace("from PIL import Image, ImageDraw\n",""))
@@ -335,7 +344,7 @@ def build(root, c):
         slide("lab-"+name, title, title,
               p(*description,"vision-note")+'<div class="vision-library-layout"><div>'+snippet+'</div>'
               +outputs+'</div>'+lesson_links(
-                  [("face-lab.html#"+("first-run" if name == "haar" else name),"コードと画像を見る","Open code and results")]))
+                  [("face-lab.html#"+name,"コードと画像を見る","Open code and results")]))
 
     standard_yolo = yolo_results["standard"]
     slide("lab-yolo", "YOLOで人物を探す", "Find people with YOLO",
@@ -427,9 +436,7 @@ def build(root, c):
           +source(NASA,"NASAの写真（scikit-image）","NASA photo via scikit-image")+'</figure><div>'
           +p("この写真から顔の位置を返す、小さなプログラムを作る。何個の枠が出る？",
              "Let’s write a short program that finds face locations in this image. How many boxes will it return?", "lesson-lead")
-          +reveal("作業の順番", "Reveal the steps",
-                  p("画像を読む。白黒にする。モデルに渡す。戻った座標に枠を描く。",
-                    "Read the image. Convert it to grayscale. Run the detector. Draw the boxes it returns."))+'</div></div>',"vision-editorial")
+          +'</div></div>',"vision-editorial")
     slide("stages", "1枚の画像から、緑の枠まで", "From pixels to a green box",
           '<div class="vision-stages">'+''.join(
               '<figure>'+picture(path,alt)+'<figcaption>'+bi(ja,en)+'</figcaption></figure>'
@@ -472,24 +479,72 @@ def build(root, c):
           c.code_html('for x, y, w, h in faces:\n    print(f"left={x}, top={y}, width={w}, height={h}")',
                       ''.join(f"left={x}, top={y}, width={w}, height={h}\n" for x,y,w,h in results["orbit"]["boxes"]))
           +p("前のプログラムの最後に追加。件数が同じでも、枠の場所が違うことがある。",
-             "Add this at the end of the program. Two runs can return the same count and still mark different locations.", "lesson-lead")
+             "Add this at the end of the program. Next, compare where a different detector puts its boxes.", "lesson-lead")
           +reveal("次に変えるなら？","What could you change next?",
                   p("小さい枠を除く、大きさ順に並べる、CSVに保存する。目的に合わせて1つ選ぶ。",
                     "Try filtering small boxes, sorting by size or saving the coordinates to CSV.")))
-    slide("challenge", "30分で、検出器を確かめる", "30 minutes to check the detector",
-          p(*ACTIVITY,"lesson-lead")
-          +p("予想を書き、変更は1つに絞る。枠の数と画像を見比べて、見落としか誤検出を記録する。",
-             "Write a prediction. Make one change. Compare the boxes by eye and document a miss or false alarm when you find one.")
-          +lesson_links([("face-lab.html","OpenCVコード集","OpenCV walkthrough"),
-                         ("challenge.html","チャレンジと必要ファイル","Challenge and files"),
-                         ("practice.ipynb","実行例Notebook","Worked-example notebook"),
-                         ("last-year.html","2025年の学生作品","Student work from 2025")]),"vision-warm")
-    slide("project", "最終作品の1ページ計画", "A one-page final project plan",
-          p(*HOMEWORK,"lesson-lead")
-          +p("締切は12月16日 23:59（日本時間）。","Due December 16 at 23:59 JST.")
-          +lesson_links([("../../final-project.html","最終作品の要項","Final project requirements")]))
+    slide("challenge", "顔検出器をだませる？", "Can you fool the detector?",
+          p("顔が消える条件を探す。顔に見える物に枠をつけるのもあり。",
+            "Make a face disappear from the results, or see if a face-like object gets a box.", "lesson-lead")
+          +challenge_phases
+          +p("横顔・明るさ・小さな顔。迷ったら、麗澤の写真で <code>minSize</code> を変える。",
+             "Try a side profile, lighting, or smaller faces. To get started, change <code>minSize</code> on the Reitaku photo.", "vision-note")
+          +lesson_links([("challenge.html","手順とファイル","Instructions and files"),
+                         ("challenge.html#saved-boxes","OpenCVが動かない場合","Use the saved boxes instead")]))
+    slide("homework", "今日の実験を、提出できる形に", "Turn today’s test into your submission",
+          '<dl class="vision-list vision-project-list">'
+          +'<dt>'+bi("実験レポート", "Experiment report")+'</dt><dd>'
+          +bi("結果2つ、わかったこと、友だちの指摘を1つ。",
+              "Two results, what you found, and one piece of peer feedback.")+'</dd>'
+          +'<dt>'+bi("最終作品の計画", "Final project plan")+'</dt><dd>'
+          +bi("1ページ。使う人か問い、入力と出力、必要ファイル、テスト3つ。",
+              "One page. Name the user or question, input and output, needed files, and three checks.")+'</dd></dl>'
+          +p("Week 11の宿題 · 12月16日 23:59 JST · UNIPA",
+             "Week 11 homework · December 16 at 11:59 PM JST · UNIPA", "vision-note")
+          +lesson_links([("challenge.html#homework","提出の詳細","Submission details")]))
+    slide("project", "最終作品｜誰のために、何を作る？", "Final project · What will you make, and for whom?",
+          p("データ調査か、小さな道具・ゲームを一つ。これまでの課題を改良してもOK。",
+            "Make one data investigation, small tool, or game. You can build on a weekly assignment.", "lesson-lead")
+          +'<dl class="vision-list vision-project-list">'
+          +'<dt>'+bi("例", "Example")+'</dt><dd>'
+          +bi("通学する人向けに、二つの都市の雨予報を比べて、傘がいる日を表示する。",
+              "A tool for commuters that compares two cities’ rain forecasts and flags days to bring an umbrella.")+'</dd>'
+          +'<dt>'+bi("コードの条件", "Required Python")+'</dt><dd>'
+          +bi("異なる入力や設定2つで実行。意味のあるループと条件分岐、引数と戻り値を持つ関数。",
+              "Run with two inputs or settings. Use a meaningful loop and condition, and a function with a parameter and a return value.")+'</dd></dl>'
+          +p("画像認識・GUI・ライブAPIは任意。", "Image recognition, a GUI, and live APIs are optional.", "vision-note"))
+    slide("project-checks", "最終作品｜どう確かめて、何を出す？", "Final project · Test and submit",
+          '<dl class="vision-list vision-project-list">'
+          +'<dt>'+bi("テスト3つ", "Three checks")+'</dt><dd>'
+          +bi("普通の入力、端のケースや失敗する入力、人や資料との照合。",
+              "A normal input, an edge or failure case, and a result checked with a person or source.")+'</dd>'
+          +'<dt>'+bi("提出物", "Submit")+'</dt><dd>'
+          +bi("動くNotebookまたは.py、必要ファイル、README、テストと振り返り。",
+              "Runnable notebook or .py, needed files, a README, test evidence, and a brief reflection.")+'</dd>'
+          +'<dt>'+bi("自分で説明", "Explain your work")+'</dt><dd>'
+          +bi("コード2か所と、理由のある修正1つ。AIを使った場合は、提案をどう判断したか。",
+              "Two short passages of code and one revision you can explain. If you used AI, explain how you evaluated its help.")+'</dd></dl>'
+          +p("今週は計画 → 来週は動く機能1つ → 1月は友だちとテスト・修正。",
+             "Plan this week → show one working feature next week → peer-test and revise in January.", "vision-note")
+          +p("2027年1月13日（水）23:59 JST · UNIPA · 成績の20%",
+             "UNIPA · Wednesday, January 13, 2027 at 11:59 PM JST · 20% of the course grade", "lesson-lead")
+          +lesson_links([("../../final-project.html","最終作品の要項・採点基準","Full requirements and rubric")]))
 
-    assert tuple(slides) == SLIDES
+    slide("video-code", "動画は、画像の連続", "A video is a sequence of images",
+          '<div class="vision-split vision-video-code"><div>'+c.code_html(video_loop)+'</div><div>'
+          +p("<code>while</code> で次のコマへ。<code>for</code> で、そのコマの顔に枠を描く。",
+             "<code>while</code> moves through the frames. <code>for</code> draws each face box in the current frame.", "lesson-lead")
+          +c.code_html("python3 face_video.py",language="shell")
+          +p("Windowsは <code>python face_video.py</code>。", "On Windows use <code>python face_video.py</code>.", "vision-note")
+          +lesson_links([("face-lab.html#video","全コード・モデル・素材","Full code, model, and clip")])
+          +'</div></div>')
+    slide("video-result", "ポスターにも枠がつく？", "Does the poster get a face box too?",
+          vision_tutorial.video_player(bi)
+          +p("OpenCV YuNet · 24コマ/秒 · 顔の場所を1コマずつ検出",
+             "OpenCV YuNet · 24 fps · Face locations detected frame by frame", "vision-note")
+          +lesson_links([("face-lab.html#video","コードと元動画","Code and original clip")]))
+
+    assert slides.keys() == set(SLIDES)
     header = ('<header class="lecture-header"><a id="lecture-return" href="../../agenda.html?open=11#week-11">← '
               +bi("授業予定","Agenda")+'</a><span class="lecture-mark">PRG / 26–2</span>'
               '<button id="language-toggle" class="language-toggle" type="button">EN</button></header>')
@@ -505,12 +560,12 @@ def build(root, c):
     data = json.dumps(results,ensure_ascii=False).replace("</","<\\/")
     c.write(folder/"lecture.html", head+assets+'</head>'
             f'<body class="lecture-page course-deck vision-deck" data-week="11" data-release="{RELEASE}">'+header+
-            '<main><div id="slides-view" class="view">'+nav+'<div class="slide-stage">'+''.join(slides.values())+
+            '<main><div id="slides-view" class="view">'+nav+'<div class="slide-stage">'+''.join(slides[key] for key in SLIDES)+
             '</div></div></main><script id="lesson-data" type="application/json">{}</script>'
             f'<script id="vision-data" type="application/json">{data}</script></body></html>\n')
     c.write(folder/"face_demo.py",DETECT+'\n\n'+DRAW+'\n')
     build_materials(root, folder, c, header, results)
-    vision_tutorial.build(folder, c, VERSION, RELEASE, DETECT, DRAW, results, examples, exercise_results, yolo_results, yolo_face, yunet_group)
+    vision_tutorial.build(folder, c, VERSION, RELEASE, DETECT, DRAW, results, examples, exercise_results, yolo_results, yolo_face, yunet_group, video_code)
     vision_gallery.build(folder, c, VERSION, RELEASE)
 
 
@@ -526,27 +581,36 @@ def build_materials(root, folder, c, header, results):
         ("practice.ipynb","実行例Notebook","Worked-example notebook"),
         ("challenge-starter.ipynb","記録用Notebook","Challenge notebook"),
     ]
-    body = c.links([("last-year.html","2025年の学生作品を見る","See student work from 2025")],11,"challenge.html")+p(*ACTIVITY)+f'<h2>{bi("OpenCVで試す","Run OpenCV")}</h2>'
-    body += p("練習ファイルを同じフォルダに置く。<code>face_demo.py</code> を実行すると、件数を表示して <code>result.jpg</code> を保存する。",
-              "Put the scripts and images in one folder. Run <code>face_demo.py</code> to print the count and save <code>result.jpg</code>.")
-    body += c.code_html('python3 -m pip install "opencv-python<5"\npython3 face_demo.py',language="shell")
-    body += p('Windowsでは <code>python3</code> の代わりに <code>python</code>。Notebookから入れる場合は <code>%pip install "opencv-python&lt;5"</code>。',
-              'On Windows use <code>python</code>. In a notebook, install with <code>%pip install "opencv-python&lt;5"</code>.')
-    body += f'<h2>{bi("30分のチャレンジ","The 30-minute challenge")}</h2>'
+    body = p(*ACTIVITY) + f'<h2>{bi("30分のチャレンジ","The 30-minute challenge")}</h2>'
     body += c.list_html([
-        ("変更する前に、結果を予想して書く。","Write a prediction before running."),
-        ("画像または設定を1つ変え、変更前後の件数と画像を保存する。","Change one image or setting and record both counts and annotated images."),
-        ("枠を見比べ、見落としや誤検出があれば場所と理由の予想を書く。","Inspect the boxes and note where you see a miss or false alarm and what may have caused it."),
+        (f"<strong>{ja}</strong>　{ja_detail}", f"<strong>{en}</strong> — {en_detail}")
+        for ja, en, ja_detail, en_detail in CHALLENGE_STEPS
     ])
-    body += f'<h2>{bi("OpenCVなしで進める","Work with the saved detections")}</h2>'
-    body += p("配布済みの座標CSVを読み、幅の条件を変えて比較する。元の検出を再実行した場合と区別して、結果を「保存済み座標」と記す。",
-              "Read the supplied CSV and compare two width filters. Label the results as saved detections. This route earns the same credit.")
-    body += c.code_html(FALLBACK)+c.links(resources,11,"challenge.html")
+    body += p("自分の写真なら、横顔・明るさ・距離などから1つだけ変える。麗澤の写真なら、例えば <code>minSize=(20, 20)</code> を <code>(48, 48)</code> に。",
+              "With your own photos, change one thing such as the angle, lighting, or distance. With the Reitaku photo, try changing <code>minSize=(20, 20)</code> to <code>(48, 48)</code>.")
+    body += f'<h2>{bi("OpenCVで試す","Run OpenCV")}</h2>'
+    body += p("練習ファイルを同じフォルダに置く。<code>face_demo.py</code> の画像名を変えて実行すると、件数を表示し <code>result.jpg</code> に保存する。2回目の前に最初の結果画像の名前を変えておく。",
+              "Put the script and images together. Set the image filename in <code>face_demo.py</code> and run it to print the count and save <code>result.jpg</code>. Rename the first result so the second run preserves it.")
+    body += c.code_html('python3 -m pip install "opencv-python<5"\npython3 face_demo.py',language="shell")
+    body += p('Windowsでは <code>python3</code> の代わりに <code>python</code>。Notebookなら <code>%pip install "opencv-python&lt;5"</code>。',
+              'On Windows use <code>python</code>. To install from a notebook, use <code>%pip install "opencv-python&lt;5"</code>.')
+    body += f'<h2 id="saved-boxes">{bi("OpenCVなしで進める","Work with the saved boxes")}</h2>'
+    body += p("配布済みの座標CSVを使い、幅20px以上と40px以上を比べる。結果には「保存済み座標」と記す。"
+              "結果画像でどんな枠が消えるかを確認し、気づきを共有する。この方法でも同じ評価。",
+              "Use the saved detection CSV and compare minimum widths of 20 and 40 pixels. Label them as saved detections. "
+              "Use the result image to check which boxes the filter removes, and share what you find. This route earns the same credit.")
+    body += c.code_html(FALLBACK)+c.links(resources + [
+        ("detected-faces.jpg","保存済みの枠の画像","Image showing the saved boxes"),
+        ("last-year.html","2025年の学生作品を見る","See student work from 2025"),
+    ],11,"challenge.html")
     body += f'<h2 id="homework">{bi("宿題・提出","Homework and submission")}</h2>'+p(*HOMEWORK)
-    body += p("締切は12月16日 23:59（日本時間）。","Due December 16 at 23:59 JST.")
+    body += p("実験の結果画像や件数（保存済み座標の場合はその出力）を添える。授業に参加できなかった場合は、あとで試してもらうか、次に何を確かめたいかを書く。",
+              "Include the two result images and counts, or the saved-box output. If you missed the in-class review, show someone your results later or say what you would ask them to check.")
+    body += p("締切は12月16日 23:59 JST。","Due December 16 at 11:59 PM JST.")
+    body += c.links([("../../final-project.html","最終作品の要項","Final project requirements")],11,"challenge.html")
     head = c.page_head("Week 11 · Face detection challenge","course-pages.css","course-page.js",VERSION)
     c.write(folder/"challenge.html",head+vision_tutorial.code_assets(VERSION)+f'</head><body class="course-challenge vision-challenge" data-release="{RELEASE}">'+header+
-            '<main id="course-page" hidden><h1>'+bi("顔検出チャレンジ","Face detection challenge")+'</h1>'+body+
+            '<main id="course-page" hidden><h1>'+bi("顔検出器をだませる？","Can you fool the detector?")+'</h1>'+body+
             c.links([("lecture.html","講義スライド","Lecture slides")],11,"challenge.html")+'</main></body></html>\n')
     stdout = io.StringIO()
     with contextlib.chdir(folder), contextlib.redirect_stdout(stdout):
@@ -562,9 +626,16 @@ def build_materials(root, folder, c, header, results):
     ]
     for name in ("practice.ipynb","week-11-in-class-modules.ipynb"):
         c.notebook(folder/name,practice)
-    challenge = [c.mdcell("# 顔検出チャレンジ / Face detection challenge\n\n氏名 / Name:\n\n"
-                          "## 予想 / Prediction\n\n## 1つの変更 / One change\n\n## 比較 / Before and after\n\n"
-                          "## 確認 / Check the image or saved boxes"), c.codecell("# Your code")]
+    challenge = [
+        c.mdcell("# 顔検出器をだませる？ / Can you fool the detector?\n\n氏名 / Name:\n\n"
+                 "## 予想 / Prediction\n何を1つ変える？ どの枠が変わりそう？\n\n"
+                 "## 結果 / Results\n変更前と変更後の画像・枠の数（または保存済み座標の結果）。\n\n"
+                 "## 見せ合い / Peer check\n友だちが気づいた枠は？ 次は何を試す？"),
+        c.codecell("# ここに試したコードを書く / Your experiment"),
+        c.mdcell("## 最終作品の1ページ計画 / One-page final project plan\n"
+                 "- 使う人か問い / User or question\n- 入力と出力 / Input and output\n- 必要ファイル / Needed files\n"
+                 "- テスト3つ / Three checks"),
+    ]
     c.notebook(folder/"challenge-starter.ipynb",challenge)
     c.notebook(folder/"challenge-face-detection.ipynb",practice+challenge)
     files = [name for name,_,_ in resources if not name.endswith((".zip", ".html"))]
@@ -581,8 +652,8 @@ def update_agenda(root,c):
     path = root/"content/weeks/11-objects-modules.md"
     front = path.read_text().split("---",2)[1]
     entries = dict(title=SPEC["title"],title_ja=SPEC["title_ja"],
-                   overview="Python show-and-tell, a brief history of face recognition, four detector demos, and a hands-on OpenCV face detection lab.",
-                   overview_ja="先週のPython作品発表、顔認識の歴史とライブラリ比較、OpenCVで顔を見つける実験。")
+                   overview="Run last week’s Python projects, compare face detectors, try to fool one, and watch YuNet detect faces in a video.",
+                   overview_ja="先週のPython作品を実行。顔検出器を比較し、どこで間違うかを実験。最後は動画のデモ。")
     for key,value in entries.items():
         front = re.sub(r"^"+key+r":.*$",key+": "+value,front,flags=re.M)
     sections = [
@@ -595,6 +666,7 @@ def update_agenda(root,c):
     body += """## Resources
 - [Week 11 Lecture — From faces to boxes](weeks/week-11/lecture.html) {lecture}
 - [VS Code code lab](weeks/week-11/face-lab.html) {support}
+- [動画で顔を探す / Video face detection](weeks/week-11/face-lab.html#video) {support}
 - [実行例 / Worked examples](weeks/week-11/practice.ipynb) {fundamentals}
 - [Challenge and files](weeks/week-11/challenge.html) {challenge}
 - [Homework and submission](weeks/week-11/challenge.html#homework) {homework}

@@ -86,3 +86,14 @@ document.querySelectorAll('[data-vision-switch]').forEach(group => {
     });
   }
 });
+
+document.getElementById('slides-view')?.addEventListener('lecture:slidechange', () => {
+  document.querySelectorAll('.vision-slide[hidden] .vision-video').forEach(video => video.pause());
+});
+
+document.querySelectorAll('.vision-deck .vision-video').forEach(video => {
+  video.addEventListener('touchstart', event => event.stopPropagation(), { passive: true });
+  video.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') event.stopPropagation();
+  });
+});

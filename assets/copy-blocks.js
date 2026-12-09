@@ -58,7 +58,7 @@
       if(toolbar)toolbar.append(controls);
       else host.prepend(controls);
       let wrap;
-      if(target.closest('#slides-view')&&(target.hasAttribute('data-language')||target.querySelector('code'))){
+      if(target.closest('#slides-view, [data-code-wrap]')&&(target.hasAttribute('data-language')||target.querySelector('code'))){
         host.classList.add('copyable-code');
         wrap=document.createElement('button');
         wrap.type='button';wrap.className='block-wrap';wrap.innerHTML=wrapIcon;

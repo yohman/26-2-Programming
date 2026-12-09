@@ -42,3 +42,35 @@
     if (buttons.length) show(buttons[0]);
   }
 })();
+
+(() => {
+  const toc = document.querySelector('[data-vision-toc]');
+  if (!toc) return;
+  const links = [...toc.querySelectorAll('a[href^="#"]')];
+  const sections = [...document.querySelectorAll('[data-vision-topic]')];
+
+  function selectTopic() {
+    const requested = location.hash.slice(1);
+    const active = sections.find(section => section.id === requested) || sections[0];
+    for (const section of sections) section.hidden = section !== active;
+    for (const link of links) {
+      if (link.hash === '#' + active.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    return active;
+  }
+
+  for (const link of links) {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      const topic = selectTopic();
+      topic.querySelector('h2').focus({preventScroll: true});
+      window.scrollTo({top: 0});
+    });
+  }
+  window.addEventListener('hashchange', selectTopic);
+  window.addEventListener('popstate', selectTopic);
+  selectTopic();
+})();

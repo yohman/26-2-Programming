@@ -10,8 +10,8 @@ title_ja: 顔を見つけるPython
 course_date: 2026-12-10
 homework_due: 2026-12-16T23:59:00+09:00
 course_time: 13:10–14:50
-overview: Python show-and-tell, face recognition in daily life, and a hands-on OpenCV face detection lab.
-overview_ja: 先週のPython作品発表、身近な顔認証、OpenCVで顔を見つける実験。
+overview: Python show-and-tell, a brief history of face recognition, four detector demos, and a hands-on OpenCV face detection lab.
+overview_ja: 先週のPython作品発表、顔認識の歴史とライブラリ比較、OpenCVで顔を見つける実験。
 
 homework_title: Image checks and a project plan
 homework_title_ja: 画像の確認と作品計画
@@ -27,6 +27,7 @@ EN: Submit your image experiment and a one-page final project plan to UNIPA. Inc
 JP: 画像実験の記録と最終作品の1ページ計画をUNIPAへ提出。計画には対象者、入力、出力、必要ファイル、確認方法を3つ書く。
 ## Resources
 - [Week 11 Lecture — From faces to boxes](weeks/week-11/lecture.html) {lecture}
+- [VS Code code lab](weeks/week-11/face-lab.html) {support}
 - [実行例 / Worked examples](weeks/week-11/practice.ipynb) {fundamentals}
 - [Challenge and files](weeks/week-11/challenge.html) {challenge}
 - [Homework and submission](weeks/week-11/challenge.html#homework) {homework}

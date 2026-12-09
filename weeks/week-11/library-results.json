@@ -1,0 +1,32 @@
+{
+  "yunet": {
+    "portrait": {
+      "output": "lab-yunet-portrait.jpg",
+      "summary": "Face boxes: 1"
+    },
+    "group": {
+      "output": "lab-yunet-group.jpg",
+      "summary": "Face boxes: 62"
+    }
+  },
+  "blaze": {
+    "portrait": {
+      "output": "lab-blaze-portrait.jpg",
+      "summary": "Face boxes: 1"
+    },
+    "group": {
+      "output": "lab-blaze-group.jpg",
+      "summary": "Face boxes: 0"
+    }
+  },
+  "skimage": {
+    "portrait": {
+      "output": "lab-skimage-portrait.jpg",
+      "summary": "Face boxes: 1"
+    },
+    "group": {
+      "output": "lab-skimage-group.jpg",
+      "summary": "Face boxes: 33"
+    }
+  }
+}

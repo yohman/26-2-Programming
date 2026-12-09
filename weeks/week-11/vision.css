@@ -1,14 +1,105 @@
-.course-deck.vision-deck .vision-slide { padding: clamp(1.2rem, 3.3vw, 3.4rem); }
-.vision-slide h2 { margin-top: 0; }
-.course-deck .vision-dark { background: #152a2d; color: #f3f7ed; }
-.course-deck .vision-warm { background: #f4efe4; }
-.vision-dark .vision-source, .vision-dark .lesson-links a { color: #bcf4a3; border-color: #bcf4a3; }
-.vision-dark h1 { margin: 0 0 1.2rem; }
-.vision-prompt { border-inline-start: 3px solid #b2e996; padding-inline-start: 1rem; margin-top: 2.5rem; }
-.vision-prompt p { font-size: clamp(1rem, 1.8vw, 1.5rem); }
+
+.vision-deck, .vision-tutorial {
+  --paper: #fff; --ink: #202020; --muted: #656565; --line: #dce1e6;
+  --vision-copy: #484848; --vision-soft: #f1f3f5; --vision-accent: #245d51;
+  --vision-gutter: clamp(1.15rem, 5vw, 5.25rem);
+  background: #fff; color: var(--ink);
+}
+.vision-deck .lecture-header, .vision-deck main { width: 100%; max-width: none; }
+.vision-deck .lecture-header { padding: .45rem var(--vision-gutter); min-height: 3rem; }
+.vision-deck main { padding: 0; }
+.course-deck.vision-deck #slides-view > .slide-controls { padding: .3rem var(--vision-gutter); border-block-end: 1px solid #eff1f3; }
+.course-deck.vision-deck .vision-slide {
+  background: #fff; min-height: calc(100dvh - 6.25rem); color: var(--ink);
+  padding: clamp(1.45rem, 3.6vw, 3rem) var(--vision-gutter) clamp(2rem, 4.25vw, 3.5rem);
+}
+.course-deck.vision-deck .vision-slide h1,
+.course-deck.vision-deck .vision-slide h2 {
+  color: #202020; font-weight: 720; line-height: 1.19; margin: 0 0 clamp(.8rem, 2vw, 1.55rem);
+  text-wrap: balance;
+}
+.course-deck.vision-deck .vision-slide h2 { font-size: clamp(1.7rem, 4vw, 3.6rem); max-width: 1250px; }
+.course-deck.vision-deck .vision-opening { padding-top: clamp(3.5rem, 11vh, 8rem); }
+.vision-deck.lecture-embedded .vision-slide { min-height: 100%; padding: 1.15rem max(1rem, 4vw); }
+.vision-deck.lecture-embedded .vision-slide h1 { font-size: clamp(1.8rem, 6vw, 3.3rem); }
+.vision-deck.lecture-embedded .vision-slide h2 { font-size: clamp(1.45rem, 4.5vw, 2.6rem); }
+.vision-deck .lesson-lead { color: var(--vision-copy); font-weight: 500; line-height: 1.62; }
+.vision-slide .vision-note, .vision-tutorial .vision-note { color: var(--muted); }
+.vision-terminal {
+  font: 400 clamp(1.15rem, 3.4vw, 3.6rem)/1.4 var(--mono);
+  color: #64696b; margin-block: clamp(1.5rem, 6vh, 4.5rem) clamp(1.1rem, 3vh, 2rem);
+}
+.vision-terminal strong { color: #171717; font-weight: 500; }
+.vision-terminal em { font-style: normal; color: var(--vision-accent); }
+.vision-year {
+  color: var(--vision-accent); margin: 0 0 .8rem;
+  font: 500 clamp(1.1rem, 2.9vw, 2.8rem)/1.18 var(--mono);
+}
+.vision-legal blockquote {
+  font-size: clamp(1.45rem, 3.2vw, 3rem); font-weight: 590; letter-spacing: -.035em;
+  line-height: 1.4; margin: 0 0 .75rem;
+}
+.vision-inputs, .vision-library-outputs, .vision-tutorial-results {
+  display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1fr);
+  gap: clamp(.65rem, 2.2vw, 1.8rem); align-items: start;
+}
+.vision-inputs figure, .vision-library-outputs figure, .vision-tutorial-result { margin: 0; min-width: 0; }
+.vision-inputs img, .vision-library-outputs img, .vision-tutorial-result img {
+  display: block; max-width: 100%; width: 100%; max-height: 48vh; object-fit: contain; object-position: left top;
+}
+.vision-inputs figcaption, .vision-library-outputs figcaption, .vision-tutorial-result figcaption {
+  color: var(--vision-copy); margin: .45rem 0; font-size: clamp(.77rem, 1.3vw, 1rem); line-height: 1.5;
+}
+.vision-library-layout {
+  display: grid; gap: clamp(1.25rem, 3vw, 3rem); grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: start;
+}
+.vision-library-layout > div { min-width: 0; }
+.vision-library-layout .vision-library-outputs { grid-template-columns: minmax(0,.82fr) minmax(0,1.12fr); }
+.vision-library-layout .lesson-code pre { font-size: clamp(.77rem, 1.06vw, 1.15rem); }
+.vision-library-layout .vision-reveal { margin-top: .85rem; }
+.vision-table-wrap { overflow-x: auto; }
+.vision-table { width: 100%; border-collapse: collapse; text-align: left; min-width: 630px; margin: 0 0 1.25rem; }
+.vision-table :is(th, td) { padding: .75rem .8rem; border-bottom: 1px solid #dce1e6; vertical-align: top; }
+.vision-table thead { background: var(--vision-soft); }
+.vision-table td { color: var(--vision-copy); line-height: 1.55; }
+.vision-table th[scope=row] { white-space: nowrap; }
+.vision-tutorial main { max-width: 1340px; padding: 2.2rem var(--vision-gutter) 5rem; }
+.vision-tutorial main[hidden], .vision-tutorial [data-vision-topic][hidden] { display: none; }
+.vision-tutorial h1 { margin: 0 0 2.2rem; font-size: clamp(2.1rem, 4.5vw, 4rem); line-height: 1.15; letter-spacing: -.04em; }
+.vision-tutorial-grid {
+  display: grid; grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+  gap: clamp(1.6rem, 5vw, 4.5rem); align-items: start;
+}
+.vision-tutorial-grid nav { position: sticky; top: 1.25rem; display: grid; gap: .3rem; }
+.vision-tutorial-grid nav a {
+  display: block; padding: .44rem .7rem; border-inline-start: 2px solid transparent; color: var(--muted);
+  text-decoration: none; font-size: .94rem;
+}
+.vision-tutorial-grid nav a:hover { color: var(--ink); text-decoration: underline; }
+.vision-tutorial-grid nav a[aria-current] { color: var(--ink); border-color: var(--vision-accent); background: #f1f5f3; font-weight: 720; }
+.vision-tutorial article { min-width: 0; max-width: 800px; }
+.vision-tutorial [data-vision-topic] { margin-bottom: 3rem; }
+.vision-tutorial h2 { margin: 0 0 1rem; font-size: clamp(1.35rem, 2.7vw, 2.35rem); line-height: 1.22; letter-spacing: -.025em; }
+.vision-tutorial [data-vision-topic] > p { color: var(--vision-copy); }
+.vision-tutorial .lesson-code { margin: 1rem 0; }
+.vision-tutorial .code-toolbar { background: var(--vision-soft); color: var(--muted); padding: .4rem .75rem; font: .77rem var(--mono); }
+.vision-tutorial .lesson-code pre { margin: 0; padding: .9rem; background: #142331; color: #f4f7f8; overflow: auto; font: .94rem/1.58 var(--mono); }
+.vision-tutorial :is(.vision-console,.vision-file-tree) { margin: .6rem 0; background: var(--vision-soft); color: var(--ink); padding: .8rem; overflow: auto; }
+.vision-tutorial .vision-tutorial-results { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem; }
+.vision-tutorial-result { margin-top: 1rem; }
+.vision-tutorial-result img { max-height: 26rem; }
+.vision-setup-grid { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: start; }
+.vision-setup-grid ul { margin-top: 0; padding-inline-start: 1.15rem; }
+.vision-setup-grid li + li { margin-top: .45rem; }
+@media (max-width: 760px) {
+  .vision-library-layout, .vision-tutorial-grid, .vision-setup-grid { grid-template-columns: 1fr; }
+  .vision-tutorial-grid nav { position: static; grid-template-columns: repeat(auto-fit,minmax(8rem,1fr)); }
+  .vision-library-layout .vision-library-outputs { margin-top: .25rem; }
+}
 .vision-split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: start; }
 .vision-case figure { margin: 0; }
-.vision-case img, .vision-result img { display: block; width: 100%; max-height: 48vh; object-fit: contain; object-position: left top; }
+.vision-case img, .vision-result img { display: block; width: 100%; max-height: 54vh; object-fit: contain; object-position: left top; }
 .vision-source { display: inline-block; color: #285444; font-weight: 700; margin: .6rem 1rem 0 0; font-size: .85rem; }
 .vision-reveal { margin: .75rem 0; border-block-start: 1px solid #b4bfb5; padding-block: .7rem; }
 .vision-reveal summary { cursor: pointer; font-weight: 750; line-height: 1.45; }

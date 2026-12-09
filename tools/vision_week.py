@@ -7,29 +7,37 @@ import json
 import re
 import zipfile
 
+import vision_library
+import vision_tutorial
 
-VERSION = "20261209-face-lab"
+
+VERSION = "20261209-face-history"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
 SLIDES = (
-    "show-tell", "phone", "airport", "photos", "three-questions", "match",
-    "models", "limits", "predict", "stages", "detect", "draw", "swap", "tune",
-    "extend", "challenge", "project",
+    "show-tell", "origin", "stadium", "movie", "metro", "airport",
+    "three-questions", "match", "limits", "lab-compare",
+    "lab-haar", "lab-yunet", "lab-blaze", "lab-skimage", "tool-choice",
+    "predict", "stages", "detect", "draw", "swap", "tune", "extend",
+    "challenge", "project",
 )
 SPEC = dict(title="From faces to boxes", title_ja="顔を見つけるPython",
             date=DATE, due=DUE, slides=SLIDES)
 
-FACE_ID = "https://support.apple.com/en-us/102381"
-PHONE_ARTICLE = "https://www.apple.com/newsroom/2017/09/the-future-is-here-iphone-x/"
-PHONE_IMAGE = "https://www.apple.com/newsroom/images/product/iphone/standard/iphonex_face_recognition_beach_inline.jpg.large.jpg"
+ORIGIN_ARTICLE = "https://www.wired.com/story/secret-history-facial-recognition/"
+ORIGIN_IMAGE = "https://media.wired.com/photos/5e0fd4c823478200081bfbc7/191:100/w_1280,c_limit/WI020120_FF_WoodyBledsoe_01.jpg"
+ORIGIN_RESEARCH = "https://www.cambridge.org/core/books/cambridge-handbook-of-facial-recognition-in-the-modern-state/facial-recognition-technology-in-context/A4F5E2C52EF9CFD27E8F04D0DD60074D"
+STADIUM_ARTICLE = "https://www.cbsnews.com/news/big-brother-at-the-big-game/"
+STADIUM_CREDIT = "https://commons.wikimedia.org/wiki/File:Raymond_James_Stadium_aerial.jpg"
+MOVIE_ARTICLE = "https://amblin.com/movie/minority-report/"
+MOVIE_IMAGE = "https://amblin.com/wp-content/uploads/2018/09/minorityreport_2002_photo_1920x1080-10_hero-1024x576.jpg"
+MOVIE_CLIP = "https://www.youtube.com/watch?v=901lYbPmqu4"
+METRO_CASE = "https://hudoc.echr.coe.int/?i=001-225655"
 AIRPORT_ARTICLE = "https://www.narita-airport.jp/html/faceexpress/en/index.html"
 AIRPORT_IMAGE = "https://www.narita-airport.jp/html/faceexpress/img/original/face_express_image_about1_sp_en.jpg"
-PHOTOS_ARTICLE = "https://machinelearning.apple.com/research/recognizing-people-photos"
-PHOTOS_IMAGE = "https://mlr.cdn-apple.com/media/rec_people_fig1_752f897eed.jpg"
 CASCADE = "https://docs.opencv.org/4.x/d1/de5/classcv_1_1CascadeClassifier.html"
 MODELS = "https://docs.opencv.org/4.x/d0/dd4/tutorial_dnn_face.html"
-MEDIAPIPE = "https://developers.google.com/edge/mediapipe/solutions/vision/face_detector"
 NIST = "https://pages.nist.gov/frvt/html/frvt_demographics.html"
 NASA = "https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut"
 
@@ -41,13 +49,21 @@ if image is None:
     raise FileNotFoundError(photo)
 
 gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-model = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-detector = cv2.CascadeClassifier(model)
-faces = detector.detectMultiScale(gray, 1.1, 5, minSize=(20, 20))
+model = "haarcascade_frontalface_default.xml"
+detector = cv2.CascadeClassifier(
+    cv2.data.haarcascades + model
+)
+faces = detector.detectMultiScale(
+    gray, 1.1, 5, minSize=(20, 20)
+)
 print(f"Face boxes in {photo}: {len(faces)}")'''
 
 DRAW = '''for x, y, w, h in faces:
-    cv2.rectangle(image, (x, y), (x + w, y + h), (0, 255, 0), 2)
+    top_left = (x, y)
+    bottom_right = (x + w, y + h)
+    cv2.rectangle(
+        image, top_left, bottom_right, (0, 255, 0), 2
+    )
 
 cv2.imwrite("result.jpg", image)'''
 
@@ -110,6 +126,7 @@ def capture_examples(folder):
 def build(root, c):
     folder = root / "weeks/week-11"
     results = capture_examples(folder)
+    library_results = json.loads((folder / "library-results.json").read_text())
     bi, p = c.bi, c.p
     slides = {}
 
@@ -129,9 +146,10 @@ def build(root, c):
     def picture(path, alt):
         return f'<img src="{path}" alt="{html.escape(alt, quote=True)}" decoding="async">'
 
-    def case(image, alt, ja, en, why, article, extra=""):
-        media = f'<figure>{picture(image, alt)}{article}</figure>'
-        return '<div class="vision-split vision-case">'+media+'<div>'+p(ja,en,"lesson-lead")+why+extra+'</div></div>'
+    def case(image, alt, year, ja, en, why, credits):
+        media = f'<figure>{picture(image, alt)}{credits}</figure>'
+        return ('<div class="vision-split vision-case">'+media+'<div>'
+                +f'<p class="vision-year">{year}</p>'+p(ja,en,"lesson-lead")+why+'</div></div>')
 
     def lesson_links(items):
         return c.links(items, 11, "lecture.html")
@@ -156,36 +174,59 @@ def build(root, c):
         )
 
     slide("show-tell", "先週の .py を見せ合おう", "Show us your .py",
-          p("ターミナルで自分の作品を実行。引数を1つ変えて、もう一度。",
-            "Run your own script in the terminal. Change one argument and run it again.", "lesson-lead")
-          +'<div class="vision-prompt">'+p("1人1分。どのコードで見た目や動きが変わった？",
-                                         "One minute per person. Which line changed what we saw?")+'</div>'
-          +lesson_links([("../week-10/challenge.html#examples", "先週の実行例", "Last week’s examples")]), "vision-dark")
+          '<div class="vision-terminal" aria-hidden="true">$ python3 <strong>your_script.py</strong> <em>5</em></div>'
+          +p("作品を実行 → 引数を1つ変える → 何が変わったか見せる。",
+             "Run your script. Change one argument. Show us what changed.", "lesson-lead")
+          +p("1人1分。どのコードで見た目や動きが変わった？",
+             "One minute each. Which line changed what we saw?", "vision-note")
+          +lesson_links([("../week-10/challenge.html#examples", "先週の実行例", "Last week’s examples")]), "vision-opening")
 
-    slide("phone", "スマホのロック解除", "Unlocking a phone",
-          case(PHONE_IMAGE, "Apple’s Face ID product demonstration", "スマホに顔を向けると、ロックが開く。",
-               "Look at the phone and it unlocks.",
-               reveal("何と照合する？", "What does it compare?",
-                      p("Face IDは赤外線画像と深度の情報を使い、登録した顔のデータと照合する。",
-                        "Face ID uses infrared and depth information to check against the face enrolled on the device.")),
-               source(PHONE_ARTICLE, "Appleの実演画像", "Apple demonstration"),
-               source(FACE_ID, "Face IDのしくみ", "How Face ID works")), "vision-editorial")
-    slide("airport", "成田で顔が搭乗手続きに", "A face at the boarding gate",
-          case(AIRPORT_IMAGE, "Narita Airport’s Face Express passport and face check illustration",
-               "成田空港のFace Expressでは、顔で搭乗手続きを進められる。",
-               "At Narita, Face Express can use a face during boarding procedures.",
-               reveal("最初に何と照合する？", "What gets checked first?",
-                      p("チェックイン機でパスポート写真とその場の顔を照合。その後、登録した顔を搭乗手続きに使う。",
-                        "The kiosk compares a live image with the passport photo. The enrolled face is then used during boarding procedures.")),
+    slide("origin", "人が顔を測り、機械が比べた", "A human measured. A machine compared.",
+          case(ORIGIN_IMAGE, "Editorial illustration from WIRED’s history of facial recognition", "1960s",
+               "目や鼻の位置を、人が写真の上で指定した。",
+               "A person marked the positions of eyes and noses on photographs.",
+               reveal("コンピューターに任せたのは？", "What did the computer do?",
+                      p("ウディ・ブレッドソーらは、顔の各部の距離などを数字にして、候補写真と比べた。WIREDは初期研究と米国の情報機関とのつながりを報じている。",
+                        "Woody Bledsoe’s team turned facial measurements into numbers and compared them against candidate photos. WIRED traces links between early research and US intelligence.")),
+               source(ORIGIN_ARTICLE,"WIREDの記事・イラスト","WIRED article and image")
+               +source(ORIGIN_RESEARCH,"研究史","Research history")), "vision-editorial")
+    slide("stadium", "観客は試合を見た。カメラは観客を見た。", "Fans watched the game. Cameras watched the fans.",
+          case("stadium-nasa.jpg", "NASA aerial photo of the stadium in 2008, seven years after the experiment", "2001",
+               "スーパーボウルの会場で、警察は入場者の顔を照合する技術を試した。",
+               "At the Super Bowl in Tampa, police tested face matching on people entering the stadium.",
+               reveal("何と比べていた？", "What were they comparing against?",
+                      p("警察が用意した写真リスト。観客への事前告知がなく、監視とプライバシーを巡る議論になった。",
+                        "A police photo list. The unannounced test sparked a debate about surveillance and privacy.")),
+               source(STADIUM_ARTICLE,"CBSの当時の報道","Contemporary CBS report")
+               +source(STADIUM_CREDIT,"会場写真（NASA、2008年）","Stadium photo (NASA, 2008)")), "vision-editorial")
+    slide("movie", "映画の街では、通るだけで名前を呼ばれる", "In the movie, the city knows your name",
+          case(MOVIE_IMAGE, "Studio still from Steven Spielberg’s Minority Report", "2002 · Minority Report",
+               "広告が通行人を名前で呼び、ロボットが部屋を回って人を探す。",
+               "Ads address shoppers by name. Robots sweep an apartment building to find someone.",
+               reveal("映画で読み取るのは顔？", "What do the scanners actually read?",
+                      p("映画に出てくるのは目のスキャン。身体の情報で人を照合する発想は顔認証にも共通する。誰が、いつ、何のために照合できる？",
+                        "The film uses eye scans. Using a physical trait to check identity is the idea it shares with facial recognition. Who gets to run the check, and why?")),
+               source(MOVIE_CLIP,"ロボットの場面を見る","Watch the spider-robot scene")
+               +source(MOVIE_ARTICLE,"Amblinの作品・画像","Amblin film and image")), "vision-editorial")
+    slide("metro", "地下鉄で、人を特定する", "A face match in the Moscow metro",
+          '<div class="vision-split vision-legal"><div><p class="vision-year">2019 → 2023</p>'
+          +'<blockquote>'+bi("「追跡されているという意識は、抗議行動への参加をためらわせるおそれがある。」",
+                             "The awareness of being watched and tracked might discourage people from exercising their right to protest.")+'</blockquote>'
+          +source(METRO_CASE,"欧州人権裁判所判決","European Court of Human Rights judgment")+'</div><div>'
+          +p("モスクワで一人で抗議した男性が、顔認識技術で特定されたと裁判所は判断した。",
+             "The court found that face recognition was used to identify a man after a peaceful solo protest in Moscow.", "lesson-lead")
+          +reveal("裁判所の判断", "What did the court decide?",
+                  p("欧州人権裁判所は2023年に、プライバシーと表現の自由の侵害を認めた。",
+                    "In 2023, the European Court of Human Rights found violations of privacy and freedom of expression."))
+          +'</div></div>')
+    slide("airport", "成田では、本人かどうかを確認する", "At Narita, a face can help confirm identity",
+          case(AIRPORT_IMAGE, "Narita Airport’s Face Express passport and face check illustration", "Face Express",
+               "チェックイン機で、パスポート写真とその場の顔を比べる。",
+               "At check-in, the kiosk compares the passport photo with the face in front of it.",
+               reveal("空港とスタジアムの違いは？", "What changes between the airport and the stadium?",
+                      p("成田の最初の照合は、利用を選んだ人の顔とパスポート写真の1対1。スタジアムでは警察の写真リストから候補を探した。",
+                        "Narita’s initial check compares one face with one passport photo after the traveler opts in. At the stadium, police searched a photo list for candidates.")),
                source(AIRPORT_ARTICLE, "成田空港 Face Express", "Narita Airport Face Express")), "vision-editorial")
-    slide("photos", "写真アプリの人物アルバム", "Finding someone in Photos",
-          case(PHOTOS_IMAGE, "Apple research figure showing people groups, search and memories in Photos",
-               "別の日の写真を見ても、同じ人物の写真をまとめられる。",
-               "An album can group photos of the same person across different days.",
-               reveal("名前はどこから？", "Where does the name come from?",
-                      p("似た人物画像をグループにまとめ、ユーザーがそのグループに名前を付ける。",
-                        "The app groups similar appearances. The user can give that group a name.")),
-               source(PHOTOS_ARTICLE, "Appleの研究記事と図1", "Apple research article and Figure 1")), "vision-editorial")
 
     slide("three-questions", "顔を使った3つの問い", "Three questions about a face",
           '<div class="vision-questions">'
@@ -207,15 +248,6 @@ def build(root, c):
           +p("この数字の並びを特徴ベクトル（embedding）と呼ぶ。照合方法の一例をOpenCVで確認できる。",
              "The list of numbers is a feature vector, or embedding. OpenCV documents one way to build and compare it.","vision-note")
           +source(MODELS,"OpenCVの実装例","OpenCV implementation"))
-    slide("models", "Pythonで使える道具", "Tools we can use from Python",
-          '<dl class="vision-list">'
-          '<dt>OpenCV Haar Cascade</dt><dd>'+bi("明暗のパターンを段階的に調べる顔検出器。今回使う。",
-                                                   "A classic detector that tests light and dark patterns in stages. We use it today.")+'</dd>'
-          '<dt>OpenCV YuNet / SFace</dt><dd>'+bi("YuNetは顔の位置を検出。SFaceは照合用の特徴を作る。",
-                                                   "YuNet detects faces. SFace extracts features for matching.")+'</dd>'
-          '<dt>MediaPipe / BlazeFace</dt><dd>'+bi("画像や動画で顔の枠と目・鼻などの点を返す。",
-                                                    "Finds boxes and key points, such as eyes and noses, in images and video.")+'</dd></dl>'
-          +source(CASCADE,"Haarの資料","Haar docs")+source(MODELS,"YuNetとSFace","YuNet and SFace")+source(MEDIAPIPE,"MediaPipeの資料","MediaPipe docs"))
     slide("limits", "どんな場面で外れる？", "Where does it fail?",
           p("暗い・遠い・横向き・顔が隠れる。どれならこの検出器が苦手そう？",
             "Dark, distant, turned sideways or partly hidden. Which might cause a miss?", "lesson-lead")
@@ -225,6 +257,71 @@ def build(root, c):
                   +p("条件や集団によって照合の誤り方は変わる。写真を使うときは許可・用途・保存場所を確認する。",
                      "Matching error rates can vary with image quality, the algorithm and the group tested. For class, use the supplied images or photos you have permission to use."))
           +source(NIST,"NISTの比較研究","NIST evaluation"), "vision-warm")
+
+    slide("lab-compare", "同じ写真を、4つの方法で", "Same photos. Four detectors.",
+          '<div class="vision-inputs"><figure>'+picture("astronaut.png", "Astronaut portrait")
+          +'<figcaption>'+bi("顔が大きい写真","A close portrait")+'</figcaption></figure><figure>'
+          +picture("vision-input.jpg","Reitaku group photo")
+          +'<figcaption>'+bi("顔が小さい集合写真","A group with small faces")+'</figcaption></figure></div>'
+          +p("緑の枠が付いた場所を見よう。枠の数だけで良し悪しは決まらない。",
+             "Look at where the boxes land. More boxes can mean more faces found, more mistakes, or both.", "vision-note"))
+
+    haar_runs = {name: results[key] for name, key in (("portrait","orbit"),("group","group"))}
+    examples = (
+        ("haar","OpenCV · Haar Cascade", DETECT+"\n\n"+DRAW, haar_runs, CASCADE, None,
+         ("明暗のパターンを調べる。モデルはOpenCVに同梱。","Looks for light-and-dark patterns. OpenCV includes the model.")),
+        ("yunet","OpenCV · YuNet", vision_library.YUNET, library_results["yunet"],
+         vision_library.YUNET_DOCS, vision_library.YUNET_MODEL,
+         ("ニューラルネットで枠・顔の特徴点・スコアを返す。","A neural detector returns boxes, landmarks and a score.")),
+        ("blaze","MediaPipe · BlazeFace", vision_library.BLAZE, library_results["blaze"],
+         vision_library.BLAZE_DOCS, vision_library.BLAZE_MODEL,
+         ("緑の枠と、目・鼻などの6つの点。集合写真は近距離用モデルには難しい。",
+          "Green boxes plus six landmarks around the eyes, nose and other points. A distant group is a hard test for this short-range model.")),
+        ("skimage","scikit-image · LBP Cascade", vision_library.SKIMAGE, library_results["skimage"],
+         vision_library.SKIMAGE_DOCS, None,
+         ("周囲との明るさの違いを比べる。結果は座標を持つ辞書のリスト。",
+          "Compares local brightness patterns and returns a list of dictionaries with coordinates.")),
+    )
+    for name, title, code, runs, docs, model, description in examples:
+        outputs = '<div class="vision-library-outputs">'
+        for variant, label in (("portrait",("ポートレート","Portrait")),("group",("集合写真","Group photo"))):
+            run = runs[variant]
+            outputs += ('<figure><a href="'+run["output"]+'" target="_blank" rel="noopener">'
+                        +picture(run["output"],title+" face detection result (open full size)")
+                        +'</a><figcaption>'+bi(*label)+'<br><code>'+html.escape(run["summary"])+'</code></figcaption></figure>')
+        outputs += '</div>'
+        snippet = c.code_html(code)
+        if name == "haar":
+            snippet = c.code_html(DETECT)+reveal("枠を描くコード", "Show the drawing code", c.code_html(DRAW))
+        if name == "blaze":
+            before, draw = code.split("\n\nimage = Image.open",1)
+            snippet = (c.code_html(before.replace("from PIL import Image, ImageDraw\n",""))
+                       +reveal("枠と点を描くコードを開く","Show the drawing code",
+                               c.code_html("from PIL import Image, ImageDraw\n\nimage = Image.open"+draw)))
+        slide("lab-"+name, title, title,
+              p(*description,"vision-note")+'<div class="vision-library-layout"><div>'+snippet+'</div>'
+              +outputs+'</div>'+source(docs,"公式ドキュメント","Official documentation")
+              +(source(model,"モデルファイル","Model file") if model else ""))
+
+    table = (
+        ("OpenCV Haar", ("やさしい","Easy"), ("基本を学ぶ・正面の顔","Learn the basics on frontal faces"),
+         ("モデル同梱。設定が少ない。","Built-in model and few settings."), ("小さい顔や横顔を見落としやすい。","Can miss small or turned faces.")),
+        ("OpenCV YuNet", ("中くらい","Moderate"), ("顔の枠と位置の手がかり","Boxes and face landmarks"),
+         ("スコアで候補を絞れる。","Scores let you filter candidates."), ("ONNXファイルと画像サイズが必要。","Requires ONNX weights and input dimensions.")),
+        ("MediaPipe", ("中くらい","Moderate"), ("近距離の顔・動画","Close faces and video"),
+         ("6つの点。動画用APIもある。","Six landmarks and a video API."), ("モデルの準備が必要。近距離用は遠い顔に弱い。","Needs a model file. Short-range weights can miss distant faces.")),
+        ("scikit-image", ("やさしい","Easy"), ("画像処理の実験・座標の分析","Image experiments and coordinate analysis"),
+         ("座標を辞書で扱える。モデル同梱。","Coordinate dictionaries and a built-in model."), ("正面向きが前提。顔の特徴点は返さない。","Frontal model. Returns boxes only.")),
+    )
+    slide("tool-choice", "何を作るかで選ぶ", "Choose for the job",
+          '<div class="vision-table-wrap"><table class="vision-table"><thead><tr>'
+          +''.join('<th scope="col">'+bi(a,b)+'</th>' for a,b in (("方法","Method"),("難しさ","Setup"),("得意","Use it for"),
+                 ("長所","Strength"),("注意","Trade-off")))+'</tr></thead><tbody>'
+          +''.join('<tr><th scope="row">'+name+'</th>'+''.join('<td>'+bi(*pair)+'</td>' for pair in cols)+'</tr>' for name,*cols in table)
+          +'</tbody></table></div>'
+          +p("今日は OpenCV Haar。追加のモデルファイルなしで、画像→枠→件数を作れる。",
+             "Today we’ll use OpenCV Haar. Its built-in model gets us from a photo to boxes and a count.", "lesson-lead")
+          +lesson_links([("face-lab.html","VS Codeで作る手順","VS Code walkthrough")]))
 
     slide("predict", "Pythonでできる？", "Can we do this with Python?",
           '<div class="vision-split vision-case"><figure>'+picture("astronaut.png","Public-domain NASA astronaut portrait")
@@ -252,7 +349,7 @@ def build(root, c):
                   c.code_html('python3 -m pip install "opencv-python<5"',language="shell")
                   +p('Windowsでは <code>python</code>、Notebookでは <code>%pip install "opencv-python&lt;5"</code>。',
                      'On Windows use <code>python</code>. In a notebook use <code>%pip install "opencv-python&lt;5"</code>.'))
-          +lesson_links([("face_demo.py","全コード","Full script")]))
+          +lesson_links([("face-lab.html#first-run","VS Codeで実行","Run it in VS Code")]))
     slide("draw", "緑の枠を描いて保存", "Draw green boxes and save",
           '<div class="vision-split vision-results"><div>'+c.code_html(DRAW)
           +p("<code>x, y</code> は左上。幅 <code>w</code> と高さ <code>h</code> を足すと右下。OpenCVの色は青・緑・赤の順。",
@@ -286,7 +383,8 @@ def build(root, c):
           p(*ACTIVITY,"lesson-lead")
           +p("予想を書き、変更は1つに絞る。枠の数と画像を見比べて、見落としか誤検出を記録する。",
              "Write a prediction. Make one change. Compare the boxes by eye and document a miss or false alarm when you find one.")
-          +lesson_links([("challenge.html","チャレンジと必要ファイル","Challenge and files"),
+          +lesson_links([("face-lab.html","OpenCVコード集","OpenCV walkthrough"),
+                         ("challenge.html","チャレンジと必要ファイル","Challenge and files"),
                          ("practice.ipynb","実行例Notebook","Worked-example notebook")]),"vision-warm")
     slide("project", "最終作品の1ページ計画", "A one-page final project plan",
           p(*HOMEWORK,"lesson-lead")
@@ -314,11 +412,13 @@ def build(root, c):
             f'<script id="vision-data" type="application/json">{data}</script></body></html>\n')
     c.write(folder/"face_demo.py",DETECT+'\n\n'+DRAW+'\n')
     build_materials(root, folder, c, header, results)
+    vision_tutorial.build(folder, c, VERSION, RELEASE, DETECT, DRAW, results, examples)
 
 
 def build_materials(root, folder, c, header, results):
     bi, p = c.bi, c.p
     resources = [
+        ("face-lab.html","VS Codeの手順と実行例","VS Code walkthrough and examples"),
         ("starter-files.zip","練習ファイル一式","Starter pack"),
         ("face_demo.py","短いPythonスクリプト","Minimal Python script"),
         ("astronaut.png","入力画像1","Input image 1"),
@@ -368,7 +468,7 @@ def build_materials(root, folder, c, header, results):
                           "## 確認 / Check the image or saved boxes"), c.codecell("# Your code")]
     c.notebook(folder/"challenge-starter.ipynb",challenge)
     c.notebook(folder/"challenge-face-detection.ipynb",practice+challenge)
-    files = [name for name,_,_ in resources if name!="starter-files.zip"]
+    files = [name for name,_,_ in resources if not name.endswith((".zip", ".html"))]
     files += ["demo-orbit.jpg","challenge-face-detection.ipynb","detect_faces.py","reitaku.jpg","detected-faces.jpg"]
     with zipfile.ZipFile(folder/"starter-files.zip","w") as bundle:
         for name in files:
@@ -382,8 +482,8 @@ def update_agenda(root,c):
     path = root/"content/weeks/11-objects-modules.md"
     front = path.read_text().split("---",2)[1]
     entries = dict(title=SPEC["title"],title_ja=SPEC["title_ja"],
-                   overview="Python show-and-tell, face recognition in daily life, and a hands-on OpenCV face detection lab.",
-                   overview_ja="先週のPython作品発表、身近な顔認証、OpenCVで顔を見つける実験。")
+                   overview="Python show-and-tell, a brief history of face recognition, four detector demos, and a hands-on OpenCV face detection lab.",
+                   overview_ja="先週のPython作品発表、顔認識の歴史とライブラリ比較、OpenCVで顔を見つける実験。")
     for key,value in entries.items():
         front = re.sub(r"^"+key+r":.*$",key+": "+value,front,flags=re.M)
     sections = [
@@ -395,6 +495,7 @@ def update_agenda(root,c):
     body = "".join(f"## {name}\nEN: {en}\nJP: {ja}\n" for name,(ja,en) in sections)
     body += """## Resources
 - [Week 11 Lecture — From faces to boxes](weeks/week-11/lecture.html) {lecture}
+- [VS Code code lab](weeks/week-11/face-lab.html) {support}
 - [実行例 / Worked examples](weeks/week-11/practice.ipynb) {fundamentals}
 - [Challenge and files](weeks/week-11/challenge.html) {challenge}
 - [Homework and submission](weeks/week-11/challenge.html#homework) {homework}

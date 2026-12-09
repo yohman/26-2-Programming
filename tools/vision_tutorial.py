@@ -1,0 +1,119 @@
+"""Week 11's runnable lab in the existing course-page shell."""
+
+import html
+
+
+def build(folder, c, version, release, detect, draw, runs, examples):
+    bi, p = c.bi, c.p
+    sections = []
+
+    def add(anchor, ja, en, body):
+        sections.append((anchor, ja, en, body))
+
+    def asset(path, ja, en):
+        return f'<a href="{path}">{bi(ja,en)} ↗</a>'
+
+    def result(run, label):
+        return ('<figure class="vision-tutorial-result"><img src="'
+                +run["output"]+'" alt="Output from the face detector">'
+                '<figcaption>'+bi(*label)+'<br><code>'+html.escape(run["summary"])+'</code></figcaption></figure>')
+
+    def explain(ja, en):
+        return p(ja, en, "vision-note")
+
+    setup = ('<div class="vision-setup-grid"><div>'
+             +c.list_html([
+                 ("VS Codeで <strong>File → Open Folder</strong>。新規フォルダを開く。",
+                  "In VS Code, choose <strong>File → Open Folder</strong> and open a new folder."),
+                 ("画像 <code>astronaut.png</code> をフォルダに保存。<code>face_demo.py</code> を新規作成する。",
+                  "Save <code>astronaut.png</code> in the folder and create a new file called <code>face_demo.py</code>."),
+                 ("<strong>Terminal → New Terminal</strong> で次のコマンドを実行。",
+                  "Choose <strong>Terminal → New Terminal</strong> and run the command below."),
+             ])+asset("astronaut.png","サンプル画像を開く","Open sample portrait")+'</div>'
+             +'<pre class="vision-file-tree" data-no-copy>face-lab/\n├── astronaut.png\n└── face_demo.py</pre></div>'
+             +p("Mac", "Mac")+c.code_html('python3 -m pip install "opencv-python<5"',language="shell")
+             +p("Windows", "Windows")+c.code_html('python -m pip install "opencv-python<5"',language="shell")
+             +explain("VS Codeの <strong>Python: Select Interpreter</strong> で使うPythonを選ぶ。実行にも、インストールと同じコマンド名（<code>python3</code> または <code>python</code>）を使う。",
+                      "Use <strong>Python: Select Interpreter</strong> in VS Code to pick your Python. Use the same command name for installation and execution."))
+    add("setup","準備","Set up VS Code",setup)
+
+    add("first-run","顔を探して枠を描く","Find faces and draw boxes",
+        explain("このコードを <code>face_demo.py</code> に貼り付けて保存。",
+                "Paste this code into <code>face_demo.py</code> and save.")
+        +c.code_html(detect+"\n\n"+draw)
+        +p("ターミナルで実行。Windowsでは <code>python face_demo.py</code>。",
+           "Run it in the terminal. On Windows use <code>python face_demo.py</code>.")
+        +c.code_html("python3 face_demo.py",language="shell")
+        +result(runs["orbit"],("result.jpg をVS Codeで開く","Open result.jpg in VS Code"))
+        +explain("<code>imread</code> で画像を読む。検出器は <code>x, y, w, h</code> を返す。<code>for</code> で枠を描き、<code>imwrite</code> で保存する。",
+                 "<code>imread</code> opens the photo. The detector returns <code>x, y, w, h</code>. The loop draws each box, then <code>imwrite</code> saves the picture."))
+
+    add("swap","別の画像を試す","Swap the input photo",
+        p("集合写真を同じフォルダに <code>vision-input.jpg</code> として保存。次の1行を変えて再実行。",
+          "Save the group photo beside the script as <code>vision-input.jpg</code>. Replace this one line and run again.")
+        +asset("vision-input.jpg","集合写真を開く","Open group photo")
+        +c.code_html('photo = "vision-input.jpg"')
+        +result(runs["group"],("集合写真での出力","Group photo result"))
+        +explain("同じ名前の <code>result.jpg</code> が更新される。前の画像を残すなら、保存名を変える。",
+                 "Running again replaces <code>result.jpg</code>. Change the save filename to keep both versions."))
+
+    add("tune","検出の設定を変える","Tune one detector setting",
+        p("集合写真のまま、次の呼び出しに置き換える。まず <code>minNeighbors</code> を 5 から 8 へ。",
+          "Keep the group photo and replace the detection call. Start by changing <code>minNeighbors</code> from 5 to 8.")
+        +c.code_html("faces = detector.detectMultiScale(\n    gray, scaleFactor=1.1,\n    minNeighbors=8, minSize=(20, 20)\n)")
+        +'<div class="vision-tutorial-results">'+result(runs["group"],("基準","Baseline"))
+        +result(runs["strict"],("より厳しく","Stricter"))+'</div>'
+        +c.list_html([
+            ("<code>minNeighbors=8</code> は重なる候補が多い枠を残す。","<code>minNeighbors=8</code> requires more supporting boxes around each detection."),
+            ("<code>scaleFactor=1.05</code> なら、さらに細かく大きさを変えて探す。","<code>scaleFactor=1.05</code> checks more sizes."),
+            ("<code>minSize=(48, 48)</code> なら、小さい顔は探さない。","<code>minSize=(48, 48)</code> skips smaller faces."),
+        ])
+        +'<details class="vision-reveal"><summary>'+bi("他の設定の実行結果","See the other two runs")+'</summary>'
+        +'<div class="vision-tutorial-results">'+result(runs["scales"],("細かい縮尺","Finer scales"))
+        +result(runs["larger"],("大きい顔だけ","Larger faces only"))+'</div></details>')
+
+    x, y, w, h = runs["orbit"]["boxes"][0]
+    add("coordinates","枠の座標を出す","Print each box’s coordinates",
+        p("ポートレートに戻す。スクリプトの最後に次のコードを足す。",
+          "Switch back to the portrait. Add this at the bottom of your script.")
+        +c.code_html('for x, y, w, h in faces:\n    print(f"left={x}, top={y}, width={w}, height={h}")')
+        +f'<pre class="vision-console" data-no-copy>{html.escape(runs["orbit"]["summary"])}\nleft={x}, top={y}, width={w}, height={h}</pre>'
+        +explain("縦横の位置とサイズはピクセル。左上が <code>(0, 0)</code>。",
+                 "The values are in pixels. The upper-left corner of the image is <code>(0, 0)</code>."))
+
+    installs = {
+        "yunet": 'python3 -m pip install "opencv-python>=4.8,<5"',
+        "blaze": "python3 -m pip install mediapipe Pillow",
+        "skimage": "python3 -m pip install scikit-image Pillow",
+    }
+    for name, title, code, outputs, docs, model, description in examples:
+        if name == "haar":
+            continue
+        intro = p(*description)+asset(docs,"公式ドキュメント","Official docs")
+        if model:
+            filename = "yunet.onnx" if name == "yunet" else "blaze.tflite"
+            intro += p(f'モデルを同じフォルダに <code>{filename}</code> として保存。',
+                       f'Save the model beside your script as <code>{filename}</code>.')
+            intro += asset(model,"モデルファイル","Model file")
+        intro += p("Windowsでは <code>python</code> を使う。MediaPipeの比較を試す場合は別のPython環境で行うと、OpenCVのパッケージが重複しない。",
+                   "Use <code>python</code> on Windows. For the MediaPipe comparison, use a separate Python environment to avoid installing two OpenCV packages together.") if name == "blaze" else ""
+        intro += c.code_html(installs[name],language="shell")
+        add(name, title, title, intro+c.code_html(code)
+            +'<div class="vision-tutorial-results">'+result(outputs["portrait"],("ポートレート","Portrait"))
+            +result(outputs["group"],("集合写真","Group photo"))+'</div>'
+            +explain("集合写真の結果は、入力ファイル名を <code>vision-input.jpg</code> に変更して実行。",
+                     "The group result comes from re-running the code with <code>vision-input.jpg</code> as the input."))
+
+    links = "".join(f'<a href="#{key}">{bi(ja,en)}</a>' for key,ja,en,_ in sections)
+    panels = "".join(f'<section id="{key}" data-vision-topic><h2 tabindex="-1">{bi(ja,en)}</h2>{body}</section>'
+                     for key,ja,en,body in sections)
+    header = ('<header class="lecture-header"><a data-fixed-return href="lecture.html">← '+bi("講義スライド","Lecture slides")
+              +'</a><span class="lecture-mark">PRG / 26–2</span>'
+              '<button id="language-toggle" class="language-toggle" type="button">EN</button></header>')
+    head = c.page_head("Week 11 · Face detection in VS Code","course-pages.css","course-page.js",version)
+    c.write(folder/"face-lab.html",head
+            +f'<link rel="stylesheet" href="vision.css?v={version}"><script src="vision.js?v={version}" defer></script></head>'
+            +f'<body class="vision-tutorial" data-release="{release}">'+header
+            +'<main id="course-page" hidden><h1>'+bi("VS Codeで顔検出","Face detection in VS Code")+'</h1>'
+            +'<div class="vision-tutorial-grid"><nav aria-label="Code examples" data-vision-toc>'+links+'</nav>'
+            +'<article data-code-wrap aria-label="Selected example">'+panels+'</article></div></main></body></html>\n')

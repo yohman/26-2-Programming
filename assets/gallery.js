@@ -116,6 +116,7 @@ function fillWeekPicker(selected) {
   }));
 }
 function thumbnail(record) {
+  if(record.script_preview)return '<pre>'+esc(record.script_preview)+'</pre>';
   const source=record.thumbnail_code||joined(record.notebook?.cells.find(cell=>cell.cell_type==='code')?.source);
   return '<h2>'+esc(record.title)+'</h2><pre style="white-space:pre-wrap">'+esc(source.split('\n').slice(0,10).join('\n'))+'</pre>';
 }
@@ -142,7 +143,22 @@ async function renderGallery() {
     const navigation=()=>notebookNavigation(weekEntries(week),record.id,item=>'gallery.html?week='+week+'&id='+item.id);
     const loading=document.createElement('p');loading.setAttribute('role','status');
     loading.innerHTML='<span class="lang-ja">Notebookを読み込み中…</span><span class="lang-en">Loading notebook…</span>';
-    galleryHost.append(navigation(),heading,notebookDownload(view),loading);document.title=record.title+' · Student work';
+    document.title=record.title+' · Student work';
+    if(view.has_python&&view.has_notebook===false){
+      const preview=document.createElement('section');
+      preview.className='gallery-python-preview';
+      if(view.script_preview){
+        const art=document.createElement('pre');art.textContent=view.script_preview;
+        const note=document.createElement('p');
+        note.innerHTML='<span class="lang-ja">提出コードに含まれる文字絵の一部</span><span class="lang-en">A still from the submitted ASCII art</span>';
+        preview.append(art,note);
+      }else{
+        preview.innerHTML='<p><span class="lang-ja">Pythonスクリプト作品</span><span class="lang-en">Python script submission</span></p>';
+      }
+      galleryHost.append(navigation(),heading,preview,navigation());
+      return;
+    }
+    galleryHost.append(navigation(),heading,notebookDownload(view),loading);
     try{
       await loadNotebook(view);
       if(render!==galleryRender)return;
@@ -173,6 +189,7 @@ async function renderGallery() {
         const image=document.createElement('img');image.src=record.thumbnail_path;image.loading='lazy';image.alt='';thumb.append(image);
       }else{
         // Both title and code are escaped; no student HTML executes here.
+        if(record.script_preview)thumb.classList.add('gallery-python-thumb');
         thumb.innerHTML=thumbnail(record);
       }
       grid.append(card);

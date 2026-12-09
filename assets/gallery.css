@@ -41,3 +41,9 @@
 .gallery-thumb:has(>pre){padding:1rem;box-sizing:border-box}.gallery-thumb h2{font-size:.95rem;margin:0 0 .7rem}.gallery-thumb pre{font:.8rem/1.5 var(--mono);margin:0;overflow-wrap:anywhere}
 
 .gallery-versions{display:flex;gap:.5rem 1rem;align-items:baseline;flex-wrap:wrap;font-size:.85rem;margin:.8rem 0}.gallery-versions a{color:var(--blue)}.gallery-versions a[aria-current="page"]{font-weight:700;text-decoration-thickness:2px;text-underline-offset:4px}
+
+.gallery-thumb.gallery-python-thumb,.gallery-python-preview pre { background:#111a26; color:#e6edf5; }
+.gallery-thumb.gallery-python-thumb { display:grid; place-items:center; border:0; }
+.gallery-thumb.gallery-python-thumb pre,.gallery-python-preview pre { font:.9rem/1.4 var(--mono); white-space:pre; overflow:auto; }
+.gallery-python-preview pre { padding:clamp(1rem,4vw,3rem); font-size:clamp(1rem,2vw,1.4rem); }
+.gallery-python-preview p { color:var(--muted); font-size:.9rem; }

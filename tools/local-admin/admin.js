@@ -123,6 +123,7 @@ function renderAttachments(record) {
   const host=document.createElement('div');host.className='attachment-list';
   record.attachments.forEach(file=>{
     const details=document.createElement('details');details.innerHTML='<summary>'+esc(file.name)+' · '+esc(file.type)+'</summary><a download href="'+esc(fileURL(file.path))+'">原本をダウンロード</a>';
+    if(file.type==='PY')details.append(PythonRunner.panel(record,file,record.attachments.indexOf(file)));
     if(file.table){const label=document.createElement('p');label.textContent=file.table.total.toLocaleString()+'行（先頭100行を表示）';details.append(label);const table=document.createElement('div');table.className='attachment-table';table.innerHTML='<table><thead><tr>'+file.table.headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+file.table.rows.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';details.append(table);}
     if(['PNG','JPG','JPEG'].includes(file.type)){const image=document.createElement('img');image.src=fileURL(file.path);image.style.maxWidth='100%';details.append(image);}
     host.append(details);
@@ -138,6 +139,7 @@ function notebookNavigation(records,id,href) {
 function groupsForWeek(week){return reviewGroups.weeks.find(item=>item.week===week)?.groups||[];}
 function memberNames(group){return group.members.map(person=>person.name).join(' / ');}
 function renderSubmission(record,group){
+  PythonRunner.stop();
   currentSubmission=record;currentReviewGroup=group;onHeartChange=()=>{};
   const groupID=group?.id||record.id,selection=group||record;
   adminRoot.innerHTML='<a href="?week='+record.week+'#submission-'+esc(groupID)+'">← Week '+String(record.week).padStart(2,'0')+' の一覧</a><header class="submission-heading"><p class="review-legend">WEEK '+String(record.week).padStart(2,'0')+'</p><h2>'+esc(group?.title||record.title)+'</h2><p class="group-members">'+(group?.members.length>1?'メンバー：':'作成者：')+esc(group?memberNames(group):record.student_name)+'</p>'+(group?'<p>'+group.submission_count+'件の提出</p>':'')+'</header><div class="submission-actions"></div><div class="review-mode-controls"><button data-mode="saved" aria-pressed="'+(selectedMode==='saved')+'">提出時の出力</button><button data-mode="replay" aria-pressed="'+(selectedMode==='replay')+'">ローカル再実行</button></div><nav class="review-tabs"><button data-tab="notebook" aria-pressed="'+(selectedTab==='notebook')+'">Notebook</button><button data-tab="results" aria-pressed="'+(selectedTab==='results')+'">結果</button><button data-tab="files" aria-pressed="'+(selectedTab==='files')+'">添付ファイル</button></nav><div id="submission-body"></div>';
@@ -158,8 +160,19 @@ function renderSubmission(record,group){
     const link=document.createElement('a');link.className='admin-button';link.href='https://colab.research.google.com/github/yohman/26-2-Programming/blob/main/submissions/notebooks/'+source.public_id+'.ipynb';link.target='_blank';link.rel='noopener noreferrer';link.textContent='Colabで開く ↗';actions.append(link);
   }
   const body=document.getElementById('submission-body');
-  if(!record.notebook){const note=document.createElement('p');note.className='review-warning';note.textContent='この提出ファイルは空か読み取れません。ほかの提出版は上から選べます。';body.append(note);}
-  body.append(selectedTab==='files'?renderAttachments(record):selectedTab==='notebook'?renderNotebook(record):renderResults(record));
+  const scriptOnly=record.has_python&&!record.notebook;
+  if(scriptOnly){
+    adminRoot.querySelector('.review-mode-controls').remove();
+    adminRoot.querySelector('.review-tabs').remove();
+    record.attachments.forEach((file,index)=>{
+      if(file.type!=='PY')return;
+      const title=document.createElement('h3');title.textContent=file.name;
+      body.append(title,PythonRunner.panel(record,file,index));
+    });
+    if(record.attachments.some(file=>file.type!=='PY'))body.append(renderAttachments({...record,attachments:record.attachments.filter(file=>file.type!=='PY')}));
+  }
+  if(!scriptOnly&&!record.notebook){const note=document.createElement('p');note.className='review-warning';note.textContent='この提出ファイルは空か読み取れません。ほかの提出版は上から選べます。';body.append(note);}
+  if(!scriptOnly)body.append(selectedTab==='files'?renderAttachments(record):selectedTab==='notebook'?renderNotebook(record):renderResults(record));
   const entries=groupsForWeek(record.week),navigation=()=>notebookNavigation(entries,groupID,item=>'?week='+record.week+'&id='+item.id);
   adminRoot.querySelector('.submission-heading').before(navigation());
   const footer=document.createElement('div');footer.className='submission-footer-actions';footer.append(heartButton(selection));adminRoot.append(footer,navigation());
@@ -179,7 +192,8 @@ function renderWeek(week){
       const thumb=document.createElement('div');thumb.className='gallery-thumb';
       if(/^submissions\/thumbnails\/[a-f0-9]{20}\.(png|jpg)$/.test(group.thumbnail_path||'')){
         const image=document.createElement('img');image.src='../'+group.thumbnail_path;image.loading='lazy';image.alt='';thumb.append(image);
-      }else thumb.innerHTML='<h3>'+esc(group.title)+'</h3><pre>'+esc(group.thumbnail_code||'')+'</pre>';
+      }else if(group.script_preview){thumb.classList.add('gallery-python-thumb');thumb.innerHTML='<pre>'+esc(group.script_preview)+'</pre>';}
+      else thumb.innerHTML='<h3>'+esc(group.title)+'</h3><pre>'+esc(group.thumbnail_code||'')+'</pre>';
       link.append(thumb);
       const title=document.createElement('h3');title.textContent=group.title;link.append(title);
       const names=document.createElement('p');names.className='group-members';names.textContent=(group.members.length>1?'メンバー：':'作成者：')+memberNames(group);link.append(names);

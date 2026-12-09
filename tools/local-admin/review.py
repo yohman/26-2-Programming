@@ -466,8 +466,9 @@ def submission_week(folder):
     """Resolve UNIPA assignment numbers to teaching weeks; an explicit mapping takes precedence."""
     mapping = folder.parent / '.unipa-assignment-weeks.json'
     overrides = json.loads(mapping.read_text()) if mapping.exists() else {}
-    batches = [match for path in folder.iterdir() if path.is_dir()
-               and (match := re.fullmatch(r'(\d{4}_[A-Z0-9]+_(\d{1,2}))_\d{14}', path.name))]
+    batches = [match for path in folder.iterdir() if path.is_dir() or path.suffix.lower() == ".zip"
+               for match in [re.fullmatch(r'(\d{4}_[A-Z0-9]+_(\d{1,2}))_\d{14}', path.stem if path.is_file() else path.name)]
+               if match]
     exports = {int(overrides.get(match[1], match[2])) for match in batches}
     folder_week = int(re.fullmatch(r'week[-_]?0?(\d+)', folder.name)[1])
     return next(iter(exports)) if len(exports) == 1 else folder_week
@@ -519,6 +520,8 @@ def latest_student_files(folder):
 
 
 def prepare(only_week=None, saved_only=False):
+    from python_runner import read_python, submitted_name, visual_sample
+
     roster, roster_notes = read_roster()
     OUTPUT.mkdir(parents=True, exist_ok=True)
     API_CACHE.mkdir(exist_ok=True)
@@ -531,12 +534,14 @@ def prepare(only_week=None, saved_only=False):
                 record_path = OUTPUT / item['id'] / 'submission.json'
                 if record_path.exists():
                     previous_records[(old_week['week'],item['student'],item['file'])] = json.loads(record_path.read_text())
-    for name in ['index.html', 'admin.js', 'admin.css', 'heart-sync.js', 'admin-groups.js']:
+    for name in ['index.html', 'admin.js', 'admin.css', 'heart-sync.js', 'admin-groups.js', 'python-runner.js']:
         shutil.copy2(UI / name, ADMIN / name)
     weeks, total = [], 0
     for folder in sorted(ADMIN.iterdir()):
         match = re.fullmatch(r'week[-_]?0?(\d+)', folder.name)
         if not folder.is_dir() or not match:
+            continue
+        if only_week is not None and int(match[1]) != only_week and submission_week(folder) != only_week:
             continue
         extract_new_exports(folder)
         week = submission_week(folder)
@@ -574,6 +579,8 @@ def prepare(only_week=None, saved_only=False):
                     execution = previous_record['replay'] if unchanged_notebook_only else replay(notebook, files, folder, digest, responses) if notebook else {'cells': [], 'notes': [invalid or 'No notebook submitted.'], 'generated': []}
                 if recovered and recovered not in execution['notes']: execution['notes'].append(recovered)
                 assets = []
+                preview = ""
+                python_files = [path for path in files if path.suffix.lower() == ".py"]
                 for attached in files:
                     entry = {'name': attached.name, 'path': str(attached.relative_to(ADMIN)), 'type': attached.suffix[1:].upper(), 'bytes': attached.stat().st_size}
                     if attached.suffix.lower() in {'.csv', '.txt'}:
@@ -583,12 +590,24 @@ def prepare(only_week=None, saved_only=False):
                             entry['table'] = {'headers': rows[0] if rows else [], 'rows': rows[1:101], 'total': max(0, len(rows)-1)}
                         except (UnicodeError, csv.Error):
                             entry['table_error'] = 'Could not decode as UTF-8 CSV.'
+                    if attached in python_files:
+                        entry["name"] = submitted_name(attached)
+                        try:
+                            entry["source"] = read_python(attached)
+                            if not preview:
+                                preview = visual_sample(entry["source"])
+                        except (OSError, ValueError, UnicodeError):
+                            pass
                     assets.append(entry)
-                title = next((re.sub(r'^#+\s*', '', next(line for line in source(c).splitlines() if line.strip())).strip() for c in (notebook or {}).get('cells', []) if c.get('cell_type') == 'markdown' and source(c).strip()), file.name if file else 'Word形式のレポート / Word report' if any(p.suffix.lower() == '.docx' for p in files) else 'Images / attachments only')
+                title = next((re.sub(r'^#+\s*', '', next(line for line in source(c).splitlines() if line.strip())).strip() for c in (notebook or {}).get('cells', []) if c.get('cell_type') == 'markdown' and source(c).strip()), file.name if file else submitted_name(python_files[0]) if python_files else 'Word形式のレポート / Word report' if any(p.suffix.lower() == '.docx' for p in files) else 'Images / attachments only')
                 record = {'id': digest, 'week': week, 'student': student, 'student_name': roster.get(student, {}).get('name'), 'student_reading': roster.get(student, {}).get('reading'), 'title': title, 'file': file.name if file else None, 'notebook': notebook, 'attachments': assets, 'replay': execution}
+                if python_files:
+                    record.update(has_python=True, script_preview=preview)
                 (destination / 'submission.json').write_text(json.dumps(record, ensure_ascii=False))
                 counts = {key: sum(c['status'] == key for c in execution['cells']) for key in ['ok', 'error', 'skipped']}
                 submissions.append({'id': digest, 'student': student, 'student_name': record['student_name'], 'student_reading': record['student_reading'], 'title': title, 'file': record['file'], 'attachments': len(files), 'saved_outputs': sum(bool(c.get('outputs')) for c in (notebook or {}).get('cells', [])), 'execution': counts, 'notes': execution['notes']})
+                if python_files:
+                    submissions[-1].update(has_python=True, script_preview=preview)
                 total += 1
         weeks.append({'week': week, 'students': len(groups), 'submissions': submissions})
     if only_week is not None and (OUTPUT / 'index.json').exists():
@@ -609,6 +628,9 @@ def prepare(only_week=None, saved_only=False):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    refresh_week = None
+    saved_only = False
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
@@ -628,7 +650,40 @@ class Handler(SimpleHTTPRequestHandler):
     def list_directory(self, path):
         self.send_error(403, 'Directory listing disabled')
 
+    def run_python(self):
+        from python_runner import script_request, stream
+
+        allowed_origins = {'http://127.0.0.1:8766', 'http://localhost:8766'}
+        if not self.allowed() or self.headers.get('Origin') not in allowed_origins or self.headers.get('X-Admin-Request') != 'run-python':
+            self.send_error(403)
+            return
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+            if not 0 < length <= 20000:
+                raise ValueError('Invalid request size.')
+            request = json.loads(self.rfile.read(length))
+            if not isinstance(request, dict):
+                raise ValueError('Invalid request.')
+            script, files, args, stdin = script_request(ADMIN, OUTPUT / 'index.json', request)
+        except (OSError, ValueError, KeyError) as error:
+            self.send_error(400, str(error))
+            return
+
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/x-ndjson; charset=utf-8')
+        self.end_headers()
+        with contextlib.closing(stream(ADMIN, script, files, args, stdin)) as events:
+            try:
+                for event in events:
+                    self.wfile.write((json.dumps(event, ensure_ascii=False) + '\n').encode())
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
     def do_POST(self):
+        if self.path == '/__admin/run-python':
+            self.run_python()
+            return
         if self.path in {'/__admin/gallery', '/__admin/hearts'}:
             if not self.allowed() or self.headers.get('Origin') not in {'http://127.0.0.1:8766', 'http://localhost:8766'} or self.headers.get('X-Admin-Request') != self.path.rsplit('/', 1)[-1]:
                 self.send_error(403); return
@@ -647,11 +702,11 @@ class Handler(SimpleHTTPRequestHandler):
         if not LOCK.acquire(blocking=False):
             self.send_error(409, 'Review preparation already running'); return
         try:
-            prepare()
+            prepare(self.refresh_week, saved_only=self.saved_only)
             state = ADMIN / '.gallery-hearts.json'
-            if state.exists():
+            if state.exists() and not self.saved_only:
                 from gallery_export import publish
-                publish(json.loads(state.read_text()))
+                publish(json.loads(state.read_text()), only_week=self.refresh_week)
             self.send_response(200); self.end_headers(); self.wfile.write(b'OK')
         except Exception:
             self.send_error(500, 'Import or public gallery update failed; retry refresh.')
@@ -677,5 +732,7 @@ if __name__ == '__main__':
     else:
         prepare(args.week, saved_only=args.saved_only)
         if args.serve:
+            Handler.refresh_week = args.week
+            Handler.saved_only = args.saved_only
             print('Local admin: http://127.0.0.1:8766/admin/', flush=True)
             ThreadingHTTPServer(('127.0.0.1', 8766), Handler).serve_forever()

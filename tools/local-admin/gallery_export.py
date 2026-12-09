@@ -174,6 +174,10 @@ def publish(hearts, push=True, only_week=None):
             roster_people.setdefault(item['student'], {'name':record['student_name'] or 'Student','reading':record['student_reading'] or ''})
             context[entry_id] = {'student':item['student'], 'key':key, 'authors':declared_members(notebook, roster_people, author_aliases) if week['week'] in GROUP_WEEKS else set()}
             entries.append(clean({'id': entry_id, 'week': week['week'], 'featured': key in selected, 'has_notebook': bool(record.get('notebook')), **({'preview_status':'ready' if record.get('notebook') else 'unreadable' if item['file'] else 'missing'} if week['week']==7 else {}), 'student_name': record['student_name'] or 'Student', 'student_reading': record['student_reading'] or '', 'title': re.sub(r'^\d{8,12}_\d+_\d+_', '', project_notes.get(str(week['week']),{}).get('titles',{}).get(entry_id,record['title'])), 'notebook': {'cells': cells}, 'replay': {'cells': runs}, 'attachments': []}))
+            if record.get('has_python'):
+                entries[-1].update(has_python=True, script_preview=clean(record.get('script_preview', '')))
+                if not record.get('notebook') and re.search(r'@|://|[\r\n]', entries[-1]['title']):
+                    entries[-1]['title'] = 'Python animation'
             if key in selected:
                 accepted.append(json.dumps(list(key), ensure_ascii=False, separators=(',', ':')))
     submission_count = len(entries)

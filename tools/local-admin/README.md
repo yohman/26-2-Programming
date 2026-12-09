@@ -56,3 +56,17 @@ admin/.venv/bin/python -m pip install folium pandas matplotlib
 ```
 
 Replay requires macOS `sandbox-exec`. If isolation is unavailable, the tool keeps submitted outputs and records replay as unavailable; it never falls back to unrestricted execution.
+
+## Python file submissions
+
+Open a Python project in Admin and click **実行**. You can give it command-line arguments and provide one line per `input()` call before running. **停止** interrupts the run. The console handles carriage returns, common ANSI colors, and screen clears used by the ASCII assignment. Expand **Python コード** to inspect the original source.
+
+Python runs only when explicitly started, in the same loopback review server and in a disposable macOS sandbox. Each run has a 25-second deadline, bounded output, no network, and no access to personal files. Shell commands are unavailable. Calls to `os.system("clear")` or `os.system("cls")` clear the preview terminal. Platform-specific modules may still require the student's original operating system.
+
+The public gallery shows the author, title, and a decorative text sample when one can be extracted without running the script. Full Python originals and execution remain in Admin.
+
+To import and serve Week 10 without replaying any submitted notebooks:
+
+```sh
+admin/.venv/bin/python tools/local-admin/review.py --week 10 --saved-only --serve
+```

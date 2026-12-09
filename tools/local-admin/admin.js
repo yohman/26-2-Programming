@@ -122,8 +122,9 @@ function notebookCodeHtml(source) {
 function renderAttachments(record) {
   const host=document.createElement('div');host.className='attachment-list';
   record.attachments.forEach(file=>{
-    const details=document.createElement('details');details.innerHTML='<summary>'+esc(file.name)+' · '+esc(file.type)+'</summary><a download href="'+esc(fileURL(file.path))+'">原本をダウンロード</a>';
+    const details=document.createElement('details');details.innerHTML='<summary>'+esc(file.name)+' · '+esc(file.type)+'</summary>';
     if(file.type==='PY')details.append(PythonRunner.panel(record,file,record.attachments.indexOf(file)));
+    else details.insertAdjacentHTML('beforeend','<a download href="'+esc(fileURL(file.path))+'">原本をダウンロード</a>');
     if(file.table){const label=document.createElement('p');label.textContent=file.table.total.toLocaleString()+'行（先頭100行を表示）';details.append(label);const table=document.createElement('div');table.className='attachment-table';table.innerHTML='<table><thead><tr>'+file.table.headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+file.table.rows.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';details.append(table);}
     if(['PNG','JPG','JPEG'].includes(file.type)){const image=document.createElement('img');image.src=fileURL(file.path);image.style.maxWidth='100%';details.append(image);}
     host.append(details);
@@ -138,7 +139,12 @@ function notebookNavigation(records,id,href) {
 }
 function groupsForWeek(week){return reviewGroups.weeks.find(item=>item.week===week)?.groups||[];}
 function memberNames(group){return group.members.map(person=>person.name).join(' / ');}
-function renderSubmission(record,group){
+function submissionLink(week,id,variant){
+  const query=new URLSearchParams({week,id,run:'1'});
+  if(variant)query.set('variant',variant);
+  return '?'+query;
+}
+function renderSubmission(record,group,autoRun=false){
   PythonRunner.stop();
   currentSubmission=record;currentReviewGroup=group;onHeartChange=()=>{};
   const groupID=group?.id||record.id,selection=group||record;
@@ -147,7 +153,7 @@ function renderSubmission(record,group){
     const versions=document.createElement('nav');versions.className='admin-versions';versions.setAttribute('aria-label','Submitted notebook versions');
     versions.innerHTML='<span>提出Notebook：</span>';
     group.variants.forEach(version=>{
-      const link=document.createElement('a');link.href='?week='+record.week+'&id='+group.id+'&variant='+version.id;
+      const link=document.createElement('a');link.href=submissionLink(record.week,group.id,version.id);
       link.textContent=version.submitters.map(person=>person.name).join(' / ');
       if(version.id===record.id||version.source_ids.includes(record.id))link.setAttribute('aria-current','page');
       versions.append(link);
@@ -173,11 +179,12 @@ function renderSubmission(record,group){
   }
   if(!scriptOnly&&!record.notebook){const note=document.createElement('p');note.className='review-warning';note.textContent='この提出ファイルは空か読み取れません。ほかの提出版は上から選べます。';body.append(note);}
   if(!scriptOnly)body.append(selectedTab==='files'?renderAttachments(record):selectedTab==='notebook'?renderNotebook(record):renderResults(record));
-  const entries=groupsForWeek(record.week),navigation=()=>notebookNavigation(entries,groupID,item=>'?week='+record.week+'&id='+item.id);
+  const entries=groupsForWeek(record.week),navigation=()=>notebookNavigation(entries,groupID,item=>submissionLink(record.week,item.id));
   adminRoot.querySelector('.submission-heading').before(navigation());
   const footer=document.createElement('div');footer.className='submission-footer-actions';footer.append(heartButton(selection));adminRoot.append(footer,navigation());
   adminRoot.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>{selectedMode=button.dataset.mode;renderSubmission(record,group);});
   adminRoot.querySelectorAll('[data-tab]').forEach(button=>button.onclick=()=>{selectedTab=button.dataset.tab;renderSubmission(record,group);});
+  if(autoRun&&scriptOnly)body.querySelector('.python-controls')?.requestSubmit();
 }
 function renderWeek(week){
   const data=reviewGroups.weeks.find(item=>item.week===week),groups=data?.groups||[];
@@ -188,7 +195,7 @@ function renderWeek(week){
     const host=adminRoot.querySelector('.submission-grid');host.replaceChildren();const query=search.value.toLowerCase();
     groups.filter(group=>(group.title+' '+group.members.map(person=>person.name+' '+person.reading).join(' ')+' '+group.sources.map(source=>source.student+' '+source.file).join(' ')).toLowerCase().includes(query)&&(!heartedOnly||AdminGroups.isSelected(group,hearts))).forEach(group=>{
       const card=document.createElement('article');card.className='submission-card group-card gallery-card';card.id='submission-'+group.id;card.append(heartButton(group));
-      const link=document.createElement('a');link.className='group-preview';link.href='?week='+week+'&id='+group.id;
+      const link=document.createElement('a');link.className='group-preview';link.href=submissionLink(week,group.id);
       const thumb=document.createElement('div');thumb.className='gallery-thumb';
       if(/^submissions\/thumbnails\/[a-f0-9]{20}\.(png|jpg)$/.test(group.thumbnail_path||'')){
         const image=document.createElement('img');image.src='../'+group.thumbnail_path;image.loading='lazy';image.alt='';thumb.append(image);
@@ -222,7 +229,15 @@ async function loadAdmin(){
   const requested=params.get('variant')||(group.source_ids.includes(id)?id:group.primary_id);
   const chosen=group.sources.find(source=>source.id===requested)||group.sources.find(source=>source.id===group.primary_id);
   const response=await fetch('_review/'+chosen.id+'/submission.json',{cache:'no-store'});if(!response.ok)throw new Error('Submission not found');
-  renderSubmission(await response.json(),group);
+  const record=await response.json();
+  const referrer=document.referrer&&new URL(document.referrer);
+  const autoRun=params.get('run')==='1'&&referrer.origin===location.origin&&referrer.pathname===location.pathname;
+  // Consume the navigation flag so refreshing the review does not run it again.
+  if(params.has('run')){
+    params.delete('run');
+    history.replaceState(null,'','?'+params);
+  }
+  renderSubmission(record,group,autoRun);
 }
 document.addEventListener('DOMContentLoaded',()=>{
   if(!adminRoot)return;

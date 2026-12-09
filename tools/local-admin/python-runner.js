@@ -80,6 +80,12 @@ const PythonRunner = (() => {
       + '<pre class="python-terminal" aria-label="Python の出力" tabindex="0"></pre><p class="review-legend" role="status"></p>';
     const form = host.querySelector('form'), screen = host.querySelector('pre'), status = host.querySelector('[role=status]');
     const run = form.querySelector('[type=submit]'), cancel = form.querySelector('.python-stop');
+    const download = document.createElement('a');
+    download.className = 'admin-button python-download';
+    download.href = fileURL(file.path);
+    download.download = file.name;
+    download.textContent = '↓ .py を保存';
+    cancel.after(download);
     cancel.onclick = stop;
     form.onsubmit = async event => {
       event.preventDefault();

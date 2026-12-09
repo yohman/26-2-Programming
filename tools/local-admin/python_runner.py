@@ -161,7 +161,8 @@ def stream(admin, script, attachments, args, stdin):
     if sys.platform != "darwin" or not MAC_SANDBOX.is_file():
         yield {"error": "The macOS sandbox is unavailable."}
         return
-    if not RUN_SLOT.acquire(blocking=False):
+    # Give a disconnected review time to stop before trying its replacement.
+    if not RUN_SLOT.acquire(timeout=1):
         yield {"error": "Another Python submission is running."}
         return
     try:

@@ -76,6 +76,7 @@
 .python-controls :is(input,textarea) { border:1px solid var(--line); background:#fff; padding:.45rem .6rem; font:.88rem var(--mono); }
 .python-controls summary { font-size:.82rem; color:var(--blue); cursor:pointer; padding:.45rem 0; }
 .python-controls details[open] { flex-basis:100%; }
+.attachment-list .python-download { margin:0; }
 .python-controls button:disabled { opacity:.45; cursor:default; }
 .python-terminal { min-height:13rem; max-height:60vh; overflow:auto; margin:0; padding:1rem; background:#111a26; color:#e6edf5; font:.88rem/1.42 var(--mono); tab-size:4; white-space:pre; }
 .review-python > details summary { cursor:pointer; color:var(--blue); font-size:.85rem; }

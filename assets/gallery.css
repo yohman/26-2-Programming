@@ -89,7 +89,14 @@
 .gallery-main .gallery-empty-thumb { display: grid; place-items: center; }
 .gallery-python-placeholder, .gallery-file-placeholder { color: #8c8e97; font: 1.3rem var(--mono); }
 .gallery-main .gallery-card h2 { margin: .65rem 0 .2rem; font-size: 1rem; line-height: 1.4; }
-.gallery-main .gallery-card p { margin: 0; color: var(--gallery-muted); font-size: .81rem; line-height: 1.5; }
+.gallery-project-roman {
+  display: block;
+  margin-top: .5rem;
+  color: var(--gallery-muted);
+  font: 400 .88rem/1.45 var(--sans);
+  letter-spacing: .035em;
+}
+.gallery-card .gallery-project-roman { margin-top: .2rem; font-size: .74rem; }
 .gallery-main .gallery-card:hover h2 { text-decoration: underline; text-underline-offset: .18em; }
 .gallery-page :is(a, button, pre):focus-visible { outline: 2px solid var(--gallery-ink); outline-offset: 3px; }
 .gallery-featured-label { display: inline-grid; place-items: center; color: #9b2a50; }

@@ -25,13 +25,17 @@ function assignmentTitle(week,language) {
 function weekEntries(week) {
   return galleryRecords.filter(record=>record.week===week).sort((a,b)=>Number(!!b.featured)-Number(!!a.featured));
 }
-function submitterLabel(record) {
-  const people=record.members||record.submitters||[{name:record.student_name,reading:record.student_reading}];
-  return people.map(person=>person.name+(people.length===1&&person.reading?' · '+person.reading:'')).join(' / ');
+function projectNames(record) {
+  const people=record.members?.length?record.members:record.submitters?.length?record.submitters:
+    [{name:record.student_name||'Student',reading:record.student_reading}];
+  return {
+    japanese:people.map(person=>person.name).join(' / '),
+    roman:people.map(person=>person.reading).filter(Boolean).join(' / '),
+  };
 }
-function credits(record) {
-  const count=(record.members||record.submitters||[]).length;
-  return '<span class="lang-ja">'+(count>1?'メンバー：':'作成者：')+'</span><span class="lang-en">'+(count>1?'Members: ':'Author: ')+'</span>'+esc(submitterLabel(record));
+function nameHeading(names) {
+  return esc(names.japanese)+(names.roman&&names.roman!==names.japanese?
+    '<span class="gallery-project-roman">'+esc(names.roman)+'</span>':'');
 }
 function groupLabel(record) {
   return record.submission_count>1?'<p class="gallery-group-note"><span class="lang-ja">提出 '+record.submission_count+'件をグループで表示</span><span class="lang-en">'+record.submission_count+' submissions, one group</span></p>':'';
@@ -158,7 +162,7 @@ function updateProjectNavigation(record) {
     if(entry){
       arrow.href='gallery.html?week='+record.week+'&id='+entry.id;
       arrow.dataset.galleryDirection=direction;
-      arrow.setAttribute('aria-label',label+' / '+entry.title);
+      arrow.setAttribute('aria-label',label+' / '+projectNames(entry).japanese);
       arrow.setAttribute('aria-keyshortcuts',key);
       arrow.title=label;
     }else{
@@ -206,13 +210,14 @@ async function renderGallery() {
     const variant=record.variants?.find(version=>version.id===variantID);
     const view=variant?{...record,...variant,notebook:undefined,replay:undefined}:record;
     const heading=document.createElement('header');heading.className='gallery-notebook-title';
-    heading.innerHTML='<h1>'+esc(record.title)+'</h1><p>'+credits(record)+'</p>';
+    const names=projectNames(record);
+    heading.innerHTML='<h1>'+nameHeading(names)+'</h1>';
     heading.insertAdjacentHTML('beforeend',groupLabel(record));
     const versions=versionLinks(record,view);if(versions)heading.append(versions);
     if(record.featured)heading.insertAdjacentHTML('afterbegin',featuredBadge);
     const loading=document.createElement('p');loading.setAttribute('role','status');
     loading.innerHTML='<span class="lang-ja">Notebookを読み込み中…</span><span class="lang-en">Loading notebook…</span>';
-    document.title=record.title+' · Student work';
+    document.title=names.japanese+' · Student work';
     if(view.has_python&&view.has_notebook===false){
       galleryHost.append(heading,GalleryPython.preview(view));
       return;
@@ -240,7 +245,7 @@ async function renderGallery() {
   const grid=document.createElement('div');grid.className='gallery-grid';
   entries.forEach(record=>{
     const card=document.createElement('a');card.className='gallery-card'+(record.featured?' gallery-card--featured':'');card.href='gallery.html?week='+week+'&id='+record.id;
-    card.innerHTML='<div class="gallery-thumb" aria-hidden="true"></div><h2>'+esc(record.title)+'</h2><p>'+esc(submitterLabel(record))+'</p>';
+    card.innerHTML='<div class="gallery-thumb" aria-hidden="true"></div><h2>'+nameHeading(projectNames(record))+'</h2>';
     const thumb=card.querySelector('.gallery-thumb');
     if(/^submissions\/thumbnails\/[a-f0-9]{20}\.(png|jpg)$/.test(record.thumbnail_path||'')){
       const image=document.createElement('img');image.src=record.thumbnail_path;image.loading='lazy';image.alt='';thumb.append(image);

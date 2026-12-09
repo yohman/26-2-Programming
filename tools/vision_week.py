@@ -11,12 +11,12 @@ import vision_library
 import vision_tutorial
 
 
-VERSION = "20261209-face-history"
+VERSION = "20261209-face-visuals"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
 SLIDES = (
-    "show-tell", "origin", "stadium", "movie", "metro", "airport",
+    "show-tell", "origin", "feret", "movie", "detroit", "airport",
     "three-questions", "match", "limits", "lab-compare",
     "lab-haar", "lab-yunet", "lab-blaze", "lab-skimage", "tool-choice",
     "predict", "stages", "detect", "draw", "swap", "tune", "extend",
@@ -25,20 +25,19 @@ SLIDES = (
 SPEC = dict(title="From faces to boxes", title_ja="顔を見つけるPython",
             date=DATE, due=DUE, slides=SLIDES)
 
-ORIGIN_ARTICLE = "https://www.wired.com/story/secret-history-facial-recognition/"
-ORIGIN_IMAGE = "https://media.wired.com/photos/5e0fd4c823478200081bfbc7/191:100/w_1280,c_limit/WI020120_FF_WoodyBledsoe_01.jpg"
-ORIGIN_RESEARCH = "https://www.cambridge.org/core/books/cambridge-handbook-of-facial-recognition-in-the-modern-state/facial-recognition-technology-in-context/A4F5E2C52EF9CFD27E8F04D0DD60074D"
-STADIUM_ARTICLE = "https://www.cbsnews.com/news/big-brother-at-the-big-game/"
-STADIUM_CREDIT = "https://commons.wikimedia.org/wiki/File:Raymond_James_Stadium_aerial.jpg"
-MOVIE_ARTICLE = "https://amblin.com/movie/minority-report/"
-MOVIE_IMAGE = "https://amblin.com/wp-content/uploads/2018/09/minorityreport_2002_photo_1920x1080-10_hero-1024x576.jpg"
+BLEDSOE_DIAGRAM = "https://media.wired.com/photos/5e0fd872e3c859000832965f/master/w_1600,c_limit/WI020120_FF_WoodyBledsoe_03.jpg"
+BLEDSOE_PHOTO = "https://media.wired.com/photos/5e0fd5ef190eac0008951e39/master/w_1600,c_limit/WI020120_FF_WoodyBledsoe_02.jpg"
+MIT_DEMO = "https://vismod.media.mit.edu/vismod/demos/facerec/feret.html"
+MIT_RESULT = "https://vismod.media.mit.edu/vismod/demos/facerec/Images/feret_photobook.gif"
 MOVIE_CLIP = "https://www.youtube.com/watch?v=901lYbPmqu4"
-METRO_CASE = "https://hudoc.echr.coe.int/?i=001-225655"
-AIRPORT_ARTICLE = "https://www.narita-airport.jp/html/faceexpress/en/index.html"
-AIRPORT_IMAGE = "https://www.narita-airport.jp/html/faceexpress/img/original/face_express_image_about1_sp_en.jpg"
-CASCADE = "https://docs.opencv.org/4.x/d1/de5/classcv_1_1CascadeClassifier.html"
-MODELS = "https://docs.opencv.org/4.x/d0/dd4/tutorial_dnn_face.html"
-NIST = "https://pages.nist.gov/frvt/html/frvt_demographics.html"
+MOVIE_FRAME = "https://i.ytimg.com/vi/901lYbPmqu4/hqdefault.jpg"
+MALL_CLIP = "https://www.youtube.com/watch?v=oBaiKsYUdvg"
+MALL_FRAME = "https://i.ytimg.com/vi/oBaiKsYUdvg/hqdefault.jpg"
+DETROIT_VIDEO = "https://www.fox2detroit.com/news/father-arrested-after-license-matches-surveillance-in-detroit-facial-recognition-software-aclu-say.amp"
+DETROIT_IMAGE = "https://fas.org/wp-content/uploads/2026/05/figure-01.png"
+NARITA_GALLERY = "https://www.aviationwire.jp/archives/224608"
+NARITA_CAMERA = "https://www.aviationwire.jp/wp-content/uploads/2021/04/210413_0198_rjaa_naa_nec_jal-640.jpg"
+NARITA_GATE = "https://www.aviationwire.jp/wp-content/uploads/2021/04/210413_0590_rjaa_naa_nec_jal-640.jpg"
 NASA = "https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut"
 
 DETECT = '''import cv2
@@ -138,18 +137,22 @@ def build(root, c):
         )
 
     def source(url, ja, en):
-        return f'<a class="vision-source" href="{url}">{bi(ja, en)} ↗</a>'
+        return f'<a class="vision-source" href="{html.escape(url, quote=True)}">{bi(ja, en)} ↗</a>'
 
     def reveal(ja, en, body):
         return f'<details class="vision-reveal"><summary>{bi(ja, en)}</summary>{body}</details>'
 
     def picture(path, alt):
-        return f'<img src="{path}" alt="{html.escape(alt, quote=True)}" decoding="async">'
+        return f'<img src="{html.escape(path, quote=True)}" alt="{html.escape(alt, quote=True)}" decoding="async">'
 
-    def case(image, alt, year, ja, en, why, credits):
-        media = f'<figure>{picture(image, alt)}{credits}</figure>'
-        return ('<div class="vision-split vision-case">'+media+'<div>'
-                +f'<p class="vision-year">{year}</p>'+p(ja,en,"lesson-lead")+why+'</div></div>')
+    def visual(image, alt, label, href=None):
+        content = picture(image, alt)
+        if href:
+            content = f'<a href="{html.escape(href, quote=True)}" target="_blank" rel="noopener">{content}</a>'
+        return '<figure class="vision-evidence">'+content+'<figcaption>'+bi(*label)+'</figcaption></figure>'
+
+    def year(label):
+        return '<p class="vision-year">'+label+'</p>'
 
     def lesson_links(items):
         return c.links(items, 11, "lecture.html")
@@ -173,90 +176,90 @@ def build(root, c):
             +'</div></div></div>'
         )
 
+    detected = results["orbit"]["output"]
+    group = results["group"]["output"]
+    misses = library_results["blaze"]["group"]["output"]
+
     slide("show-tell", "先週の .py を見せ合おう", "Show us your .py",
-          '<div class="vision-terminal" aria-hidden="true">$ python3 <strong>your_script.py</strong> <em>5</em></div>'
-          +p("作品を実行 → 引数を1つ変える → 何が変わったか見せる。",
-             "Run your script. Change one argument. Show us what changed.", "lesson-lead")
-          +p("1人1分。どのコードで見た目や動きが変わった？",
-             "One minute each. Which line changed what we saw?", "vision-note")
+          '<div class="vision-terminal" aria-hidden="true">$ python3 <strong>train.py</strong></div>'
+          +'<div class="vision-ascii" aria-label="ASCII train">[==][==][__]&gt;o</div>'
+          +p("実行 → 1か所変える → もう一度", "Run → change one thing → run again", "lesson-lead")
           +lesson_links([("../week-10/challenge.html#examples", "先週の実行例", "Last week’s examples")]), "vision-opening")
 
-    slide("origin", "人が顔を測り、機械が比べた", "A human measured. A machine compared.",
-          case(ORIGIN_IMAGE, "Editorial illustration from WIRED’s history of facial recognition", "1960s",
-               "目や鼻の位置を、人が写真の上で指定した。",
-               "A person marked the positions of eyes and noses on photographs.",
-               reveal("コンピューターに任せたのは？", "What did the computer do?",
-                      p("ウディ・ブレッドソーらは、顔の各部の距離などを数字にして、候補写真と比べた。WIREDは初期研究と米国の情報機関とのつながりを報じている。",
-                        "Woody Bledsoe’s team turned facial measurements into numbers and compared them against candidate photos. WIRED traces links between early research and US intelligence.")),
-               source(ORIGIN_ARTICLE,"WIREDの記事・イラスト","WIRED article and image")
-               +source(ORIGIN_RESEARCH,"研究史","Research history")), "vision-editorial")
-    slide("stadium", "観客は試合を見た。カメラは観客を見た。", "Fans watched the game. Cameras watched the fans.",
-          case("stadium-nasa.jpg", "NASA aerial photo of the stadium in 2008, seven years after the experiment", "2001",
-               "スーパーボウルの会場で、警察は入場者の顔を照合する技術を試した。",
-               "At the Super Bowl in Tampa, police tested face matching on people entering the stadium.",
-               reveal("何と比べていた？", "What were they comparing against?",
-                      p("警察が用意した写真リスト。観客への事前告知がなく、監視とプライバシーを巡る議論になった。",
-                        "A police photo list. The unannounced test sparked a debate about surveillance and privacy.")),
-               source(STADIUM_ARTICLE,"CBSの当時の報道","Contemporary CBS report")
-               +source(STADIUM_CREDIT,"会場写真（NASA、2008年）","Stadium photo (NASA, 2008)")), "vision-editorial")
-    slide("movie", "映画の街では、通るだけで名前を呼ばれる", "In the movie, the city knows your name",
-          case(MOVIE_IMAGE, "Studio still from Steven Spielberg’s Minority Report", "2002 · Minority Report",
-               "広告が通行人を名前で呼び、ロボットが部屋を回って人を探す。",
-               "Ads address shoppers by name. Robots sweep an apartment building to find someone.",
-               reveal("映画で読み取るのは顔？", "What do the scanners actually read?",
-                      p("映画に出てくるのは目のスキャン。身体の情報で人を照合する発想は顔認証にも共通する。誰が、いつ、何のために照合できる？",
-                        "The film uses eye scans. Using a physical trait to check identity is the idea it shares with facial recognition. Who gets to run the check, and why?")),
-               source(MOVIE_CLIP,"ロボットの場面を見る","Watch the spider-robot scene")
-               +source(MOVIE_ARTICLE,"Amblinの作品・画像","Amblin film and image")), "vision-editorial")
-    slide("metro", "地下鉄で、人を特定する", "A face match in the Moscow metro",
-          '<div class="vision-split vision-legal"><div><p class="vision-year">2019 → 2023</p>'
-          +'<blockquote>'+bi("「追跡されているという意識は、抗議行動への参加をためらわせるおそれがある。」",
-                             "The awareness of being watched and tracked might discourage people from exercising their right to protest.")+'</blockquote>'
-          +source(METRO_CASE,"欧州人権裁判所判決","European Court of Human Rights judgment")+'</div><div>'
-          +p("モスクワで一人で抗議した男性が、顔認識技術で特定されたと裁判所は判断した。",
-             "The court found that face recognition was used to identify a man after a peaceful solo protest in Moscow.", "lesson-lead")
-          +reveal("裁判所の判断", "What did the court decide?",
-                  p("欧州人権裁判所は2023年に、プライバシーと表現の自由の侵害を認めた。",
-                    "In 2023, the European Court of Human Rights found violations of privacy and freedom of expression."))
+    slide("origin", "人が測る。機械が比べる。", "People measure. Computers compare.",
+          '<div class="vision-split vision-history">'+visual(
+              BLEDSOE_DIAGRAM, "A photographed diagram from Bledsoe’s early research showing marked points on a face",
+              ("ブレッドソーの計測図 · 写真 Dan Winters / WIRED", "Bledsoe’s measurement diagram · Photo Dan Winters / WIRED"),
+              BLEDSOE_DIAGRAM)
+          +'<div>'+year("1960s")+p("目と目の間はどれくらい？","How far apart are the eyes?","lesson-lead")
+          +reveal("実験に使った顔", "Reveal a face from the study",
+                  visual(BLEDSOE_PHOTO, "A photograph of Woody Bledsoe from the 1965 study",
+                         ("1965年の実験写真 · Dan Winters / WIRED", "1965 study photo · Dan Winters / WIRED"), BLEDSOE_PHOTO))
           +'</div></div>')
-    slide("airport", "成田では、本人かどうかを確認する", "At Narita, a face can help confirm identity",
-          case(AIRPORT_IMAGE, "Narita Airport’s Face Express passport and face check illustration", "Face Express",
-               "チェックイン機で、パスポート写真とその場の顔を比べる。",
-               "At check-in, the kiosk compares the passport photo with the face in front of it.",
-               reveal("空港とスタジアムの違いは？", "What changes between the airport and the stadium?",
-                      p("成田の最初の照合は、利用を選んだ人の顔とパスポート写真の1対1。スタジアムでは警察の写真リストから候補を探した。",
-                        "Narita’s initial check compares one face with one passport photo after the traveler opts in. At the stadium, police searched a photo list for candidates.")),
-               source(AIRPORT_ARTICLE, "成田空港 Face Express", "Narita Airport Face Express")), "vision-editorial")
+
+    slide("feret", "顔で写真を検索する", "Search by face",
+          '<div class="vision-split vision-history">'+visual(
+              MIT_RESULT, "The original MIT Photobook interface showing ranked face-search results",
+              ("実際の検索画面 · MIT Media Lab", "Original search results · MIT Media Lab"), MIT_DEMO)
+          +'<div>'+year("1990s · Photobook")
+          +p("左上の1枚で検索。残りは似ている順。","Top left is the query. The rest are ranked by similarity.","lesson-lead")
+          +source(MIT_DEMO,"MITの検索例を見る","See MIT’s face search in action")+'</div></div>')
+
+    slide("movie", "映画では、目が身分証になる", "In the movie, eyes are an ID",
+          '<div class="vision-picture-pair">'
+          +visual(MALL_FRAME, "A frame from Minority Report’s mall scene", ("広告が名前を呼ぶ ▶","Ads call people by name ▶"), MALL_CLIP)
+          +visual(MOVIE_FRAME, "A frame from Minority Report’s spider-robot scene", ("目のスキャンから逃げる ▶","Evading the eye scanners ▶"), MOVIE_CLIP)
+          +'</div>'+p("2002 · マイノリティ・リポート","2002 · Minority Report","vision-note"))
+
+    slide("detroit", "同じ人に見える？", "Do these photos show the same person?",
+          '<div class="vision-split vision-history">'+visual(
+              DETROIT_IMAGE, "The surveillance image searched by police and the Robert Williams photo returned as a candidate",
+              ("左：防犯カメラ　右：検索候補 · Federation of American Scientists",
+               "Left: surveillance image. Right: candidate photo. · Federation of American Scientists"), DETROIT_IMAGE)
+          +'<div>'+year("2020 · Detroit")
+          +p("候補に出たロバート・ウィリアムズは、映像の人物とは別人だった。",
+             "The search returned Robert Williams. The surveillance video showed a different person.","lesson-lead")
+          +source(DETROIT_VIDEO,"事件の報道映像","Watch the news footage")+'</div></div>')
+
+    slide("airport", "成田の顔パス", "Face Express at Narita",
+          '<div class="vision-picture-pair">'
+          +visual(NARITA_CAMERA, "A staff member demonstrates face recognition at a Narita self-service check-in kiosk",
+                  ("チェックイン機で顔を登録","Enroll at the kiosk"), NARITA_GALLERY)
+          +visual(NARITA_GATE, "A staff member demonstrates face verification at a Narita boarding gate",
+                  ("搭乗口でも顔を照合","Verify again at the boarding gate"), NARITA_GALLERY)
+          +'</div>'+source(NARITA_GALLERY,"成田での実演を写真で見る","See the photo walkthrough at Narita"))
 
     slide("three-questions", "顔を使った3つの問い", "Three questions about a face",
-          '<div class="vision-questions">'
+          '<div class="vision-questions vision-image-reveals">'
           +reveal("どこに顔がある？", "Where is a face?",
-                  p("検出。写真から顔らしい位置を枠で返す。","Detection returns boxes around likely faces."))
-          +reveal("登録した本人？", "Does it match this person?",
-                  p("照合（1対1）。今の顔を、登録写真など1つの参照と比べる。","Verification compares a face with one stored reference."))
+                  visual(detected, "The face in the NASA portrait marked by OpenCV",
+                         ("検出 · 顔の位置に枠","Detection · a box at the face")))
+          +reveal("登録した本人？", "Is this the enrolled person?",
+                  visual(NARITA_GATE, "Face Express recognition being demonstrated at a Narita boarding gate",
+                         ("照合 · 1対1","Verification · one face against one reference")))
           +reveal("候補の中の誰？", "Who could it be?",
-                  p("識別（1対多）。登録済みの候補を検索し、基準を満たす候補があるか調べる。",
-                    "Identification searches an enrolled gallery for candidates that meet a matching threshold."))
-          +'</div>', "vision-dark")
-    slide("match", "照合はどう動く？", "How does a face match work?",
-          '<ol class="vision-steps">'+''.join('<li>'+bi(a,b)+'</li>' for a,b in (
-              ("画像から顔の位置を探す","Find the face in the image"),
-              ("顔を切り出し、向きをそろえる","Crop and align the face"),
-              ("顔の特徴を数字の並びにする","Encode its features as numbers"),
-              ("登録した特徴と比べ、判定基準を適用","Compare with an enrolled reference and apply a threshold"),
-          ))+'</ol>'
-          +p("この数字の並びを特徴ベクトル（embedding）と呼ぶ。照合方法の一例をOpenCVで確認できる。",
-             "The list of numbers is a feature vector, or embedding. OpenCV documents one way to build and compare it.","vision-note")
-          +source(MODELS,"OpenCVの実装例","OpenCV implementation"))
-    slide("limits", "どんな場面で外れる？", "Where does it fail?",
-          p("暗い・遠い・横向き・顔が隠れる。どれならこの検出器が苦手そう？",
-            "Dark, distant, turned sideways or partly hidden. Which might cause a miss?", "lesson-lead")
-          +reveal("検出と照合のエラー", "Reveal the mistakes",
-                  p("検出の誤検出は、顔でない場所への枠。見落としは、顔に枠が付かないこと。照合では別人を同じ人と判定することもある。",
-                    "A detector can draw a box around something else or miss a real face. A matcher can also mistake two different people for the same person.")
-                  +p("条件や集団によって照合の誤り方は変わる。写真を使うときは許可・用途・保存場所を確認する。",
-                     "Matching error rates can vary with image quality, the algorithm and the group tested. For class, use the supplied images or photos you have permission to use."))
-          +source(NIST,"NISTの比較研究","NIST evaluation"), "vision-warm")
+                  visual(MIT_RESULT, "Original ranked face results returned by MIT Photobook",
+                         ("識別 · 1対多","Identification · one face against many")))
+          +'</div>')
+
+    slide("match", "顔 → 数字 → 照合", "Face → numbers → match",
+          '<div class="vision-flow">'
+          +visual(detected, "A face box drawn on the original portrait", ("顔の位置を探す","Locate the face"))
+          +'<figure class="vision-evidence"><div class="vision-embedding" role="img" aria-label="Illustration of a feature vector">'
+          +'<code>[ 0.8, −0.3, 0.5, … ]</code></div><figcaption>'
+          +bi("数字の並びに変える（模式図）","Encode features as numbers (illustration)")+'</figcaption></figure>'
+          +visual(MIT_RESULT,"MIT’s Photobook ranked gallery",("似ている顔を探す","Find similar faces"))
+          +'</div>')
+
+    slide("limits", "同じ写真。違う結果。", "Same photo. Different results.",
+          '<div class="vision-picture-pair">'
+          +visual(group, "The group photograph with 37 OpenCV Haar detection boxes",
+                  ("OpenCV Haar · 37枠","OpenCV Haar · 37 boxes"))
+          +reveal("別の検出器では？", "Reveal a second detector",
+                  visual(misses, "The same group photograph with no detections from short-range BlazeFace",
+                         ("BlazeFace（近距離用）· 0枠","BlazeFace (short range) · 0 boxes")))
+          +'</div>'+p("写っている人は同じ。枠はいくつ正しい？",
+                        "The people are the same. How many boxes are right?", "vision-note"))
 
     slide("lab-compare", "同じ写真を、4つの方法で", "Same photos. Four detectors.",
           '<div class="vision-inputs"><figure>'+picture("astronaut.png", "Astronaut portrait")
@@ -268,21 +271,18 @@ def build(root, c):
 
     haar_runs = {name: results[key] for name, key in (("portrait","orbit"),("group","group"))}
     examples = (
-        ("haar","OpenCV · Haar Cascade", DETECT+"\n\n"+DRAW, haar_runs, CASCADE, None,
+        ("haar","OpenCV · Haar Cascade", DETECT+"\n\n"+DRAW, haar_runs,
          ("明暗のパターンを調べる。モデルはOpenCVに同梱。","Looks for light-and-dark patterns. OpenCV includes the model.")),
         ("yunet","OpenCV · YuNet", vision_library.YUNET, library_results["yunet"],
-         vision_library.YUNET_DOCS, vision_library.YUNET_MODEL,
          ("ニューラルネットで枠・顔の特徴点・スコアを返す。","A neural detector returns boxes, landmarks and a score.")),
         ("blaze","MediaPipe · BlazeFace", vision_library.BLAZE, library_results["blaze"],
-         vision_library.BLAZE_DOCS, vision_library.BLAZE_MODEL,
          ("緑の枠と、目・鼻などの6つの点。集合写真は近距離用モデルには難しい。",
           "Green boxes plus six landmarks around the eyes, nose and other points. A distant group is a hard test for this short-range model.")),
         ("skimage","scikit-image · LBP Cascade", vision_library.SKIMAGE, library_results["skimage"],
-         vision_library.SKIMAGE_DOCS, None,
          ("周囲との明るさの違いを比べる。結果は座標を持つ辞書のリスト。",
           "Compares local brightness patterns and returns a list of dictionaries with coordinates.")),
     )
-    for name, title, code, runs, docs, model, description in examples:
+    for name, title, code, runs, description in examples:
         outputs = '<div class="vision-library-outputs">'
         for variant, label in (("portrait",("ポートレート","Portrait")),("group",("集合写真","Group photo"))):
             run = runs[variant]
@@ -300,8 +300,8 @@ def build(root, c):
                                c.code_html("from PIL import Image, ImageDraw\n\nimage = Image.open"+draw)))
         slide("lab-"+name, title, title,
               p(*description,"vision-note")+'<div class="vision-library-layout"><div>'+snippet+'</div>'
-              +outputs+'</div>'+source(docs,"公式ドキュメント","Official documentation")
-              +(source(model,"モデルファイル","Model file") if model else ""))
+              +outputs+'</div>'+lesson_links(
+                  [("face-lab.html#"+("first-run" if name == "haar" else name),"コードと画像を見る","Open code and results")]))
 
     table = (
         ("OpenCV Haar", ("やさしい","Easy"), ("基本を学ぶ・正面の顔","Learn the basics on frontal faces"),
@@ -354,9 +354,7 @@ def build(root, c):
           '<div class="vision-split vision-results"><div>'+c.code_html(DRAW)
           +p("<code>x, y</code> は左上。幅 <code>w</code> と高さ <code>h</code> を足すと右下。OpenCVの色は青・緑・赤の順。",
              "<code>x, y</code> mark the top left. Add width <code>w</code> and height <code>h</code> for the other corner. OpenCV uses blue, green, red order.")
-          +reveal("実際の出力", "Reveal the output",
-                  p("保存先は <code>result.jpg</code>。次のスライドで画像を変えて試す。",
-                    "The script saves <code>result.jpg</code>. The next slide lets you try another image."))+'</div>'
+          +p("<code>result.jpg</code>","<code>result.jpg</code>","vision-note")+'</div>'
           '<figure class="vision-result">'+picture(results["orbit"]["output"],"Python output with green face boxes")
           +'<figcaption>'+html.escape(results["orbit"]["summary"])+'</figcaption></figure></div>'
           +lesson_links([("face_demo.py","全コードを開く","Open the full script")]))
@@ -370,7 +368,7 @@ def build(root, c):
           +reveal("3つの設定の意味", "What the settings do",
                   p("<code>scaleFactor</code> が小さいほど多くの縮尺を試す。<code>minNeighbors</code> が大きいほど候補に強い裏付けを求める。<code>minSize</code> 未満の顔は探さない。",
                     "A smaller <code>scaleFactor</code> checks more scales. Higher <code>minNeighbors</code> requires more overlapping candidates. <code>minSize</code> skips smaller windows."))
-          +source(CASCADE,"OpenCVの引数一覧","OpenCV parameter reference"))
+          +lesson_links([("face-lab.html#tune","変更前後の画像を見る","See the before-and-after images")]))
     slide("extend", "件数だけでなく、枠の位置も出す", "Print a box-by-box summary",
           c.code_html('for x, y, w, h in faces:\n    print(f"left={x}, top={y}, width={w}, height={h}")',
                       ''.join(f"left={x}, top={y}, width={w}, height={h}\n" for x,y,w,h in results["orbit"]["boxes"]))

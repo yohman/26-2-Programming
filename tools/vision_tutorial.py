@@ -2,6 +2,8 @@
 
 import html
 
+import vision_library
+
 
 def build(folder, c, version, release, detect, draw, runs, examples):
     bi, p = c.bi, c.p
@@ -86,10 +88,12 @@ def build(folder, c, version, release, detect, draw, runs, examples):
         "blaze": "python3 -m pip install mediapipe Pillow",
         "skimage": "python3 -m pip install scikit-image Pillow",
     }
-    for name, title, code, outputs, docs, model, description in examples:
+    models = {"yunet": vision_library.YUNET_MODEL, "blaze": vision_library.BLAZE_MODEL}
+    for name, title, code, outputs, description in examples:
         if name == "haar":
             continue
-        intro = p(*description)+asset(docs,"公式ドキュメント","Official docs")
+        intro = p(*description)
+        model = models.get(name)
         if model:
             filename = "yunet.onnx" if name == "yunet" else "blaze.tflite"
             intro += p(f'モデルを同じフォルダに <code>{filename}</code> として保存。',

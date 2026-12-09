@@ -9,6 +9,7 @@ import weather_hackathon
 import bicycle_week
 import function_week
 import ascii_week
+import vision_week
 from urllib.parse import urljoin, urlencode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,25 +71,7 @@ W[9]=function_week.SPEC
 
 W[10]=ascii_week.SPEC
 
-W[11]=dict(title='What did the detector miss?',title_ja='検出器は、何を見落とした？',date='2026-12-10',due='2026-12-16',
- aim=('画像検出を、入力→関数→座標のリスト→forの処理として理解する。','Understand image detection as input → function → list of boxes → a for loop.'),
- flow=('0–10：画像を観察、10–25：モジュールと座標、25–40：検出結果をforで処理、40–70：画像チャレンジ、70–90：誤検出と見落としを確認、90–100：最終作品の計画。','0–10 inspect an image; 10–25 modules/coordinates; 25–40 loop through detections; 40–70 image challenge; 70–90 inspect misses/false positives; 90–100 project plan.'),
- brief=('検出された顔の枠を描き、見落とし・誤検出を人の目で確認する。OpenCVが動かなくても、配布した実際の検出座標CSVを使って同じループを実行できる。','Draw face-detection boxes and inspect misses and false positives. If OpenCV is unavailable, process the supplied real detection-coordinate CSV with the same loop.'),
- requirements=[('入力画像・座標・検出件数の関係を説明する。','Explain how the input image, boxes and detection count relate.'),('枠の色・太さ・大きさ条件など、一つを変えて結果を確認する。','Change one property such as box color, width or size filter and check the result.'),('見落としか誤検出を一つ記録し、何が言えないかを書く。','Record one miss or false positive, and one conclusion the output cannot support.')],
- homework=('画像活動の実行記録と、最終作品の1ページ計画（読み手・入力・結果・必要ファイル・3つの確認）を提出。OpenCVなしの座標ルートでも同じ評価。UNIPAへ。','Submit the image activity record and a one-page final plan: audience, input, output, required files and three checks. The no-OpenCV coordinate route has equal standing. Submit to UNIPA.'),
- slides=[
- slide('何人、見つけられる？','画像を見て予想。次に検出結果と比べる。枠の数は、写っている人数そのものではない。','Predict, then compare with the detector. A box count is not the number of people in the image.','image',image='reitaku.jpg'),
- slide('検出 ≠ 本人の認識','顔検出は「顔らしい場所」を探す。この活動は名前・表情・出席を判断しない。','Detection locates face-like regions. This activity does not identify names, expressions or attendance.','statement'),
- slide('モジュールを使う','import cv2はOpenCVを読み込む。画像を読む→グレーへ変換→検出→座標を返す。内部のモデルを一から作る授業ではない。','import cv2 loads OpenCV. Read → grayscale → detect → return boxes. We use the detector, rather than train one.','path',extra='<div class="process-line"><span>image</span><b>→</b><span>detectMultiScale()</span><b>→</b><span>[(x, y, w, h), ...]</span></div>'),
- C('座標は、もう知っているデータ','1つの枠を辞書にすると、メニューと同じリストとして処理できる。ここは説明用の架空座標。','Dictionary boxes can be processed like menu items. These are fictional teaching coordinates.', 'boxes = [{"x": 40, "y": 30, "w": 80, "h": 90},\n         {"x": 180, "y": 50, "w": 60, "h": 70}]\nfor box in boxes:\n    print(box["x"], box["y"], box["w"] * box["h"])'),
- slide('x・y・幅・高さ','xとyは左上、右端はx+w、下端はy+h。座標を変えて、枠がどちらへ動くか予想する。','x/y mark the top-left; right is x+w and bottom is y+h. Predict how changing a coordinate moves the box.','interactive',demo='boxes'),
- slide('同じforで、枠を描く','検出モデルの戻り値を受け取り、一つずつ長方形へ。検出のたびに画像全体をコピーし直さない。','Take the detector output and draw one rectangle per box. Keep one image copy for all boxes.','code',code='for x, y, w, h in faces:\n    cv2.rectangle(image, (x, y),\n                  (x + w, y + h), (0, 255, 0), 2)',run=False),
- slide('インストールは、ここだけ','追加パッケージはOpenCV 4。Notebookで %pip install "opencv-python<5"。配布スクリプトには同梱のHaarモデルを使い、別の重いモデルは不要。','Use OpenCV 4: %pip install "opencv-python<5" in a notebook. The script uses its bundled Haar model, with no separate model download.','plain',extra=p('動かない人：検出済み座標CSVを読み、面積で絞り込み、結果を表示する。検出モデル自体を動かしたとは書かない。','Fallback: read cached boxes, filter by area and print results. Label these as cached detections.')),
- slide('実際の検出結果','この画像は同じ入力画像を配布スクリプトで処理したもの。件数と見た目を照合しよう。','This image was produced by the supplied detector script. Compare its count with what you see.','image',image='detected-faces.jpg'),
- C('大きな枠だけ、残す','同じ条件付きループ。min_areaという引数で、選択の基準を外から変える。','The same conditional loop, with min_area as a parameter.', 'def large_boxes(boxes, min_area):\n    kept = []\n    for box in boxes:\n        if box["w"] * box["h"] >= min_area:\n            kept.append(box)\n    return kept\n\nprint(len(large_boxes(boxes, 5000)))'),
- Q('検出0件なら？','「人がいない」と言える？','Does zero detections prove nobody is there?',('言えない。顔の向き・大きさ・画像条件などで見落とす。入力画像も確認する。','No. Pose, size and image conditions can cause misses; inspect the input too.')),
- CH('一つの変更を選び、元画像と結果を並べる。OpenCVなしでも、実際の座標CSVを条件で絞れる。','Choose one change and compare input/output. Without OpenCV, filter the actual cached coordinate CSV.'),
- slide('最終作品の計画を1ページに','画像、データ、道具、ゲーム。読み手と結果を一つに絞る。入力・必要ファイル・通常／境界／手計算の確認を記す。','Choose a focused image, data, tool or game project. State audience, input, files, and normal/boundary/manual checks.','exit')])
+W[11]=vision_week.SPEC
 
 W[12]=dict(title='One click, one function',title_ja='クリック一回、関数一回',date='2026-12-17',due='2027-01-06',
  aim=('ゲームの入力・状態・更新を追い、イベントが関数を呼ぶことを理解する。','Trace game input, state and updates; understand that events call functions.'),
@@ -218,53 +201,11 @@ if __name__ == "__main__":
     tk.Button(root, text="Start / Restart", command=start).pack(side="bottom", pady=15)
     root.mainloop()
 '''
-DETECT_SCRIPT='''"""Still-image detection; no identity or attendance inference.
-Install OpenCV 4 first: python3 -m pip install "opencv-python<5"
-Run: python3 detect_faces.py [path/to/image.jpg]
-"""
-import csv
-import sys
-from pathlib import Path
-import cv2
-
-
-def detect(image_path):
-    image = cv2.imread(str(image_path))
-    if image is None:
-        raise FileNotFoundError(image_path)
-    height, width = image.shape[:2]
-    image = cv2.resize(image, (1200, round(height * 1200 / width)))
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    classifier = cv2.CascadeClassifier(
-        cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-    faces = classifier.detectMultiScale(gray, scaleFactor=1.1,
-                                       minNeighbors=5, minSize=(20, 20))
-    return image, faces
-
-
-def main():
-    source = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("reitaku.jpg")
-    image, faces = detect(source)
-    cv2.imwrite("vision-input.jpg", image)
-    with open("detected-boxes.csv", "w", encoding="utf-8", newline="") as file:
-        writer = csv.writer(file, lineterminator=chr(10))
-        writer.writerow(["x", "y", "w", "h"])
-        for x, y, w, h in faces:
-            writer.writerow([int(x), int(y), int(w), int(h)])
-            cv2.rectangle(image, (x, y), (x + w, y + h), (0, 255, 0), 2)
-    cv2.imwrite("detected-faces.jpg", image)
-    print(len(faces), "candidate face boxes; inspect misses and false positives.")
-
-
-if __name__ == "__main__":
-    main()
-'''
 
 EN_TITLES={
 
 8:['“Can I use this?”','Whose budget?','Give the subtraction a name','Values in, result out','Explain an empty result','Two useful checks','Check it by hand','Alternative: bicycle theft','Counting uses the same for','30 MIN / CHALLENGE','Watch the tester','Show one repair'],
 9:['Three people, three budgets','The process you already know','def does not call the function','Pass the arguments','Slow down one call','print and return','What is stored in result?','A for inside a function','Count the work in one call','A for that calls a function','Trace the loop and function','How many comparisons?','Returning too early','An empty input still returns','A new local list each call','30 MIN / CHALLENGE','Explain three lines','Next: outside the cell'],
-11:['How many faces will it find?','Detection is not identification','Use a module','Boxes are familiar data','x, y, width, height','Draw one rectangle per box','One optional installation','The actual detector output','Keep only larger boxes','What does zero prove?','30 MIN / CHALLENGE','One page for your project'],
 12:['One more click','Play first','Games have ordinary variables','One click calls one function','command=hit versus hit()','Do not freeze the event loop','Check rules without a window','Launch the game as a script','What if clicks start timers?','30 MIN / CHALLENGE','One working project feature','Before the winter break'],
 13:['Are all the files there?','Start with a fresh run','A small complete submission','One function, several entry points','Check a hit','Optional: the shooter','The tester uses only the README','What needs changing?','A small check you can explain','30 MIN / CHALLENGE','Final submission: January 13','Next week: individual understanding'],
 14:['Check it yourself','Separate from the final project','Check your environment','Permitted resources','Practice: predict the output','Practice: verify a repair','Four criteria, five points each','Use the time well','Begin the actual challenge','Save and submit']}
@@ -305,6 +246,8 @@ def build_week(week,spec):
         return function_week.build(ROOT,sys.modules[__name__])
     if week==10:
         return ascii_week.build(ROOT,sys.modules[__name__])
+    if week==11:
+        return vision_week.build(ROOT,sys.modules[__name__])
     dest=ROOT/f'weeks/week-{week:02}'
     date=spec['date']; release=date+'T12:00:00+09:00'
     small_menu=spec.get('small_menu',SMALL)
@@ -354,12 +297,10 @@ def build_week(week,spec):
     cells += [mdcell('## Your challenge / 自分で試す\n'+spec['brief'][0]+'\n\n'+'\n'.join('- '+r[0] for r in spec['requirements'])+'\n\nUse a Markdown cell to document your prediction, change, result and checks.'),codecell('# Write your own change here. / 自分の変更を書こう。\n'),mdcell('## Check / 確認\n通常：\n境界・失敗：\n手計算・元データとの照合：\n\n## Reflection / 気づき\n自分で説明できるコード：\n改善したこと：\n残る限界：')]
     notebook(dest/'practice.ipynb',cells)
     challenge=[mdcell(f'# Week {week:02} challenge · {spec["title_ja"]}\n\n作品タイトル：\n氏名：\n\n'+spec['brief'][0]+'\n\n'+'\n'.join('- '+r[0] for r in spec['requirements']))]
-    if week==11:challenge += [mdcell('## OpenCVなしの入口 / Cached detections\n同じフォルダにdetected-boxes.csvを置く。これは配布画像に対する実際の検出結果。検出自体は再実行していません。'),codecell('import csv\nwith open("detected-boxes.csv", encoding="utf-8", newline="") as file:\n    boxes = list(csv.DictReader(file))\nfor box in boxes:\n    for key in ["x", "y", "w", "h"]:\n        box[key] = int(box[key])\nprint(len(boxes), "cached boxes")')]
     if week==12:challenge += [mdcell('## 画面なしのモデル / Headless model\nclick_model.pyを同じフォルダへ。GUIがなくても実際のPythonで確認できます。'),codecell('from click_model import hit, tick_state\nprint(hit(0, 3))\nprint(hit(1, 0))\nprint(tick_state(1))')]
     challenge += [mdcell('## Predict / 予想\n変更前に何が起きると思う？'),codecell('# Your program / 自分のプログラム\n'),mdcell('## Checks / 確認\n入力 → 期待値 → 実際の結果\n\n通常：\n境界・失敗：\n手計算・元データとの照合：\n\n## Explain / 説明\n何を変えた？ なぜ？ 何がまだできない？')]
     notebook(dest/'challenge-starter.ipynb',challenge)
     extras=[('starter-files.zip','必要ファイルをまとめてダウンロード','Download the starter pack'),('practice.ipynb','ミニ講義の実行例Notebook','Worked-example notebook'),('challenge-starter.ipynb','空欄つきチャレンジNotebook','Challenge notebook')]
-    if week==11:extras += [('detect_faces.py','OpenCV検出.py','OpenCV detection script'),('reitaku.jpg','入力画像','Input image'),('detected-boxes.csv','検出済み座標CSV','Cached detection CSV'),('vision-input.jpg','座標に対応する縮小入力画像','Resized input matching cached coordinates'),('detected-faces.jpg','実際の出力画像','Actual output image')]
     if week==12:extras += [('click_game.py','クリックゲーム.py','Click game script'),('click_model.py','画面なしのルール.py','Headless game rules')]
     if week==13:extras += [('stretch-shooter.py','任意：発展シューティング','Optional shooter'),('workshop-tkinter.ipynb','任意：ボタンから関数を呼ぶ','Optional function behind a button')]
     body=p(*spec['brief'])+'<h2>'+bi('まず、ここから','Start here')+'</h2>'+p('新しい空のNotebookを作り、タイトル・氏名・問いをMarkdownで書く。必要なデータを同じフォルダへ保存。コードを実行し、結果と自分の説明を交互に置く。前の週の提出がなくてもスターターから始められる。','Create a blank notebook; write title, name and question in Markdown. Save needed data beside it. Alternate code/results with your explanation. The starter works without a previous submission.')+'<h2>'+bi('30分のチャレンジ','30-minute challenge')+'</h2>'+list_html(spec['requirements'])+links(extras,week)+'<h2>'+bi('保存するもの','Save your evidence')+'</h2>'+p('予想→変更→結果→確認。各セルの役割をMarkdownで説明し、全セルを実行して出力を保存する。派手さより、自分で説明できる変更を大切に。','Prediction → change → result → check. Explain steps in Markdown, run all cells and save outputs. Choose a change you can explain.')+'<h2>'+bi('宿題・提出','Homework / submission')+'</h2>'+p(*spec['homework'])+(p(f'締切：{spec["due"]} 23:59 JST',f'Due: {spec["due"]}, 23:59 JST') if spec['due'] else '')+p('提出作品はクラスギャラリーへ。AIを使った場合は、一つの提案と、それを確かめて採用・修正・却下した理由を記す。','Submitted projects go to the class gallery. If using AI, record one suggestion and why you accepted, changed or rejected it after checking.')
@@ -392,16 +333,12 @@ def build_week(week,spec):
 
 def main():
     for week,spec in W.items():build_week(week,spec)
-    write(ROOT/'weeks/week-11/detect_faces.py',DETECT_SCRIPT)
     write(ROOT/'weeks/week-12/click_model.py',CLICK_MODEL)
     write(ROOT/'weeks/week-12/click_game.py',CLICK_GAME)
     # Keep incoming links to the established in-class notebooks useful.
-    aliases={9:'week-09-in-class-functions.ipynb',11:'week-11-in-class-modules.ipynb',12:'week-12-in-class-review-prototype.ipynb',13:'week-13-in-class-project-testing.ipynb',14:'week-14-in-class-final.ipynb'}
+    aliases={9:'week-09-in-class-functions.ipynb',12:'week-12-in-class-review-prototype.ipynb',13:'week-13-in-class-project-testing.ipynb',14:'week-14-in-class-final.ipynb'}
     for week,name in aliases.items():shutil.copyfile(ROOT/f'weeks/week-{week:02}/practice.ipynb',ROOT/f'weeks/week-{week:02}'/name)
     shutil.copyfile(ROOT/'weeks/week-09/practice.ipynb',ROOT/'weeks/week-09/fundamentals-functions.ipynb')
-    vision=json.loads((ROOT/'weeks/week-11/challenge-starter.ipynb').read_text())['cells']
-    vision.insert(1,mdcell('## 実際の入力と検出結果 / Actual input and detector output\n\n![Input resized to match cached coordinates](vision-input.jpg)\n\n![Actual detected boxes](detected-faces.jpg)\n\nOpenCVが使える人はdetect_faces.pyを実行して再検出できます。Notebookで `%pip install "opencv-python<5"` を実行後、Terminalで `python3 detect_faces.py`（Windowsは `py detect_faces.py`）。モデルはOpenCV 4同梱。下の座標ルートは検出を再実行せず、配布した結果を処理します。'))
-    notebook(ROOT/'weeks/week-11/challenge-face-detection.ipynb',vision)
     tk_code='''import tkinter as tk
 
 def remaining(budget, price):
@@ -426,10 +363,9 @@ result.pack(pady=10)
 root.mainloop()'''
     notebook(ROOT/'weeks/week-13/workshop-tkinter.ipynb',[mdcell('# 任意：関数をボタンから呼ぶ\n\nTkinterの画面が使える環境向けの発展。新しい完成条件ではありません。下のコードをbudget_window.pyへ保存してTerminalで実行できます。Notebookで動かした場合は、画面を閉じるまでCellは実行中です。\n\ncommand=show_balance は関数を渡します。show_balance()と書くと今呼んでしまいます。中心のremaining関数はNotebookやTerminalと同じです。'),codecell(tk_code),mdcell('## 自分で試す\n470円、1,000円、文字列で確認。結果の単位、エラーの案内、関数へ渡る値を説明しよう。')])
     for week in W:
-        if week in [7,8,9,10]:continue  # These weeks manage their own materials.
+        if week in [7,8,9,10,11]:continue  # These weeks manage their own materials.
         folder=ROOT/f'weeks/week-{week:02}'
         files=['practice.ipynb','challenge-starter.ipynb']
-        if week==11:files+=['detect_faces.py','reitaku.jpg','vision-input.jpg','detected-faces.jpg','detected-boxes.csv','challenge-face-detection.ipynb']
         if week==12:files+=['click_model.py','click_game.py']
         if week==13:files+=['stretch-shooter.py','workshop-tkinter.ipynb']
         with zipfile.ZipFile(folder/'starter-files.zip','w') as archive:

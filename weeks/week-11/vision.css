@@ -1,0 +1,43 @@
+.course-deck.vision-deck .vision-slide { padding: clamp(1.2rem, 3.3vw, 3.4rem); }
+.vision-slide h2 { margin-top: 0; }
+.course-deck .vision-dark { background: #152a2d; color: #f3f7ed; }
+.course-deck .vision-warm { background: #f4efe4; }
+.vision-dark .vision-source, .vision-dark .lesson-links a { color: #bcf4a3; border-color: #bcf4a3; }
+.vision-dark h1 { margin: 0 0 1.2rem; }
+.vision-prompt { border-inline-start: 3px solid #b2e996; padding-inline-start: 1rem; margin-top: 2.5rem; }
+.vision-prompt p { font-size: clamp(1rem, 1.8vw, 1.5rem); }
+.vision-split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: start; }
+.vision-case figure { margin: 0; }
+.vision-case img, .vision-result img { display: block; width: 100%; max-height: 48vh; object-fit: contain; object-position: left top; }
+.vision-source { display: inline-block; color: #285444; font-weight: 700; margin: .6rem 1rem 0 0; font-size: .85rem; }
+.vision-reveal { margin: .75rem 0; border-block-start: 1px solid #b4bfb5; padding-block: .7rem; }
+.vision-reveal summary { cursor: pointer; font-weight: 750; line-height: 1.45; }
+.vision-reveal p { margin: .6rem 0 0; line-height: 1.55; }
+.vision-questions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.vision-questions summary { font-size: clamp(1.15rem, 2.2vw, 1.9rem); }
+.vision-steps { padding-left: 2rem; display: grid; gap: .7rem; font-size: clamp(1.1rem, 2vw, 1.65rem); }
+.vision-steps li::marker { color: #397053; font-weight: 800; }
+.vision-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.vision-stages figure { margin: 0; }
+.vision-stages img { display: block; width: 100%; max-height: 42vh; object-fit: contain; object-position: left top; }
+.vision-stages figcaption { font-weight: 750; margin: .5rem 0; }
+.vision-note { color: #48605a; font-size: .92rem; line-height: 1.55; }
+.vision-list { display: grid; grid-template-columns: minmax(8rem, .75fr) 2fr; gap: .95rem 1.2rem; }
+.vision-list dt { font-weight: 800; }
+.vision-list dd { margin: 0; }
+.vision-results { align-items: start; }
+.vision-result { margin: 0; }
+.vision-result figcaption, .vision-count { font: 650 .94rem/1.5 var(--mono); color: #225740; margin-top: .6rem; }
+.vision-slide .lesson-code pre { margin: 0; font-size: clamp(.86rem, 1.4vw, 1.25rem); line-height: 1.38; }
+.vision-slide .lesson-links { margin-top: .6rem; }
+.vision-controls { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+.vision-controls button, .vision-original { font: inherit; color: #264e41; border: 1px solid #9aada3; background: transparent; padding: .4rem .7rem; cursor: pointer; }
+.vision-controls button[aria-pressed=true], .vision-original[aria-pressed=true] { background: #194333; color: #fff; border-color: #194333; }
+.vision-diagnosis pre { margin: 0; font-size: clamp(.83rem, 1.35vw, 1.2rem); }
+@media (max-width: 720px) {
+  .vision-split, .vision-questions, .vision-list { grid-template-columns: minmax(0, 1fr); }
+  .vision-list { gap: .4rem; }
+  .vision-list dd { margin-bottom: .5rem; }
+  .vision-case img, .vision-result img { max-height: 42vh; }
+}
+@media (max-width: 480px) { .vision-stages { gap: .4rem; } .vision-stages figcaption { font-size: .82rem; } }

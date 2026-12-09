@@ -86,8 +86,9 @@ function notebookDownload(record) {
     actions.innerHTML=record.preview_status==='unreadable'?'<p><span class="lang-ja">提出ファイルが空か読み取れないため、プレビュー・ダウンロードはありません。</span><span class="lang-en">The submitted file is empty or unreadable; no preview or download is available.</span></p>':'<p><span class="lang-ja">Notebookファイルは提出されていません。ダウンロードはありません。</span><span class="lang-en">No notebook file was submitted; no download is available.</span></p>';
     return actions;
   }
-  const button=document.createElement('button');button.type='button';button.className='gallery-download';
-  button.innerHTML='<span aria-hidden="true">↓</span><span class="lang-ja">Notebookを保存</span><span class="lang-en">Download notebook</span>';
+  const button=document.createElement('button');button.type='button';button.className='gallery-icon-button gallery-download';
+  button.title='Notebookを保存 / Download notebook';
+  button.innerHTML='<span aria-hidden="true">↓</span><span class="sr-only"><span class="lang-ja">Notebookを保存</span><span class="lang-en">Download notebook</span></span>';
   button.onclick=async()=>{
     await loadNotebook(record);
     // Download only the already-public, sanitized code and saved outputs.
@@ -100,8 +101,8 @@ function notebookDownload(record) {
   actions.append(button);
   const colab=colabURL(record);
   if(colab){
-    const link=document.createElement('a');link.className='gallery-colab';link.href=colab;link.target='_blank';link.rel='noopener noreferrer';
-    link.innerHTML='<span aria-hidden="true">↗</span><span class="lang-ja">Colabで開く</span><span class="lang-en">Open in Colab</span>';
+    const link=document.createElement('a');link.className='gallery-icon-button gallery-colab';link.href=colab;link.target='_blank';link.rel='noopener noreferrer';link.title='Colabで開く / Open in Colab';
+    link.innerHTML='<span aria-hidden="true">↗</span><span class="sr-only"><span class="lang-ja">Colabで開く</span><span class="lang-en">Open in Colab</span></span>';
     actions.append(link);
   }
   return actions;

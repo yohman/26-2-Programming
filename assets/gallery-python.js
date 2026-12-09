@@ -45,6 +45,14 @@ const GalleryPython = (() => {
     });
   }
 
+  function labelAction(control, glyph, ja, en) {
+    const label = document.createElement('span');
+    label.className = 'sr-only';
+    label.append(...bilingual(ja, en));
+    control.title = ja + ' / ' + en;
+    control.replaceChildren(icon(glyph), label);
+  }
+
   function addSource(record, actions, host) {
     if (!/^[a-f0-9]{20}$/.test(record.id)) return;
     if (!files) files = fetch('submissions/python/index.json')
@@ -62,14 +70,14 @@ const GalleryPython = (() => {
       download.className = 'gallery-action gallery-python-download';
       download.href = url;
       download.download = file.name;
-      download.append(icon('download'), ...bilingual('.py を保存', 'Download .py'));
+      labelAction(download, 'download', '.py を保存', 'Download .py');
 
       const codeButton = document.createElement('button');
       codeButton.type = 'button';
       codeButton.className = 'gallery-action gallery-source-toggle';
       codeButton.setAttribute('aria-expanded', 'false');
       codeButton.setAttribute('aria-controls', 'python-source-' + record.id);
-      codeButton.append(icon('code'), ...bilingual('コードを見る', 'View code'));
+      labelAction(codeButton, 'code', 'コードを見る', 'View code');
 
       const panel = document.createElement('div');
       panel.className = 'gallery-python-source';
@@ -84,8 +92,8 @@ const GalleryPython = (() => {
       codeButton.onclick = () => {
         panel.hidden = !panel.hidden;
         codeButton.setAttribute('aria-expanded', String(!panel.hidden));
-        codeButton.replaceChildren(icon('code'), ...(panel.hidden ?
-          bilingual('コードを見る', 'View code') : bilingual('コードを閉じる', 'Hide code')));
+        if (panel.hidden) labelAction(codeButton, 'code', 'コードを見る', 'View code');
+        else labelAction(codeButton, 'code', 'コードを閉じる', 'Hide code');
         if (panel.hidden || sourceLoad) return;
         loading.replaceChildren(...bilingual('読み込み中…', 'Loading code…'));
         sourceLoad = fetch(url).then(async response => {
@@ -124,6 +132,8 @@ const GalleryPython = (() => {
     const controls = document.createElement('div');
     controls.className = 'gallery-playback-controls';
     const caption = document.createElement('p');
+    caption.className = 'sr-only';
+    caption.setAttribute('role', 'status');
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'gallery-action gallery-playback-button';
@@ -137,6 +147,7 @@ const GalleryPython = (() => {
     addSource(record, actions, host);
 
     function unavailable() {
+      caption.classList.remove('sr-only');
       caption.replaceChildren(...bilingual('再生できる出力がありません。', 'No recording available.'));
     }
 
@@ -155,10 +166,9 @@ const GalleryPython = (() => {
       let frameIndex, elapsed, previous, print, motion, playing = false;
       function setPlaying(value) {
         playing = value;
-        const label = value ? bilingual('一時停止', 'Pause') :
-          frameIndex === frames.length ? bilingual('最初から再生', 'Replay') : bilingual('再生', 'Play');
-        const glyph = value ? 'pause' : frameIndex === frames.length ? 'replay' : 'play';
-        button.replaceChildren(icon(glyph), ...label);
+        if (value) labelAction(button, 'pause', '一時停止', 'Pause');
+        else if (frameIndex === frames.length) labelAction(button, 'replay', '最初から再生', 'Replay');
+        else labelAction(button, 'play', '再生', 'Play');
         previous = undefined;
         if (value) motion = requestAnimationFrame(tick);
         else cancelAnimationFrame(motion);

@@ -110,6 +110,7 @@
 .gallery-notebook-title { margin: 0 0 1.1rem; }
 .gallery-notebook-title p { color: var(--gallery-muted); margin: .5rem 0; }
 .gallery-download-actions, .gallery-versions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.25rem; margin: 1rem 0; }
+.gallery-download-actions { gap: .2rem; }
 .gallery-download-actions p, .gallery-versions { color: var(--gallery-muted); font-size: .85rem; }
 .gallery-action, .gallery-download, .gallery-colab, .gallery-icon-button {
   display: inline-flex;
@@ -159,12 +160,12 @@ a.gallery-icon-button:hover { text-decoration: underline; text-underline-offset:
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 0 1.25rem;
   margin: .35rem 0;
 }
 .gallery-python-preview p { margin: 0; color: var(--gallery-muted); font-size: .76rem; }
-.gallery-python-actions { display: flex; flex-wrap: wrap; column-gap: clamp(.65rem, 2vw, 1.4rem); }
+.gallery-python-actions { display: flex; flex-wrap: wrap; gap: .15rem; margin-inline-start: auto; }
+.gallery-python-actions .gallery-action { min-width: 2.625rem; color: var(--gallery-muted); }
+.gallery-python-actions .gallery-action:is(:hover, [aria-expanded="true"]) { color: var(--gallery-ink); }
 .gallery-python-source { margin-top: .5rem; }
 .gallery-python-source pre {
   max-height: 36rem;

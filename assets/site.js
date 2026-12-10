@@ -367,22 +367,25 @@ async function setupFinalProjectPage() {
 function fileType(href, external) {
   if (external) return 'LINK';
   const extension = href.split(/[?#]/)[0].split('.').pop().toLowerCase();
-  return ({ pdf:'PDF', ipynb:'IPYNB', csv:'CSV', json:'JSON', md:'MD', py:'PY', html:'HTML', png:'PNG', jpg:'JPG', jpeg:'JPG', gif:'GIF', zip:'ZIP' })[extension] || 'FILE';
+  return ({ pdf:'PDF', ipynb:'IPYNB', onnx:'ONNX', csv:'CSV', json:'JSON', md:'MD', py:'PY', html:'HTML', png:'PNG', jpg:'JPG', jpeg:'JPG', gif:'GIF', zip:'ZIP' })[extension] || 'FILE';
 }
 
 function resourcesHtml(body, onlyKinds = []) {
   return body.split('\n').map(raw => raw.trim()).filter(line => line.startsWith('- ')).map(line => {
     const match = line.match(/^-\s*\[([^\]]+)\]\(([^\s)]+)\)(?:\s*\{([^}]+)\})?$/);
     if (!match) return '';
-    const [, label, href, kind = 'support'] = match;
-    if (onlyKinds.length && !onlyKinds.includes(kind.toLowerCase())) return '';
+    const [, label, href, resourceKind = 'support'] = match;
+    const kind = resourceKind.toLowerCase();
+    if (onlyKinds.length && !onlyKinds.includes(kind)) return '';
     if (href === 'content/final-project.md') return `<a class="project-resource-link" data-project-link href="final-project.html"><span><span class="lang-ja jp" lang="ja">最終プロジェクト要項</span><span class="lang-en">Final Project Requirements</span></span><b aria-hidden="true">→</b></a>`;
     const external = /^https?:/.test(href);
     const type = fileType(href, external);
     const displayLabel = label.replace(/^Week\s+\d{2}\s+(?:In-Class|Challenge|Take-Home|Homework|Lecture|Setup)\s+—\s+/i, '').replace(/\s+Template$/i, '');
     const viewer = `viewer.html?file=${encodeURIComponent(href)}&title=${encodeURIComponent(label)}`;
     const direct = external || type === 'HTML';
-    return `<div class="file-action" data-kind="${escapeHtml(kind.toLowerCase())}" title="${escapeHtml(label)}"><span class="file-name">${escapeHtml(displayLabel)}</span><span class="file-type">${type}</span><span class="file-links"><a class="file-preview"${external ? '' : type === 'HTML' ? ' data-lecture-page' : ' data-file-preview'} href="${direct ? escapeHtml(href) : viewer}" aria-label="${escapeHtml(label)} — ${direct ? '開く / Open' : 'プレビュー / Preview'}"${external ? ' target="_blank" rel="noopener"' : ''}><span class="lang-ja jp" lang="ja">${direct ? '開く' : 'プレビュー'}</span><span class="lang-en">${direct ? 'Open' : 'Preview'}</span></a>${external || type === 'HTML' || type === 'MD' ? '' : `<a class="file-download" href="${escapeHtml(href)}" download aria-label="${escapeHtml(label)} — ダウンロード / Download"><span class="lang-ja jp" lang="ja">ダウンロード</span><span class="lang-en">Download</span></a>`}</span></div>`;
+    const previewLink = kind === 'notebook-asset' ? '' : `<a class="file-preview"${external ? '' : type === 'HTML' ? ' data-lecture-page' : ' data-file-preview'} href="${direct ? escapeHtml(href) : viewer}" aria-label="${escapeHtml(label)} — ${direct ? '開く / Open' : 'プレビュー / Preview'}"${external ? ' target="_blank" rel="noopener"' : ''}><span class="lang-ja jp" lang="ja">${direct ? '開く' : 'プレビュー'}</span><span class="lang-en">${direct ? 'Open' : 'Preview'}</span></a>`;
+    const downloadLink = external || type === 'HTML' || type === 'MD' ? '' : `<a class="file-download" href="${escapeHtml(href)}" download aria-label="${escapeHtml(label)} — ダウンロード / Download"><span class="lang-ja jp" lang="ja">ダウンロード</span><span class="lang-en">Download</span></a>`;
+    return `<div class="file-action" data-kind="${escapeHtml(kind)}" title="${escapeHtml(label)}"><span class="file-name">${escapeHtml(displayLabel)}</span><span class="file-type">${type}</span><span class="file-links">${previewLink}${downloadLink}</span></div>`;
   }).join('');
 }
 
@@ -708,7 +711,7 @@ function agendaWeek(w, defaultOpen = false) {
   const exploration = section(w, 'Exploration');
   const practiceParts = [1, 2, 3].map(number => ({ number, content:section(w, `In-Class Part ${number}`) })).filter(part => part.content);
   const lectureFiles = resources ? resourcesHtml(resources.body, ['lecture']) : '';
-  const notebookFiles = resources ? resourcesHtml(resources.body, ['notebook','fundamentals','experiment']) : '';
+  const notebookFiles = resources ? resourcesHtml(resources.body, ['notebook','fundamentals','experiment','notebook-asset']) : '';
   const challengeFiles = resources ? resourcesHtml(resources.body, ['challenge']) : '';
   const sharedFiles = resources ? resourcesHtml(resources.body, ['support','data']) : '';
   const homeworkFiles = resources ? resourcesHtml(resources.body, ['homework']) : '';

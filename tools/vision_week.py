@@ -757,8 +757,8 @@ def update_agenda(root,c):
     for key,value in entries.items():
         front = re.sub(r"^"+key+r":.*$",key+": "+value,front,flags=re.M)
     sections = [
-        ("In-Class Notebook",("新しいNotebookを作り、Markdownで目的を書き、Pythonのコードと結果を残す。",
-                             "Create a notebook with your goal in Markdown, Python code, and visible results.")),
+        ("In-Class Notebook",("新しいNotebookを作り、Markdownで目的を書き、Pythonのコードと結果を残す。実行例を試すには、画像とモデルをNotebookと同じフォルダに保存する。",
+                             "Create a notebook with your goal in Markdown, Python code, and visible results. To run the worked example, save the image and model in the same folder as the notebook.")),
         ("In-Class Challenge",ACTIVITY),
         ("Take-Home Assignment",HOMEWORK),
     ]
@@ -769,6 +769,8 @@ def update_agenda(root,c):
 - [VS Code code lab](weeks/week-11/face-lab.html) {support}
 - [動画で顔を探す / Video face detection](weeks/week-11/face-lab.html#video) {support}
 - [実行例 / Worked examples](weeks/week-11/practice.ipynb) {fundamentals}
+- [astronaut.png](weeks/week-11/astronaut.png) {notebook-asset}
+- [yunet.onnx](weeks/week-11/yunet.onnx) {notebook-asset}
 - [Challenge and files](weeks/week-11/challenge.html) {challenge}
 - [Homework and submission](weeks/week-11/challenge.html#homework) {homework}
 - [Student work from 2025](weeks/week-11/last-year.html) {support}

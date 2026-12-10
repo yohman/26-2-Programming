@@ -17,8 +17,8 @@ homework_title: Open-ended Python report
 homework_title_ja: 自由制作レポート
 ---
 ## In-Class Notebook
-EN: Create a notebook with your goal in Markdown, Python code, and visible results.
-JP: 新しいNotebookを作り、Markdownで目的を書き、Pythonのコードと結果を残す。
+EN: Create a notebook with your goal in Markdown, Python code, and visible results. To run the worked example, save the image and model in the same folder as the notebook.
+JP: 新しいNotebookを作り、Markdownで目的を書き、Pythonのコードと結果を残す。実行例を試すには、画像とモデルをNotebookと同じフォルダに保存する。
 ## In-Class Challenge
 EN: Use what you’ve learned to build something or explore a question that interests you. Choose your own topic and inputs, and try tools or libraries beyond class.
 JP: 授業で学んだことをヒントに、作ってみたいものや調べたいことに挑戦しよう。テーマも素材も自由。授業で扱っていないツールやライブラリも使えます。
@@ -30,6 +30,8 @@ JP: 授業のNotebookを仕上げ、ファイル名の先頭に下の名前を�
 - [VS Code code lab](weeks/week-11/face-lab.html) {support}
 - [動画で顔を探す / Video face detection](weeks/week-11/face-lab.html#video) {support}
 - [実行例 / Worked examples](weeks/week-11/practice.ipynb) {fundamentals}
+- [astronaut.png](weeks/week-11/astronaut.png) {notebook-asset}
+- [yunet.onnx](weeks/week-11/yunet.onnx) {notebook-asset}
 - [Challenge and files](weeks/week-11/challenge.html) {challenge}
 - [Homework and submission](weeks/week-11/challenge.html#homework) {homework}
 - [Student work from 2025](weeks/week-11/last-year.html) {support}

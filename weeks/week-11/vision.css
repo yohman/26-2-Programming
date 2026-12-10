@@ -327,3 +327,19 @@
 }
 :is(.vision-deck,.vision-tutorial,.vision-challenge) :is(.lesson-links a,.vision-source,.vision-resource,
     a[download]):hover { text-decoration-color: currentColor; }
+
+.course-deck.vision-deck .vision-slide.vision-project-hero {
+  align-content: center;
+  padding-block: clamp(2rem, 7vh, 5rem);
+}
+.course-deck.vision-deck .vision-project-hero h2 {
+  margin: 0;
+  font-size: clamp(3.5rem, 11vw, 10rem);
+  letter-spacing: -.045em;
+  line-height: 1.05;
+}
+.vision-project-question {
+  color: var(--vision-accent);
+  font-size: clamp(1.15rem, 2.7vw, 2.25rem);
+  margin: clamp(1.2rem, 3.2vh, 2.4rem) 0 0;
+}

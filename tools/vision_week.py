@@ -16,15 +16,15 @@ import vision_yolo
 
 
 DECK_VERSION = "20261210-face-blur"
+LECTURE_VERSION = "20261210-project-transition"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
 SLIDES = (
     "show-tell", "movie", "airport", "london", "brussels", "detroit", "three-questions", "match",
-    "predict", "stages", "detect", "draw", "run-script", "run-notebook", "swap", "tune", "extend",
-    "face-comparison", "image-projects",
-    "face-blur", "face-remix", "face-remix-code",
-    "challenge", "homework", "project", "project-checks", "video-code", "video-result",
+    "predict", "stages", "detect", "draw", "run-script", "swap", "face-comparison", "tune", "extend",
+    "face-blur", "face-remix", "face-remix-code", "image-projects", "video-result", "video-code",
+    "run-notebook", "challenge", "homework", "project-intro", "project", "project-checks",
 )
 SPEC = dict(title="From faces to boxes", title_ja="顔を見つけるPython",
             date=DATE, due=DUE, slides=SLIDES)
@@ -443,7 +443,7 @@ def build(root, c):
              "On Windows use <code>python face_demo.py</code>. The terminal shows the count and the script saves <code>result.jpg</code>.", "vision-note")
           +lesson_links([("face_demo.py","face_demo.py をダウンロード","Download face_demo.py"),("face-lab.html#first-run","準備と実行","Setup and run")])
           +'</div>'+visual(detected,"Result saved by face_demo.py",("result.jpg","result.jpg"))+'</div>')
-    slide("run-notebook", "Notebookでコードと結果を残す", "Put code and results in a notebook",
+    slide("run-notebook", "自分の実験をNotebookに残す", "Record your experiment in a notebook",
           '<div class="vision-split vision-results"><div>'
           +p(*NOTEBOOK_SETUP, "vision-note")
           +'<div class="vision-markdown-example"><small>Markdown</small><strong>'
@@ -477,8 +477,8 @@ def build(root, c):
     slide("extend", "件数だけでなく、枠の位置も出す", "Print a box-by-box summary",
           c.code_html('for x, y, w, h in faces:\n    print(f"left={x}, top={y}, width={w}, height={h}")',
                       ''.join(f"left={x}, top={y}, width={w}, height={h}\n" for x,y,w,h in results["orbit"]["boxes"]))
-          +p("前のプログラムの最後に追加。件数が同じでも、枠の場所が違うことがある。",
-             "Add this at the end of the program. Next, compare where a different detector puts its boxes.", "lesson-lead")
+          +p("まず宇宙飛行士の写真で1つの枠を確認。この4つの値が、ぼかす場所を決める。",
+             "Check one box on the astronaut photo. These four values tell us exactly where to blur.", "lesson-lead")
           +reveal("次に変えるなら？","What could you change next?",
                   p("小さい枠を除く、大きさ順に並べる、CSVに保存する。目的に合わせて1つ選ぶ。",
                     "Try filtering small boxes, sorting by size or saving the coordinates to CSV.")))
@@ -492,6 +492,10 @@ def build(root, c):
           p(*HOMEWORK, "lesson-lead")
           +p("12月16日 23:59 JST · UNIPA", "December 16 at 11:59 PM JST · UNIPA", "vision-note")
           +lesson_links([("challenge.html#homework","提出の詳細","Submission details")]))
+    slide("project-intro", "最終作品", "Final project",
+          p("これまでに学んだPythonで、何を作る？",
+            "What will you build with the Python you’ve learned?", "vision-project-question"),
+          "vision-project-hero")
     slide("project", "最終作品｜誰のために、何を作る？", "Final project · What will you make, and for whom?",
           p("データ調査か、小さな道具・ゲームを一つ。これまでの課題を改良してもOK。",
             "Make one data investigation, small tool, or game. You can build on a weekly assignment.", "lesson-lead")
@@ -522,8 +526,8 @@ def build(root, c):
 
     slide("video-code", "動画は、画像の連続", "A video is a sequence of images",
           '<div class="vision-split vision-video-code"><div>'+c.code_html(video_loop)+'</div><div>'
-          +p("<code>while</code> で次のコマへ。<code>for</code> で、そのコマの顔に枠を描く。",
-             "<code>while</code> moves through the frames. <code>for</code> draws each face box in the current frame.", "lesson-lead")
+          +p("写真と同じYuNetを使う。<code>while</code> で次のコマを読み、<code>for</code> でそのコマの顔に枠を描く。",
+             "Use the same YuNet model as for photos. <code>while</code> reads the next frame and <code>for</code> draws its face boxes.", "lesson-lead")
           +c.code_html("python3 face_video.py",language="shell")
           +p("Windowsは <code>python face_video.py</code>。", "On Windows use <code>python face_video.py</code>.", "vision-note")
           +lesson_links([("face-lab.html#video","全コード・モデル・素材","Full code, model, and clip")])
@@ -542,7 +546,7 @@ def build(root, c):
            '<button id="previous-slide" type="button">←</button><span id="slide-count"></span>'
            '<button id="next-slide" type="button">→</button></div>'
            '<button id="slide-fullscreen" class="slide-fullscreen" type="button" aria-pressed="false">⛶</button></nav>')
-    deck_version = DECK_VERSION
+    deck_version = LECTURE_VERSION
     head = c.page_head("Week 11 · "+SPEC["title"],"course-decks.css","course-decks.js",deck_version)
     assets = ('<link rel="stylesheet" href="../../assets/slide-annotations.css">'
               '<script src="../../assets/slide-annotations.js" defer></script>'

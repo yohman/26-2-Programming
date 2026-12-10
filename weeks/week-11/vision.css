@@ -303,3 +303,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (max-width: 740px) { .vision-student-diet-layout { grid-template-columns: 1fr; } }
+
+.vision-remix-closeup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vision-remix-closeup img { aspect-ratio: 1; object-fit: contain; }

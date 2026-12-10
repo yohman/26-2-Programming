@@ -203,6 +203,33 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
             +result({"output":"astronaut.png","summary":""},("入力画像","Input"))
             +result(exercise_results["projects"][key],(task["file"],task["file"]))+'</div>')
 
+    remix = exercise_results["remix"]
+    add("face-remix", "顔を絵文字や別の画像に置き換える", "Replace faces with an emoji or picture",
+        p("顔の枠ごとに同じ画像を貼る。絵文字の見本 <code>smile.png</code> から試そう。",
+          "Paste the same image into each detected face box. Start with the <code>smile.png</code> example.")
+        +'<div class="vision-tutorial-results">'
+        +result({"output":"reitaku.jpg","summary":""},("元の写真","Original photo"))
+        +result(remix["emoji"],("絵文字に差し替え","After adding the emoji"))+'</div>'
+        +p("次のファイルを同じフォルダに置く。モデル名は <code>yunet.onnx</code> にする。",
+           "Put these files in the same folder. Save the model as <code>yunet.onnx</code>.")
+        +'<div class="lesson-links">'
+        +asset("replace_faces.py","replace_faces.py を開く","Open replace_faces.py")
+        +image_download(bi, "reitaku.jpg")+image_download(bi, "smile.png")
+        +asset(vision_library.YUNET_MODEL,"YuNetモデル","YuNet model")+'</div>'
+        +c.code_html('python3 -m pip install "opencv-python>=4.8,<5"',language="shell")
+        +c.code_html(vision_exercises.REPLACE_FACES)
+        +run_script("replace_faces.py")
+        +explain("<code>remix.jpg</code> ができる。顔が見つからない場所はそのまま残る。",
+                 "Open the saved <code>remix.jpg</code>. Locations without a detection stay as they were.")
+        +'<h3>'+bi("別の画像で試す", "Try another image")+'</h3>'
+        +p("<code>sticker_file</code> を1行変えて再実行。自分の画像を使うなら、そのファイル名を指定する。"
+           "前の結果を残すなら <code>output</code> も変える。",
+           "Change <code>sticker_file</code> and run again. To use your own picture, enter its filename. "
+           "Give <code>output</code> a new filename to keep the previous result.")
+        +image_download(bi, "face.jpg")
+        +c.code_html('sticker_file = "face.jpg"')
+        +result(remix["portrait"],("同じ顔に差し替え","After pasting the same portrait")))
+
     add("video", "動画で顔を探す", "Find faces in a video",
         p("授業で使った動画の冒頭7秒。1コマずつ読んで、写真と同じYuNetで顔の位置を探す。",
           "This seven-second clip starts last year’s video. Read it frame by frame and use the same YuNet detector as for photos.")
@@ -225,7 +252,7 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
         ("start", "はじめに", "Start here", ("setup", "first-run", "swap")),
         ("inspect", "設定と結果", "Tune and inspect", ("tune", "coordinates")),
         ("models", "検出モデル", "Detection models", ("yunet", "blaze", "skimage", "yolo", "yolo-face")),
-        ("media", "画像加工と動画", "Image edits and video", ("edges", "cutout", "shadows", "video")),
+        ("media", "画像加工と動画", "Image edits and video", ("face-remix", "edges", "cutout", "shadows", "video")),
     )
     labels = {key: (ja, en) for key, ja, en, _ in sections}
     labels.update({
@@ -233,6 +260,7 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
         "tune": ("検出の設定", "Tune the detector"),
         "coordinates": ("枠の座標", "Box coordinates"),
         "skimage": ("scikit-image · LBP", "scikit-image · LBP"),
+        "face-remix": ("顔を差し替える", "Replace faces"),
     })
 
     nav_groups = []

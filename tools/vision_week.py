@@ -17,6 +17,7 @@ import vision_yolo
 
 VERSION = "20261209-video-challenge"
 REPORT_VERSION = "20261210-image-report"
+DECK_VERSION = "20261210-face-remix"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
@@ -25,6 +26,7 @@ SLIDES = (
     "predict", "stages", "detect", "draw", "run-script", "run-notebook", "swap", "tune", "extend",
     "limits", "lab-yunet", "lab-blaze", "lab-skimage", "lab-yolo", "lab-yolo-face",
     "face-comparison", "tool-choice", "tune-libraries", "image-projects",
+    "face-remix", "face-remix-code",
     "challenge", "homework", "project", "project-checks", "video-code", "video-result",
 )
 SPEC = dict(title="From faces to boxes", title_ja="顔を見つけるPython",
@@ -503,6 +505,38 @@ def build(root, c):
     slide("image-projects", "画像から何を作れる？", "What can you make from one image?",
           switcher(projects))
 
+    remix = exercise_results["remix"]
+    group_photo = visual("reitaku.jpg", "Original Reitaku group photo", ("元の写真", "Original photo"), "reitaku.jpg")
+    variants = []
+    for key, label, alt in (
+        ("emoji", ("絵文字", "Emoji"), "Reitaku group photo with yellow smile stickers over detected faces"),
+        ("portrait", ("同じ顔", "Same portrait"), "Reitaku group photo with the astronaut portrait over detected faces"),
+    ):
+        run = remix[key]
+        count = run["summary"].split()[-1]
+        result = visual(run["output"], alt, (f"{count}枠を差し替え", f"{count} boxes replaced"), run["output"])
+        variants.append((key, bi(*label), '<div class="vision-picture-pair">'+group_photo+result+'</div>'))
+    slide("face-remix", "全員、同じ顔に。", "Give everyone the same face",
+          switcher(variants)
+          +p("YuNetが見つけた枠だけ、同じ画像で上書きする。",
+             "Paste the same image into each box YuNet finds.", "vision-note")
+          +lesson_links([("face-lab.html#face-remix","使った画像とコード","Images and code")]))
+
+    slide("face-remix-code", "枠の中だけ差し替える", "Replace the pixels inside the box",
+          '<div class="vision-split vision-results"><div>'
+          +p("<code>for</code> で顔の枠を1つずつ取り出す。",
+             "Use a <code>for</code> loop to handle one face box at a time.", "lesson-lead")
+          +c.code_html(vision_exercises.REMIX_PIXELS)
+          +p("<code>resize</code> は (幅, 高さ)。画像の切り出しは <code>[yの範囲, xの範囲]</code>。",
+             "<code>resize</code> takes (width, height). The image slice uses <code>[y range, x range]</code>.", "vision-note")
+          +lesson_links([("face-lab.html#face-remix","全コードと実行手順","Full code and setup")])
+          +'</div><div class="vision-picture-pair vision-remix-closeup">'
+          +visual("lab-yunet-portrait.jpg","Original astronaut with a face box",
+                  ("顔の枠", "Face box"), "lab-yunet-portrait.jpg")
+          +visual(remix["single"]["output"],"Same astronaut with the face box replaced by a smile",
+                  ("差し替えた結果", "Replacement result"), remix["single"]["output"])
+          +'</div></div>')
+
     slide("predict", "Pythonでできる？", "Can we do this with Python?",
           '<div class="vision-split vision-case"><figure>'+picture("astronaut.png","Public-domain NASA astronaut portrait")
           +source(NASA,"NASAの写真（scikit-image）","NASA photo via scikit-image")+'</figure><div>'
@@ -633,7 +667,7 @@ def build(root, c):
            '<button id="previous-slide" type="button">←</button><span id="slide-count"></span>'
            '<button id="next-slide" type="button">→</button></div>'
            '<button id="slide-fullscreen" class="slide-fullscreen" type="button" aria-pressed="false">⛶</button></nav>')
-    deck_version = REPORT_VERSION
+    deck_version = DECK_VERSION
     head = c.page_head("Week 11 · "+SPEC["title"],"course-decks.css","course-decks.js",deck_version)
     assets = ('<link rel="stylesheet" href="../../assets/slide-annotations.css">'
               '<script src="../../assets/slide-annotations.js" defer></script>'
@@ -646,9 +680,10 @@ def build(root, c):
             '</div></div></main><script id="lesson-data" type="application/json">{}</script>'
             f'<script id="vision-data" type="application/json">{data}</script></body></html>\n')
     c.write(folder/"face_demo.py",DETECT+'\n\n'+DRAW+'\n')
+    c.write(folder/"replace_faces.py",vision_exercises.REPLACE_FACES+"\n")
     build_materials(root, folder, c, header, results)
-    vision_tutorial.build(folder, c, VERSION, RELEASE, DETECT, DRAW, results, examples, exercise_results, yolo_results, yolo_face, yunet_group, video_code)
-    vision_gallery.build(folder, c, deck_version, RELEASE)
+    vision_tutorial.build(folder, c, DECK_VERSION, RELEASE, DETECT, DRAW, results, examples, exercise_results, yolo_results, yolo_face, yunet_group, video_code)
+    vision_gallery.build(folder, c, REPORT_VERSION, RELEASE)
 
 
 def build_materials(root, folder, c, header, results):

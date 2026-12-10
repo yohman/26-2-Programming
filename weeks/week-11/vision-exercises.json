@@ -26,5 +26,19 @@
       "output": "project-shadows.png",
       "summary": ""
     }
+  },
+  "remix": {
+    "emoji": {
+      "output": "remix-emoji.jpg",
+      "summary": "Replaced faces: 62"
+    },
+    "portrait": {
+      "output": "remix-portrait.jpg",
+      "summary": "Replaced faces: 62"
+    },
+    "single": {
+      "output": "remix-single.jpg",
+      "summary": "Replaced faces: 1"
+    }
   }
 }

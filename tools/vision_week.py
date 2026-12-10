@@ -152,6 +152,40 @@ def capture_examples(folder):
     return results
 
 
+def detector_paths(bi, p, picture, haar_output, yunet_output):
+    def frame(path, alt, label, marks=""):
+        return ('<figure><div class="vision-detector-photo">'+picture(path, alt)+marks
+                +'</div><figcaption>'+bi(*label)+'</figcaption></figure>')
+
+    def route(name, before, after, note):
+        return ('<div class="vision-detector-path"><h3>'+name+'</h3>'
+                '<div class="vision-detector-steps">'+before
+                +'<span class="vision-detector-arrow" aria-hidden="true">→</span>'
+                +after+'</div>'+p(*note, "vision-note")+'</div>')
+
+    haar = route(
+        "Haar",
+        frame("demo-gray.png", "Grayscale portrait with the darker eye area and lighter cheek marked",
+              ("グレースケールに変換", "Convert to grayscale"),
+              '<span class="vision-tone vision-tone-dark" aria-hidden="true"></span>'
+              '<span class="vision-tone vision-tone-light" aria-hidden="true"></span>'),
+        frame(haar_output, "Haar face box drawn on the color portrait",
+              ("元のカラー画像に枠を描く", "Draw on the original color photo")),
+        ("目の周りは暗く、頬は明るい。Haarはこうした明るさの差を手がかりにする。",
+         "The eye area is darker than the cheek. Haar looks for contrasts in brightness like this."),
+    )
+    yunet = route(
+        "YuNet",
+        frame("astronaut.png", "Original color portrait used directly as input to YuNet",
+              ("カラー画像をそのまま入力", "Use the color image directly")),
+        frame(yunet_output, "YuNet face box drawn on the color portrait",
+              ("検出した位置に枠を描く", "Draw a box at the detected location")),
+        ("YuNetにはカラー画像をそのまま渡せる。グレーへの変換は不要。",
+         "YuNet accepts the color image directly and needs no grayscale conversion."),
+    )
+    return '<div class="vision-detector-paths">'+haar+yunet+'</div>'
+
+
 def build(root, c):
     folder = root / "weeks/week-11"
     results = capture_examples(folder)
@@ -467,16 +501,9 @@ def build(root, c):
           +p("この写真から顔の位置を返す、小さなプログラムを作る。何個の枠が出る？",
              "Let’s write a short program that finds face locations in this image. How many boxes will it return?", "lesson-lead")
           +'</div></div>',"vision-editorial")
-    slide("stages", "1枚の画像から、緑の枠まで", "From pixels to a green box",
-          '<div class="vision-stages">'+''.join(
-              '<figure>'+picture(path,alt)+'<figcaption>'+bi(ja,en)+'</figcaption></figure>'
-              for path,alt,ja,en in (
-                  ("astronaut.png","Original NASA photo","画像を読む","Read the image"),
-                  ("demo-gray.png","Grayscale image used by the detector","明るさを調べる","Check the grayscale image"),
-                  (results["orbit"]["output"],"Result with green OpenCV rectangle","座標に枠を描く","Draw at the returned coordinates"),
-              )
-          )+'</div>'+p("中央の白黒画像をモデルに渡す。戻った <code>(x, y, w, h)</code> を使い、元のカラー画像に枠を描く。",
-                       "The model sees the grayscale image. Use its <code>(x, y, w, h)</code> coordinates to draw on the original color image.","vision-note"))
+    slide("stages", "顔を探す2つの方法", "Two ways to find a face",
+          detector_paths(bi, p, picture, results["orbit"]["output"],
+                         library_results["yunet"]["portrait"]["output"]))
     slide("detect", "画像を読んで、顔を探す", "Read the image and find faces",
           c.code_html(DETECT, results["orbit"]["summary"]+"\n")
           +p("<code>imread()</code> は画像を読む。<code>detectMultiScale()</code> は顔の枠を返す。<code>len()</code> で枠の数を数える。",
@@ -585,7 +612,7 @@ def build(root, c):
            '<button id="previous-slide" type="button">←</button><span id="slide-count"></span>'
            '<button id="next-slide" type="button">→</button></div>'
            '<button id="slide-fullscreen" class="slide-fullscreen" type="button" aria-pressed="false">⛶</button></nav>')
-    deck_version = "20261210-gallery-opening"
+    deck_version = "20261210-detector-paths"
     head = c.page_head("Week 11 · "+SPEC["title"],"course-decks.css","course-decks.js",deck_version)
     assets = ('<link rel="stylesheet" href="../../assets/slide-annotations.css">'
               '<script src="../../assets/slide-annotations.js" defer></script>'
@@ -600,7 +627,7 @@ def build(root, c):
     c.write(folder/"face_demo.py",DETECT+'\n\n'+DRAW+'\n')
     build_materials(root, folder, c, header, results)
     vision_tutorial.build(folder, c, VERSION, RELEASE, DETECT, DRAW, results, examples, exercise_results, yolo_results, yolo_face, yunet_group, video_code)
-    vision_gallery.build(folder, c, VERSION, RELEASE)
+    vision_gallery.build(folder, c, deck_version, RELEASE)
 
 
 def build_materials(root, folder, c, header, results):

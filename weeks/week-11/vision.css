@@ -157,10 +157,21 @@
 .vision-questions summary { font-size: clamp(1.15rem, 2.2vw, 1.9rem); }
 .vision-steps { padding-left: 2rem; display: grid; gap: .7rem; font-size: clamp(1.1rem, 2vw, 1.65rem); }
 .vision-steps li::marker { color: #397053; font-weight: 800; }
-.vision-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.vision-stages figure { margin: 0; }
-.vision-stages img { display: block; width: 100%; max-height: 42vh; object-fit: contain; object-position: left top; }
-.vision-stages figcaption { font-weight: 750; margin: .5rem 0; }
+.vision-detector-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.4rem, 4vw, 4rem); }
+.vision-detector-path h3 { margin: 0 0 .75rem; font-size: clamp(1.3rem, 3vw, 2.5rem); }
+.vision-detector-steps {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(.35rem, 1vw, 1rem); align-items: start;
+}
+.vision-detector-steps figure { margin: 0; }
+.vision-detector-photo { position: relative; width: min(100%, 37vh); }
+.vision-detector-photo img { display: block; width: 100%; aspect-ratio: 1; }
+.vision-detector-arrow { align-self: center; color: var(--vision-accent); font-size: clamp(1rem, 2.5vw, 2rem); }
+.vision-detector-steps figcaption { margin-top: .5rem; font-size: clamp(.76rem, 1.25vw, 1rem); font-weight: 650; }
+.vision-tone { position: absolute; left: 35.8%; width: 6%; height: 3.6%; border: 1.5px solid; }
+.vision-tone-dark { top: 18.6%; border-color: #fff; }
+.vision-tone-light { top: 23%; border-color: #171f23; }
+@media (max-width: 620px) { .vision-detector-paths { grid-template-columns: 1fr; } }
 .vision-note { color: #48605a; font-size: .92rem; line-height: 1.55; }
 .vision-list { display: grid; grid-template-columns: minmax(8rem, .75fr) 2fr; gap: .95rem 1.2rem; }
 .vision-list dt { font-weight: 800; }
@@ -180,7 +191,6 @@
   .vision-list dd { margin-bottom: .5rem; }
   .vision-case img, .vision-result img { max-height: 42vh; }
 }
-@media (max-width: 480px) { .vision-stages { gap: .4rem; } .vision-stages figcaption { font-size: .82rem; } }
 
 :is(.vision-deck, .vision-tutorial, .vision-challenge) pre .syntax-keyword { color: #f3baf0; }
 :is(.vision-deck, .vision-tutorial, .vision-challenge) pre .syntax-string { color: #c4e3a8; }
@@ -259,3 +269,13 @@
 @media (max-width: 500px) {
   .vision-scenes { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 }
+
+.vision-student-scenes {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+.vision-student-scenes img { aspect-ratio: 16 / 9; object-fit: contain; }
+.vision-student-observations { display: grid; gap: .8rem; margin: 0; }
+.vision-student-observations > div { border-top: 1px solid var(--line); padding-top: .7rem; }
+.vision-student-observations dt { font-weight: 650; }
+.vision-student-observations dd { margin: .15rem 0 0; color: var(--vision-copy); }

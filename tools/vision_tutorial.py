@@ -26,7 +26,7 @@ def video_player(bi):
     )
 
 
-def build(folder, c, version, release, detect, draw, runs, exercise_results, yolo_face, yolo_labels, yunet_group, video_code):
+def build(folder, c, version, release, detect, draw, runs, exercise_results, yolo_face, yolo_labels, yolo_objects, yunet_group, video_code):
     bi, p = c.bi, c.p
     sections = []
 
@@ -150,6 +150,23 @@ def build(folder, c, version, release, detect, draw, runs, exercise_results, yol
                  "Open <code>people-labels.jpg</code>. <code>classes=[0]</code> selects people. "
                  "Set <code>conf=False</code> to keep the box and class name without the score."))
 
+    add("yolo-objects", "1枚の写真から複数の物を探す", "Detect several objects in one photo",
+        p("同じYOLO11nを使い、人物だけに絞る <code>classes=[0]</code> を外す。",
+          "Use the same YOLO11n model. Omit the person-only <code>classes=[0]</code> filter.")
+        +result(yolo_objects,("クラス名とスコアを表示","Class labels and confidence scores"))
+        +vision_yolo.DESK_CREDIT
+        +p("次の3ファイルを同じフォルダに置く。",
+           "Put these three files in the same folder.")
+        +'<div class="vision-file-links">'
+        +download("yolo_objects.py","yolo_objects.py をダウンロード","Download yolo_objects.py")
+        +image_download(bi, "desk.jpg")
+        +download(vision_yolo.MODEL,"YOLO11nモデルをダウンロード","Download the YOLO11n model","yolo11n.pt")+'</div>'
+        +c.code_html("python3 -m pip install ultralytics",language="shell")
+        +c.code_html(vision_yolo.OBJECTS_CODE)
+        +run_script("yolo_objects.py")
+        +explain("<code>desk-labels.jpg</code> を開く。次は <code>conf=0.50</code> に変えて、消える枠を確かめよう。",
+                 "Open <code>desk-labels.jpg</code>. Try <code>conf=0.50</code> and check which box disappears."))
+
     edges = vision_exercises.PROJECTS["edges"]
     add("edges", *edges["title"], p(*edges["caption"]) + script_start("edges.py")
         +c.code_html(edges["code"])+run_script("edges.py")
@@ -227,7 +244,7 @@ def build(folder, c, version, release, detect, draw, runs, exercise_results, yol
         ("start", "はじめに", "Start here", ("setup", "first-run", "swap")),
         ("inspect", "設定と結果", "Tune and inspect", ("tune", "coordinates")),
         ("media", "画像加工と動画", "Image edits and video", ("face-blur", "face-remix", "edges", "video")),
-        ("alternative", "別のライブラリ", "Alternative library", ("yolo-face", "yolo-labels")),
+        ("alternative", "別のライブラリ", "Alternative library", ("yolo-face", "yolo-labels", "yolo-objects")),
     )
     labels = {key: (ja, en) for key, ja, en, _ in sections}
     labels.update({
@@ -236,6 +253,7 @@ def build(folder, c, version, release, detect, draw, runs, exercise_results, yol
         "coordinates": ("枠の座標", "Box coordinates"),
         "yolo-face": ("YOLOの顔検出", "YOLO face detection"),
         "yolo-labels": ("YOLOのラベルとスコア", "YOLO labels and scores"),
+        "yolo-objects": ("YOLOで複数の物を探す", "YOLO multi-object detection"),
         "face-remix": ("顔を差し替える", "Replace faces"),
     })
 

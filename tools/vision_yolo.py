@@ -52,13 +52,15 @@ result.save(
     conf=True,
 )'''
 
-LABEL_CODE = '''from pathlib import Path
+LABEL_SETUP = '''from pathlib import Path
 
 from ultralytics import YOLO
 
 folder = Path(__file__).resolve().parent
 model = YOLO(str(folder / "yolo11n.pt"))
+'''
 
+LABEL_CODE = LABEL_SETUP + '''
 # 画像に写っている人物だけを検出する
 result = model.predict(
     str(folder / "astronaut.png"),
@@ -68,21 +70,40 @@ result = model.predict(
 ''' + LABEL_SAVE
 
 
+OBJECTS_PREDICT = '''# モデルが知っている全クラスを探す
+result = model.predict(
+    str(folder / "desk.jpg"),
+    conf=0.25, device="cpu", verbose=False,
+)[0]'''
+OBJECTS_CODE = LABEL_SETUP + "\n" + OBJECTS_PREDICT + "\n\n" + LABEL_SAVE.replace(
+    '"people-labels.jpg"', '"desk-labels.jpg"'
+)
+DESK_CREDIT = (
+    '<p class="vision-note vision-photo-credit">Photo by '
+    '<a href="https://commons.wikimedia.org/wiki/File:Computer_mouse_laptop_and_phone_on_a_desk.jpg">Enoch Leung</a> · '
+    '<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · '
+    'Resized and annotated</p>'
+)
+
+
 def capture_labels(folder, weights):
-    """Save the real labeled output and the text on its boxes."""
+    """Save the labeled outputs and the text on their boxes."""
     with TemporaryDirectory() as name:
         work = Path(name)
-        shutil.copyfile(folder / "astronaut.png", work / "astronaut.png")
         shutil.copyfile(weights, work / "yolo11n.pt")
-        script = str(work / "yolo_labels.py")
-        scope = {"__file__": script}
-        exec(compile(LABEL_CODE, script, "exec"), scope)
-        result = scope["result"]
-        labels = [f"{result.names[int(box.cls.item())]} {box.conf.item():.2f}" for box in result.boxes]
-        output = "people-labels.jpg"
-        shutil.copyfile(work / output, folder / output)
-    data = {"output": output, "summary": " · ".join(labels)}
-    (folder / "yolo-labels-results.json").write_text(json.dumps(data, indent=2) + "\n")
+        for key, code, photo, output in (
+            ("labels", LABEL_CODE, "astronaut.png", "people-labels.jpg"),
+            ("objects", OBJECTS_CODE, "desk.jpg", "desk-labels.jpg"),
+        ):
+            shutil.copyfile(folder / photo, work / photo)
+            script = str(work / f"yolo_{key}.py")
+            scope = {"__file__": script}
+            exec(compile(code, script, "exec"), scope)
+            result = scope["result"]
+            labels = [f"{result.names[int(box.cls.item())]} {box.conf.item():.2f}" for box in result.boxes]
+            shutil.copyfile(work / output, folder / output)
+            data = {"output": output, "summary": " · ".join(labels)}
+            (folder / f"yolo-{key}-results.json").write_text(json.dumps(data, indent=2) + "\n")
 
 
 def capture_face(folder, weights):

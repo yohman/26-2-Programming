@@ -16,13 +16,14 @@ import vision_yolo
 
 
 DECK_VERSION = "20261210-face-blur"
-LECTURE_VERSION = "20261210-yolo-labels"
+CHALLENGE_VERSION = "20261210-notebook-layout"
+LECTURE_VERSION = "20261210-yolo-objects"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
 SLIDES = (
     "show-tell", "movie", "airport", "london", "brussels", "detroit", "three-questions", "match",
-    "predict", "stages", "detect", "draw", "run-script", "swap", "face-comparison", "yolo-labels", "tune", "extend",
+    "predict", "stages", "detect", "draw", "run-script", "swap", "face-comparison", "yolo-labels", "yolo-objects", "tune", "extend",
     "face-blur", "face-remix", "face-remix-code", "image-projects", "video-result", "video-code",
     "run-notebook", "challenge", "homework", "project-intro", "project", "project-checks",
 )
@@ -193,6 +194,7 @@ def build(root, c):
     yolo_results = json.loads((folder / "yolo-results.json").read_text())
     yolo_face = json.loads((folder / "yolo-face-results.json").read_text())
     yolo_labels = json.loads((folder / "yolo-labels-results.json").read_text())
+    yolo_objects = json.loads((folder / "yolo-objects-results.json").read_text())
     bi, p = c.bi, c.p
     slides = {}
 
@@ -351,6 +353,18 @@ def build(root, c):
           +lesson_links([("face-lab.html#yolo-labels","全コードとモデル","Full code and model")])+'</div>'
           +visual(yolo_labels["output"],"YOLO person box with the model’s confidence shown in its label",
                   (yolo_labels["summary"],yolo_labels["summary"]),yolo_labels["output"])+'</div>')
+
+    slide("yolo-objects", "机の上に、何が見つかる？", "What does YOLO find on the desk?",
+          '<div class="vision-split vision-object-slide"><div>'
+          +p("<code>classes</code> を省くと、モデルが知っている全クラスが対象になる。",
+             "Omit <code>classes</code> to look for everything in the model’s set of classes.", "lesson-lead")
+          +c.code_html(vision_yolo.OBJECTS_PREDICT)
+          +p("同じ写真なのに、なぜスマホのスコアは低い？",
+             "Why might the phone get a lower score in the same photo?", "vision-note")
+          +lesson_links([("face-lab.html#yolo-objects","全コードと写真","Full code and photo")])+'</div><div>'
+          +visual(yolo_objects["output"],"YOLO detects a mouse, laptop and cell phone with confidence labels",
+                  (yolo_objects["summary"],yolo_objects["summary"]),yolo_objects["output"])
+          +vision_yolo.DESK_CREDIT+'</div></div>')
 
     def switcher(items):
         controls, panels = [], []
@@ -574,7 +588,9 @@ def build(root, c):
     c.write(folder/"replace_faces.py",vision_exercises.REPLACE_FACES+"\n")
     build_materials(root, folder, c, header, results)
     c.write(folder/"yolo_labels.py",vision_yolo.LABEL_CODE+"\n")
-    vision_tutorial.build(folder, c, LECTURE_VERSION, RELEASE, DETECT, DRAW, results, exercise_results, yolo_face, yolo_labels, yunet_group, video_code)
+    c.write(folder/"yolo_objects.py",vision_yolo.OBJECTS_CODE+"\n")
+    vision_tutorial.build(folder, c, LECTURE_VERSION, RELEASE, DETECT, DRAW, results, exercise_results,
+                          yolo_face, yolo_labels, yolo_objects, yunet_group, video_code)
     vision_gallery.build(folder, c, DECK_VERSION, RELEASE)
 
 
@@ -590,33 +606,62 @@ def build_materials(root, folder, c, header, results):
         ("detected-boxes.csv","配布済みの検出座標","Cached detection CSV"),
         ("practice.ipynb","実行例Notebook","Worked-example notebook"),
     ]
-    version = DECK_VERSION
-    body = p(*ACTIVITY, "lesson-lead")
-    body += '<ol class="vision-phases">'+''.join(
-        '<li><strong>'+bi(ja,en)+'</strong>'+p(ja_detail,en_detail)+'</li>'
-        for ja,en,ja_detail,en_detail in CHALLENGE_STEPS
-    )+'</ol>'
-    body += p("例　集合写真の顔を数える、共有前に顔をぼかす、ゲーム画面のキャラクターを探す。",
-              "Ideas · Count faces in a group photo, blur faces before sharing, or detect a character in a game screenshot.")
-    body += f'<h2>{bi("Notebookを始める","Start your notebook")}</h2>'+p(*NOTEBOOK_SETUP)
-    body += p('Markdownで「目的」と「わかったこと」、Pythonセルで検出コードと結果。<code>Run All</code> を押して保存する。',
-              'Use Markdown for your purpose and finding, and Python cells for code and output. Run all cells and save.')
-    body += '<div class="lesson-links">'+''.join(
-        vision_tutorial.image_download(bi, filename) for filename in image_files
-    )+'</div>'
-    body += c.links([item for item in resources if item[0] not in image_files]+[("yunet.onnx","YuNetモデルをダウンロード","Download the YuNet model"),("last-year.html","2025年の学生作品を見る","See student work from 2025")],11,"challenge.html",arrows=False)
-    body += '<details class="vision-reveal" id="saved-boxes"><summary>'+bi("OpenCVが動かない場合","If OpenCV is unavailable")+'</summary>'
-    body += p("配布の写真で「大きな顔の枠はいくつ？」などの問いを立てる。<code>detected-boxes.csv</code> を使い、結果に「保存済み座標」と記す。",
-              'Ask a question about the sample photo, such as “How many large face boxes are there?” Use <code>detected-boxes.csv</code> and label your results as saved detections.')
-    body += c.code_html(FALLBACK)+c.links([("detected-faces.jpg","YuNetの保存済み画像","Image with the saved YuNet boxes")],11,"challenge.html",arrows=False)+'</details>'
-    body += f'<h2 id="homework">{bi("宿題・提出","Homework and submission")}</h2>'+p(*HOMEWORK)
-    body += p("他の人が確認できるように、入力画像のファイル名や出典も書く。締切は12月16日 23:59 JST。",
-              "Record the image filename or source so someone else can check your work. Due December 16 at 11:59 PM JST.")
-    body += c.links([("../../final-project.html","最終作品の要項","Final project requirements")],11,"challenge.html",arrows=False)
+    version = CHALLENGE_VERSION
+    hero = (
+        '<div class="vision-challenge-hero"><div><h1>'+bi(*CHALLENGE_TITLE)+'</h1>'
+        +p(*ACTIVITY, "lesson-lead")
+        +'<nav class="lesson-links" aria-label="Page sections">'
+        +'<a href="#start">'+bi("Notebookを作る","Start the notebook")+'</a>'
+        +'<a href="#homework">'+bi("提出方法","How to submit")+'</a></nav></div>'
+        +'<figure class="vision-evidence"><img src="remix-cat.jpg" width="1200" height="800" '
+        'alt="Group photo with cat stickers in the face boxes detected by YuNet">'
+        '<figcaption><strong>'+bi("作例｜集合写真の顔をネコに","Example · Give each detected face a cat sticker")+'</strong>'
+        +'<br>'+bi("YuNetが見つけた62枠を差し替えた。","The script replaced the 62 boxes YuNet found.")
+        +'</figcaption></figure></div>'
+    )
+    steps = (
+        '<section class="vision-challenge-steps" aria-labelledby="report-steps"><h2 id="report-steps">'
+        +bi("Notebookに書く3つのこと","Three things to put in your notebook")
+        +'</h2><ol>'+''.join(
+            '<li><span class="vision-cell-kind">'+kind+'</span><h3>'+bi(ja,en)+'</h3>'+p(ja_detail,en_detail)+'</li>'
+            for (ja,en,ja_detail,en_detail),kind in zip(CHALLENGE_STEPS, ("Markdown","Python","Markdown"), strict=True)
+        )+'</ol></section>'
+    )
+    setup = (
+        '<section class="vision-challenge-setup" aria-labelledby="start"><h2 id="start">'
+        +bi("Notebookを始める","Start your notebook")+'</h2>'+p(*NOTEBOOK_SETUP)
+        +c.links([("starter-files.zip","練習ファイル一式をダウンロード","Download starter files"),
+                  ("face-lab.html","VS Codeのコード例","VS Code code samples"),
+                  ("practice.ipynb","実行例Notebook","Worked-example notebook")],11,"challenge.html",arrows=False)
+        +'<details class="vision-reveal"><summary>'+bi("ファイルを個別にダウンロード","Download individual files")+'</summary>'
+        +'<div class="lesson-links">'+''.join(vision_tutorial.image_download(bi, name) for name in image_files)+'</div>'
+        +c.links([("yunet.onnx","YuNetモデルをダウンロード","Download the YuNet model"),
+                  ("face_demo.py","face_demo.py をダウンロード","Download face_demo.py")],11,"challenge.html",arrows=False)
+        +'</details><details class="vision-reveal" id="saved-boxes"><summary>'
+        +bi("OpenCVが動かない場合","If OpenCV is unavailable")+'</summary>'
+        +p("配布の写真で「大きな顔の枠はいくつ？」などの問いを立てる。結果に「保存済み座標」と記す。",
+           "Ask a question such as “How many large face boxes are there?” Label your results as saved detections.")
+        +c.links([("detected-boxes.csv","配布済みの検出座標","Cached detection CSV"),
+                  ("detected-faces.jpg","YuNetの保存済み画像","Image with the saved YuNet boxes")],11,"challenge.html",arrows=False)
+        +c.code_html(FALLBACK)+'</details></section>'
+    )
+    submission = (
+        '<section class="vision-challenge-submit" aria-labelledby="homework"><h2 id="homework">'
+        +bi("宿題・提出","Homework and submission")+'</h2>'
+        +f'<time datetime="{DUE}T23:59:00+09:00">'+bi("12月16日 23:59 JST","December 16 · 11:59 PM JST")+'</time>'
+        +p("授業で始めたNotebookを仕上げて、<code>Run All</code> で実行し、出力を残して保存。",
+           "Finish the notebook you started in class. Run all cells and save with the outputs visible.")
+        +p("入力画像のファイル名や出典を書き、<strong><code>.ipynb</code> を1つ</strong> UNIPAへ。",
+           "Include the image filename or source, then submit <strong>one <code>.ipynb</code></strong> to UNIPA.")
+        +'</section>'
+    )
+    related = c.links([("lecture.html","講義スライド","Lecture slides"),
+                       ("last-year.html","2025年の学生作品","2025 student work"),
+                       ("../../final-project.html","最終作品の要項","Final project requirements")],11,"challenge.html",arrows=False)
     head = c.page_head("Week 11 · Image detection report","course-pages.css","course-page.js",version)
-    c.write(folder/"challenge.html",head+vision_tutorial.code_assets(version)+f'</head><body class="course-challenge vision-challenge" data-release="{RELEASE}">'+header+
-            '<main id="course-page" hidden><h1>'+bi(*CHALLENGE_TITLE)+'</h1>'+body+
-            c.links([("lecture.html","講義スライド","Lecture slides")],11,"challenge.html",arrows=False)+'</main></body></html>\n')
+    c.write(folder/"challenge.html",head+vision_tutorial.code_assets(version)+f'</head><body class="course-challenge vision-challenge" data-release="{RELEASE}">'+header
+            +'<main id="course-page" hidden>'+hero+steps+'<div class="vision-challenge-details">'+setup+submission+'</div>'
+            +related+'</main></body></html>\n')
     stdout = io.StringIO()
     with contextlib.chdir(folder), contextlib.redirect_stdout(stdout):
         exec(FALLBACK,{})

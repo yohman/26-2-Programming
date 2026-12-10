@@ -343,3 +343,55 @@
   font-size: clamp(1.15rem, 2.7vw, 2.25rem);
   margin: clamp(1.2rem, 3.2vh, 2.4rem) 0 0;
 }
+
+@media (min-width: 721px) {
+  .vision-object-slide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
+}
+.vision-photo-credit a { text-underline-offset: .2em; }
+
+body.vision-challenge {
+  --vision-accent: #245d51;
+  --vision-copy: #484848;
+  --vision-gutter: clamp(1.15rem, 5vw, 4rem);
+  background: #fff;
+}
+.vision-challenge #course-page { max-width: 1300px; padding: 1.8rem var(--vision-gutter) 4rem; }
+.vision-challenge-hero, .vision-challenge-details {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+}
+.vision-challenge .vision-challenge-hero h1 {
+  margin: 0 0 .85rem;
+  font-size: clamp(2.3rem, 4.9vw, 4.6rem); line-height: 1.08; text-wrap: balance;
+}
+.vision-challenge .vision-challenge-hero p { margin: 0; max-width: 34rem; color: var(--vision-copy); }
+.vision-challenge .vision-challenge-hero .lesson-links { margin: 1.2rem 0 0; }
+.vision-challenge-hero img { height: auto; max-height: clamp(17rem, 43vh, 24rem); object-fit: cover; object-position: center 54%; }
+.vision-challenge-hero figcaption { color: var(--vision-copy); }
+.vision-challenge-steps { margin-block: clamp(1.8rem, 4vw, 3.4rem); }
+.vision-challenge .vision-challenge-steps h2,
+.vision-challenge .vision-challenge-details h2 { border: 0; padding: 0; margin: 0 0 1rem; }
+.vision-challenge-steps ol {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.6rem;
+  margin: 0; padding: 0; list-style: none; counter-reset: report-step;
+}
+.vision-challenge .vision-challenge-steps li {
+  counter-increment: report-step; margin: 0; border-top: 1px solid #b9ccc3; padding: .85rem 0 0;
+}
+.vision-challenge-steps li::before {
+  content: counter(report-step) "."; font: 650 1rem var(--mono); color: var(--vision-accent); margin-right: .45rem;
+}
+.vision-cell-kind { font: .9rem var(--mono); color: var(--vision-accent); }
+.vision-challenge-steps h3 { margin: .45rem 0 .2rem; font-size: 1.25rem; }
+.vision-challenge .vision-challenge-steps p { margin: 0; color: var(--vision-copy); }
+.vision-challenge-details { align-items: start; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); }
+.vision-challenge-submit { background: #eff5f1; padding: clamp(1rem, 3vw, 2rem); }
+.vision-challenge-submit time { display: block; color: var(--vision-accent); font-weight: 700; }
+.vision-challenge-submit p:last-child { margin-bottom: 0; }
+.vision-challenge :is(#start,#homework,#saved-boxes) { scroll-margin-top: 1rem; }
+@media (max-width: 740px) {
+  .vision-challenge-hero, .vision-challenge-details, .vision-challenge-steps ol { grid-template-columns: 1fr; }
+  .vision-challenge-steps ol { gap: 1rem; }
+}

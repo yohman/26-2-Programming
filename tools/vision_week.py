@@ -763,6 +763,7 @@ def update_agenda(root,c):
         ("Take-Home Assignment",HOMEWORK),
     ]
     body = "".join(f"## {name}\nEN: {en}\nJP: {ja}\n" for name,(ja,en) in sections)
+    body = body.replace("<code>", "`").replace("</code>", "`")
     body += """## Resources
 - [Week 11 Lecture — From faces to boxes](weeks/week-11/lecture.html) {lecture}
 - [VS Code code lab](weeks/week-11/face-lab.html) {support}

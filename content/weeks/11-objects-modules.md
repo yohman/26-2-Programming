@@ -23,8 +23,8 @@ JP: 新しいNotebookを作り、Markdownで目的を書き、Pythonのコード
 EN: Use what you’ve learned to build something or explore a question that interests you. Choose your own topic and inputs, and try tools or libraries beyond class.
 JP: 授業で学んだことをヒントに、作ってみたいものや調べたいことに挑戦しよう。テーマも素材も自由。授業で扱っていないツールやライブラリも使えます。
 ## Take-Home Assignment
-EN: Finish your in-class notebook and submit one <code>.ipynb</code> to UNIPA with your first name in the filename, for example <code>yoh_report.ipynb</code>. Include your purpose, executed code, your results, and what you learned.
-JP: 授業のNotebookを仕上げ、ファイル名の先頭に下の名前を付けてUNIPAに提出（例 <code>yoh_report.ipynb</code>）。目的、実行したコード、結果、わかったことを入れる。
+EN: Finish your in-class notebook and submit one `.ipynb` to UNIPA with your first name in the filename, for example `yoh_report.ipynb`. Include your purpose, executed code, your results, and what you learned.
+JP: 授業のNotebookを仕上げ、ファイル名の先頭に下の名前を付けてUNIPAに提出（例 `yoh_report.ipynb`）。目的、実行したコード、結果、わかったことを入れる。
 ## Resources
 - [Week 11 Lecture — From faces to boxes](weeks/week-11/lecture.html) {lecture}
 - [VS Code code lab](weeks/week-11/face-lab.html) {support}

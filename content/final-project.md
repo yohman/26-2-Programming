@@ -38,10 +38,15 @@ EN:
 
 1. **Runnable work** — A notebook or small program, plus the data and other files it needs. State one clear question or user need.
 2. **Short README** — What it does, how to run it, sources, and one known limit.
-3. **Human code literacy** — Mark two short passages you can trace, explain, and change yourself.
+3. **Explain two parts of your code** — Mark two short excerpts from your own project. In Markdown or the README, point to the cell or file and explain each excerpt in your own words. Show what goes in, what the code does step by step, and how the result is used in your project. Use a concrete input and be ready to explain what a small edit would change.
 4. **Process and judgment** — Show one meaningful revision. If you used AI, record a specific suggestion, what you changed, and why you accepted, revised, or rejected it. If not, explain a decision you made yourself.
 5. **Three checks** — Test a normal case, an edge or failure case, and a result checked with a person or source.
 6. **Brief reflection** — About 120–180 English words (or 200–300 Japanese characters) on one decision, one limitation, and what you would improve next.
+
+**Examples for requirement 3**
+
+- **Loop** — My `for day in forecast_days` loop checks one day at a time. When the rain chance is at least 60%, it adds that date to the umbrella list.
+- **Function** — `needs_umbrella(rain_chance)` takes the rain chance for one day. It returns `True` for an input of 70. I call it inside the loop to decide whether to add that day to the list.
 
 AI may help generate, revise, or explain code, but you are responsible for understanding and testing it. AI access is not required for the project grade. Do not accept a large unexplained rewrite. Credit data, images, libraries, and outside code.
 
@@ -49,10 +54,15 @@ JP:
 
 1. **動く作品** — Notebookまたは小さなプログラムと、実行に必要なデータ・関連ファイル。問いか使う人を明確にする。
 2. **短いREADME** — 何ができるか、実行方法、出典、限界を一つ書く。
-3. **人のコード理解** — 自分で追跡・説明・修正できるコードを短く二か所示す。
+3. **自分のコードを二か所説明する** — 自分の作品から短いコードを二か所選びます。MarkdownセルやREADMEに該当するセルやファイルを示し、それぞれ「何を受け取るか」「どんな順番で処理するか」「結果を作品のどこで使うか」を自分の言葉で書きます。具体的な入力を一つ使い、コードを少し変えると何が変わるかも説明できるようにします。
 4. **制作過程と判断** — 意味のある修正を一つ示す。AIを使った場合は、提案内容、変更点、採用・修正・却下の理由を記録する。使わなかった場合は、自分で下した判断を説明する。
 5. **三つの確認** — 通常の入力、端や失敗する入力、人または資料と照合した結果を一つずつ確かめる。
 6. **短い振り返り** — 判断一つ、限界一つ、次に直したいことを日本語200〜300字程度（または英語120〜180語）で書く。
+
+**要件3の説明例**
+
+- **ループ** — `for day in forecast_days` で予報を1日ずつ確認します。降水確率が60%以上なら、その日付を「傘が必要な日」のリストに追加します。
+- **関数** — `needs_umbrella(rain_chance)` は1日分の降水確率を受け取ります。70を渡すと `True` を返します。ループの中でこの関数を呼び、その日をリストに追加するか判断します。
 
 AIに生成・修正・説明を手伝わせてもかまいませんが、理解と検証は自分の責任です。AIへのアクセスの有無は評価に影響しません。説明できない大きな書き換えをそのまま使わないでください。データ、画像、ライブラリ、外部コードの出典も示します。
 ## 評価（20点） / Assessment (20 points)
@@ -61,7 +71,7 @@ EN:
 | Criterion | Points | Evidence |
 | --- | ---: | --- |
 | Creativity, uniqueness, and design | 6 | A clear purpose, a reasoned adaptation for its audience, and a thoughtful change. A GUI, advanced library or entirely new topic is not required. |
-| Working Python and human understanding | 7 | Another person can run it; you can explain and change two code passages. |
+| Working Python and human understanding | 7 | Another person can run it. In two passages, you can trace a concrete input, explain how the result is used, and describe what a small edit would change. |
 | Testing, documentation, and judgment | 7 | Three checks, README, sources, limits, reflection, and a reasoned revision (including review of AI help, if used). |
 
 JP:
@@ -69,7 +79,7 @@ JP:
 | 項目 | 点 | 見るところ |
 | --- | ---: | --- |
 | 創造性・独自性・デザイン | 6 | 明確な目的、読み手に合わせた工夫、理由のある変更。GUI・高度なライブラリ・まったく新しいテーマは必須ではない。 |
-| 動くPythonと人の理解 | 7 | 他の人が実行でき、コード二か所を自分で説明・修正できる。 |
+| 動くPythonと人の理解 | 7 | 他の人が実行できる。コード二か所で具体的な入力を追い、結果の使い道と、少し修正すると何が変わるかを説明できる。 |
 | テスト・記録・判断 | 7 | 三つのテスト、README、出典、限界、振り返り、修正の理由（AIを使った場合は提案の確認も）。 |
 ## 提出方法 / Submission
 EN: Submit through **UNIPA by Wed, Jan 13, 2027 at 11:59 PM JST**: a completed, executed `.ipynb` file or runnable `.py` files, all required data/assets, a README, and the brief workflow/test record. A zip folder is fine when the project has several files. A GitHub link may be included, but it does not replace the UNIPA file submission.

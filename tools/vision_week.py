@@ -565,11 +565,11 @@ def build(root, c):
           +bi("普通の入力、端のケースや失敗する入力、人や資料との照合。",
               "A normal input, an edge or failure case, and a result checked with a person or source.")+'</dd>'
           +'<dt>'+bi("提出物", "Submit")+'</dt><dd>'
-          +bi("動くNotebookまたは.py、必要ファイル、README、テストと振り返り。",
-              "Runnable notebook or .py, needed files, a README, test evidence, and a brief reflection.")+'</dd>'
-          +'<dt>'+bi("自分で説明", "Explain your work")+'</dt><dd>'
-          +bi("コード2か所と、理由のある修正1つ。AIを使った場合は、提案をどう判断したか。",
-              "Two short passages of code and one revision you can explain. If you used AI, explain how you evaluated its help.")+'</dd></dl>'
+          +bi("動くNotebookまたは.py、必要ファイル、README、テスト、修正と振り返り。AIを使った場合は、提案をどう確かめたかも書く。",
+              "Runnable notebook or .py, needed files, a README, tests, one revision, and a brief reflection. If you used AI, say how you checked its help.")+'</dd>'
+          +'<dt>'+bi("コードを二か所説明", "Explain two code excerpts")+'</dt><dd>'
+          +bi("ループなら何を順に処理する？ 関数なら何を受け取り、何を返す？ 結果を作品のどこで使う？ 自分のコードで説明する。",
+              "What does your loop go through? What goes into your function and what comes back? Use your own code to explain how your project uses each result.")+'</dd></dl>'
           +p("12/10 テーマを決める → 12/17 機能を一つ動かす → 1/7 クラスメイトに試してもらい、修正。提出は完成版のみ。",
              "Dec 10: choose an idea → Dec 17: get one feature working → Jan 7: peer-test and revise. Submit only the finished project.", "vision-note")
           +p("2027年1月13日（水）23:59 JST · UNIPA · 成績の20%",

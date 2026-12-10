@@ -16,7 +16,7 @@ import vision_yolo
 
 
 DECK_VERSION = "20261210-face-blur"
-CHALLENGE_VERSION = "20261210-named-report"
+CHALLENGE_VERSION = "20261210-open-project"
 LECTURE_VERSION = CHALLENGE_VERSION
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
@@ -95,37 +95,42 @@ for min_width in (20, 40):
     print(f"Width ≥ {min_width} px: {kept} of {len(boxes)} saved boxes")'''
 
 VIDEO_LOOP_JA = "# 動画を1コマずつ読み、顔の枠を描いて保存する"
-CHALLENGE_TITLE = ("画像検出、何に使う？", "What would you use image detection for?")
+CHALLENGE_TITLE = ("何を作る？ 何を調べる？", "What will you build or investigate?")
+HOMEWORK_TITLE = ("自由制作レポート", "Open-ended Python report")
 ACTIVITY = (
-    "好きなテーマを1つ選び、画像検出の使い道を考えよう。画像を1枚試し、コードと結果をNotebookに残す。",
-    "Choose your own topic and a use for image detection. Test one image and record your code and result in a notebook.",
+    "授業で学んだことをヒントに、作ってみたいものや調べたいことに挑戦しよう。テーマも素材も自由。授業で扱っていないツールやライブラリも使えます。",
+    "Use what you’ve learned to build something or explore a question that interests you. Choose your own topic and inputs, and try tools or libraries beyond class.",
+)
+CHALLENGE_IDEAS = (
+    "例えば、動画に自分で考えた効果をつける、APIのデータを調べる、ミニゲームを作る。",
+    "For example, design a video effect, investigate data from an API, or make a mini-game.",
 )
 CHALLENGE_STEPS = (
-    ("使い道を決める", "Pick a use",
-     "誰が、何を見つけたい？ 目的と使う画像をMarkdownに書く。",
-     "Who wants to find what? Write the purpose and describe your image in a Markdown cell."),
-    ("検出して確かめる", "Run and check",
-     "コードを実行し、枠付きの画像を表示。検出が合っていたか、画像を見て確かめる。",
-     "Run your code and show the boxed image. Look at it and check what the detector actually found."),
-    ("結果を書く", "Report the result",
-     "わかったことを1〜2文で書く。授業で作った <code>.ipynb</code> を宿題で仕上げる。",
-     "Write a sentence or two about what you found. Finish the same <code>.ipynb</code> for homework."),
+    ("テーマを決める", "Choose a direction",
+     "何を作りたい？ 何を調べたい？ 自分の目的をMarkdownに書く。",
+     "What would you like to make or find out? Describe your goal in Markdown."),
+    ("試して見せる", "Build and show it",
+     "使う素材や方法を選び、コードを試す。結果が伝わる形でNotebookに残す。",
+     "Choose your inputs and approach, run your code, and show the result clearly in the notebook."),
+    ("わかったことを書く", "Reflect",
+     "試して発見したことや工夫したことを書く。授業で始めたNotebookを宿題で仕上げる。",
+     "Note what you discovered or a choice you made. Finish the notebook you started in class for homework."),
 )
 REPORT_FILENAME = "<code>yoh_report.ipynb</code>"
 HOMEWORK = (
     f"授業のNotebookを仕上げ、ファイル名の先頭に下の名前を付けてUNIPAに提出（例 {REPORT_FILENAME}）。"
-    "目的、実行したコード、結果画像または出力、わかったことを入れる。",
+    "目的、実行したコード、結果、わかったことを入れる。",
     f"Finish your in-class notebook and submit one <code>.ipynb</code> to UNIPA with your first name in the filename, for example {REPORT_FILENAME}. "
-    "Include your purpose, executed code, a result image or output, and what you learned.",
+    "Include your purpose, executed code, your results, and what you learned.",
 )
 NOTEBOOK_DISPLAY = '''from IPython.display import Image, display
 
 display(Image(filename="result.jpg"))'''
 NOTEBOOK_SETUP = (
     f"VS CodeでNotebookを作成し、ファイル名の先頭に下の名前を付ける（例 {REPORT_FILENAME}）。"
-    "画像と <code>yunet.onnx</code> を同じフォルダに置き、Pythonカーネルを選ぶ。",
+    "Pythonカーネルを選ぶ。",
     f"Create a notebook in VS Code. Start the filename with your first name, for example {REPORT_FILENAME}. "
-    "Place the image and <code>yunet.onnx</code> beside it and select a Python kernel.",
+    "Select a Python kernel.",
 )
 
 
@@ -477,6 +482,8 @@ def build(root, c):
     slide("run-notebook", "自分の実験をNotebookに残す", "Record your experiment in a notebook",
           '<div class="vision-split vision-results"><div>'
           +p(*NOTEBOOK_SETUP, "vision-note")
+          +p("この顔検出の例では、画像と <code>yunet.onnx</code> をNotebookと同じフォルダに置く。",
+             "For this face detection example, put the image and <code>yunet.onnx</code> next to the notebook.", "vision-note")
           +'<div class="vision-markdown-example"><small>Markdown</small><strong>'
           +bi("問い　宇宙飛行士の顔は見つかる？", "Question · Can the detector find the astronaut’s face?")
           +'</strong></div>'
@@ -516,8 +523,7 @@ def build(root, c):
     slide("challenge", *CHALLENGE_TITLE,
           p(*ACTIVITY, "lesson-lead")
           +challenge_phases
-          +p("例えば、集合写真の顔の数、写真を共有する前の顔ぼかし、ゲーム画面のキャラクター探し。",
-             "For example, count faces in a group photo, blur them before sharing, or find a character in a game screenshot.", "vision-note")
+          +p(*CHALLENGE_IDEAS, "vision-note")
           +lesson_links([("challenge.html","チャレンジ","Challenge"),("last-year.html","2025年の作品","2025 projects")]))
     slide("homework", "授業で始めたNotebookを仕上げる", "Finish the notebook you started in class",
           p(*HOMEWORK, "lesson-lead")
@@ -630,11 +636,13 @@ def build_materials(root, folder, c, header, results):
         +'</h2><ol>'+''.join(
             '<li><span class="vision-cell-kind">'+kind+'</span><h3>'+bi(ja,en)+'</h3>'+p(ja_detail,en_detail)+'</li>'
             for (ja,en,ja_detail,en_detail),kind in zip(CHALLENGE_STEPS, ("Markdown","Python","Markdown"), strict=True)
-        )+'</ol></section>'
+        )+'</ol>'+p(*CHALLENGE_IDEAS)+'</section>'
     )
     setup = (
         '<section class="vision-challenge-setup" aria-labelledby="start"><h2 id="start">'
         +bi("Notebookを始める","Start your notebook")+'</h2>'+p(*NOTEBOOK_SETUP)
+        +p("下の教材は、顔検出を試したい人向けの作例です。",
+           "The materials below are examples for anyone who wants to try face detection.")
         +c.links([("starter-files.zip","練習ファイル一式をダウンロード","Download starter files"),
                   ("face-lab.html","VS Codeのコード例","VS Code code samples"),
                   ("practice.ipynb","実行例Notebook","Worked-example notebook")],11,"challenge.html",arrows=False)
@@ -656,16 +664,18 @@ def build_materials(root, folder, c, header, results):
         +f'<time datetime="{DUE}T23:59:00+09:00">'+bi("12月16日 23:59 JST","December 16 · 11:59 PM JST")+'</time>'
         +p("授業で始めたNotebookを仕上げて、<code>Run All</code> で実行し、出力を残して保存。",
            "Finish the notebook you started in class. Run all cells and save with the outputs visible.")
-        +p("入力画像のファイル名や出典を書き、Notebookのファイル名の先頭に下の名前を付ける。"
-           f"例 {REPORT_FILENAME}。<strong><code>.ipynb</code> を1つ</strong> UNIPAへ。",
-           "Include the image filename or source. Start the notebook filename with your first name, "
-           f"for example {REPORT_FILENAME}, and submit <strong>one <code>.ipynb</code></strong> to UNIPA.")
+        +p("目的、使ったコード、結果、わかったことを残す。データや素材を使った場合は出典も書く。",
+           "Include your goal, code, results, and what you learned. Credit any data or materials you used.")
+        +p(f"Notebookのファイル名の先頭に下の名前を付ける（例 {REPORT_FILENAME}）。"
+           "<strong><code>.ipynb</code> を1つ</strong> UNIPAへ。",
+           f"Start the filename with your first name, for example {REPORT_FILENAME}, "
+           "and submit <strong>one <code>.ipynb</code></strong> to UNIPA.")
         +'</section>'
     )
     related = c.links([("lecture.html","講義スライド","Lecture slides"),
                        ("last-year.html","2025年の学生作品","2025 student work"),
                        ("../../final-project.html","最終作品の要項","Final project requirements")],11,"challenge.html",arrows=False)
-    head = c.page_head("Week 11 · Image detection report","course-pages.css","course-page.js",version)
+    head = c.page_head("Week 11 · "+HOMEWORK_TITLE[1],"course-pages.css","course-page.js",version)
     c.write(folder/"challenge.html",head+vision_tutorial.code_assets(version)+f'</head><body class="course-challenge vision-challenge" data-release="{RELEASE}">'+header
             +'<main id="course-page" hidden>'+hero+steps+'<div class="vision-challenge-details">'+setup+submission+'</div>'
             +related+'</main></body></html>\n')
@@ -705,10 +715,10 @@ def build_materials(root, folder, c, header, results):
     for name in ("practice.ipynb","week-11-in-class-modules.ipynb"):
         c.notebook(folder/name,clean_practice)
     challenge = [
-        c.mdcell("# 画像検出レポート / Image detection report\n\n"
-                 "## 目的 / Purpose\n誰のために何を見つけたい？ 画像名や出典は？ / Who is this for, and what do you want to find? Name the image and its source."),
-        c.codecell("# 画像を読み、検出して、結果を表示する / Load, detect, and display the result"),
-        c.mdcell("## わかったこと / Finding\nどんな結果が出た？ 画像を見て、検出を確かめよう。 / What did you find? Inspect the image to check the detection."),
+        c.mdcell("# 自由制作レポート / Open-ended Python report\n\n"
+                 "## 目的 / Purpose\n何を作りたい？ 何を調べたい？ / What would you like to build or find out?"),
+        c.codecell("# コードを試し、結果を見せる / Run your code and show the result"),
+        c.mdcell("## わかったこと / Reflection\n試して何を発見した？ どんな工夫をした？ / What did you discover or decide along the way?"),
     ]
     c.notebook(folder/"challenge-starter.ipynb",challenge)
     c.notebook(folder/"challenge-face-detection.ipynb",clean_practice+challenge)
@@ -726,14 +736,14 @@ def update_agenda(root,c):
     path = root/"content/weeks/11-objects-modules.md"
     front = path.read_text().split("---",2)[1]
     entries = dict(title=SPEC["title"],title_ja=SPEC["title_ja"],
-                   overview="Run last week’s Python projects, use OpenCV YuNet to start your image-detection notebook, and watch YuNet detect faces in a video.",
-                   homework_title="Image detection report", homework_title_ja="画像検出レポート",
-                   overview_ja="先週のPython作品を実行。OpenCV YuNetで自分のテーマの画像検出Notebookを作る。最後は動画のデモ。")
+                   overview="Run last week’s Python projects, explore face detection in photos and video, then start a Python project of your choice.",
+                   homework_title=HOMEWORK_TITLE[1], homework_title_ja=HOMEWORK_TITLE[0],
+                   overview_ja="先週のPython作品を実行。写真や動画の顔検出を試し、自分で選んだテーマにPythonで挑戦する。")
     for key,value in entries.items():
         front = re.sub(r"^"+key+r":.*$",key+": "+value,front,flags=re.M)
     sections = [
-        ("In-Class Notebook",("新しいNotebookを作り、Markdownで目的を書き、Pythonで画像を検出して結果を表示する。",
-                             "Create a notebook with a Markdown purpose, Python detection code, and visible results.")),
+        ("In-Class Notebook",("新しいNotebookを作り、Markdownで目的を書き、Pythonのコードと結果を残す。",
+                             "Create a notebook with your goal in Markdown, Python code, and visible results.")),
         ("In-Class Challenge",ACTIVITY),
         ("Take-Home Assignment",HOMEWORK),
     ]

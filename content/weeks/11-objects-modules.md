@@ -10,21 +10,21 @@ title_ja: 顔を見つけるPython
 course_date: 2026-12-10
 homework_due: 2026-12-16T23:59:00+09:00
 course_time: 13:10–14:50
-overview: Run last week’s Python projects, use OpenCV YuNet to start your image-detection notebook, and watch YuNet detect faces in a video.
-overview_ja: 先週のPython作品を実行。OpenCV YuNetで自分のテーマの画像検出Notebookを作る。最後は動画のデモ。
+overview: Run last week’s Python projects, explore face detection in photos and video, then start a Python project of your choice.
+overview_ja: 先週のPython作品を実行。写真や動画の顔検出を試し、自分で選んだテーマにPythonで挑戦する。
 
-homework_title: Image detection report
-homework_title_ja: 画像検出レポート
+homework_title: Open-ended Python report
+homework_title_ja: 自由制作レポート
 ---
 ## In-Class Notebook
-EN: Create a notebook with a Markdown purpose, Python detection code, and visible results.
-JP: 新しいNotebookを作り、Markdownで目的を書き、Pythonで画像を検出して結果を表示する。
+EN: Create a notebook with your goal in Markdown, Python code, and visible results.
+JP: 新しいNotebookを作り、Markdownで目的を書き、Pythonのコードと結果を残す。
 ## In-Class Challenge
-EN: Choose your own topic and a use for image detection. Test one image and record your code and result in a notebook.
-JP: 好きなテーマを1つ選び、画像検出の使い道を考えよう。画像を1枚試し、コードと結果をNotebookに残す。
+EN: Use what you’ve learned to build something or explore a question that interests you. Choose your own topic and inputs, and try tools or libraries beyond class.
+JP: 授業で学んだことをヒントに、作ってみたいものや調べたいことに挑戦しよう。テーマも素材も自由。授業で扱っていないツールやライブラリも使えます。
 ## Take-Home Assignment
-EN: Finish your in-class notebook and submit one <code>.ipynb</code> to UNIPA with your first name in the filename, for example <code>yoh_report.ipynb</code>. Include your purpose, executed code, a result image or output, and what you learned.
-JP: 授業のNotebookを仕上げ、ファイル名の先頭に下の名前を付けてUNIPAに提出（例 <code>yoh_report.ipynb</code>）。目的、実行したコード、結果画像または出力、わかったことを入れる。
+EN: Finish your in-class notebook and submit one <code>.ipynb</code> to UNIPA with your first name in the filename, for example <code>yoh_report.ipynb</code>. Include your purpose, executed code, your results, and what you learned.
+JP: 授業のNotebookを仕上げ、ファイル名の先頭に下の名前を付けてUNIPAに提出（例 <code>yoh_report.ipynb</code>）。目的、実行したコード、結果、わかったことを入れる。
 ## Resources
 - [Week 11 Lecture — From faces to boxes](weeks/week-11/lecture.html) {lecture}
 - [VS Code code lab](weeks/week-11/face-lab.html) {support}

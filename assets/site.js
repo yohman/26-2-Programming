@@ -785,13 +785,17 @@ function setupAgendaToggles() {
     if (week?.tagName === 'DETAILS') week.open = true;
   }));
   const returnScroll = Number(state.get('scroll'));
-  if (Number.isFinite(returnScroll) && returnScroll > 0) {
-    requestAnimationFrame(() => window.scrollTo(0, returnScroll));
-  } else if (/^#week-\d{2}$/.test(location.hash)) {
-    // The week sections are rendered after the browser's initial fragment lookup.
-    const target = root.querySelector('details.week' + location.hash);
-    if (target) requestAnimationFrame(() => target.scrollIntoView({ block:'start', behavior:'instant' }));
-  }
+  const restoreScroll = Number.isFinite(returnScroll) && returnScroll > 0;
+  // The week sections are rendered after the browser's initial fragment lookup.
+  const target = /^#week-\d{2}$/.test(location.hash) ? root.querySelector('.week' + location.hash) : null;
+  const reveal = () => document.documentElement.classList.remove('agenda-landing');
+  if (restoreScroll || target) {
+    requestAnimationFrame(() => {
+      if (restoreScroll) window.scrollTo({ top:returnScroll, behavior:'instant' });
+      else target.scrollIntoView({ block:'start', behavior:'instant' });
+      reveal();
+    });
+  } else reveal();
 }
 
 function setupClassTabs(root = document) {
@@ -1182,6 +1186,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupFinalProjectPage();
   if (document.querySelector('[data-agenda]')) {
     try { const weeks = await loadWeeks(); renderAgenda(weeks); setupAgendaToggles(); setupClassTabs(); setupLectureTimelineTabs(); }
-    catch (error) { console.error(error); document.querySelectorAll('[data-agenda]').forEach(node => { node.innerHTML = '<p class="agenda-locked">Course content could not load. Please refresh the page.</p>'; }); }
+    catch (error) {
+      console.error(error);
+      document.documentElement.classList.remove('agenda-landing');
+      document.querySelectorAll('[data-agenda]').forEach(node => { node.innerHTML = '<p class="agenda-locked">Course content could not load. Please refresh the page.</p>'; });
+    }
   }
 });

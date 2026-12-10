@@ -186,6 +186,19 @@ window.addEventListener('keydown',event=>{
   if(link){event.preventDefault();link.click();}
 });
 
+function agendaThumbnail(week) {
+  const number=String(week).padStart(2,'0');
+  const query=new URLSearchParams({open:number});
+  if(new URLSearchParams(location.search).has('p'))query.set('p','');
+  const link=document.createElement('a');
+  link.className='gallery-agenda-return';
+  link.href='agenda.html?'+query+'#week-'+number;
+  link.innerHTML='<span class="gallery-agenda-tile" aria-hidden="true">'+number+'</span>'+
+    '<span><span class="sr-only">Week '+number+' · </span><span class="lang-ja">授業予定へ</span>'+
+    '<span class="lang-en">Back to agenda</span></span>';
+  return link;
+}
+
 function thumbnail(record) {
   if(record.script_preview)return '<pre>'+esc(record.script_preview)+'</pre>';
   if(record.has_python&&record.has_notebook===false)return '<span class="gallery-python-placeholder">&gt;_</span>';
@@ -209,12 +222,14 @@ async function renderGallery() {
     const variantID=query.get('variant')||(id!==record.id?id:null);
     const variant=record.variants?.find(version=>version.id===variantID);
     const view=variant?{...record,...variant,notebook:undefined,replay:undefined}:record;
-    const heading=document.createElement('header');heading.className='gallery-notebook-title';
+    const heading=document.createElement('header');heading.className='gallery-notebook-title gallery-heading-with-return';
     const names=projectNames(record);
-    heading.innerHTML='<h1>'+nameHeading(names)+'</h1>';
-    heading.insertAdjacentHTML('beforeend',groupLabel(record));
-    const versions=versionLinks(record,view);if(versions)heading.append(versions);
-    if(record.featured)heading.insertAdjacentHTML('afterbegin',featuredBadge);
+    const copy=document.createElement('div');
+    copy.innerHTML='<h1>'+nameHeading(names)+'</h1>';
+    copy.insertAdjacentHTML('beforeend',groupLabel(record));
+    const versions=versionLinks(record,view);if(versions)copy.append(versions);
+    if(record.featured)copy.insertAdjacentHTML('afterbegin',featuredBadge);
+    heading.append(copy,agendaThumbnail(week));
     const loading=document.createElement('p');loading.setAttribute('role','status');
     loading.innerHTML='<span class="lang-ja">Notebookを読み込み中…</span><span class="lang-en">Loading notebook…</span>';
     document.title=names.japanese+' · Student work';
@@ -235,13 +250,18 @@ async function renderGallery() {
     }
     return;
   }
-  if(id){history.replaceState(null,'','gallery.html?week='+week);document.getElementById('gallery-status').textContent='この作品は現在公開されていません。';}
+  if(id){
+    query.delete('id');query.delete('variant');query.set('week',week);
+    history.replaceState(null,'','gallery.html?'+query);
+    document.getElementById('gallery-status').textContent='この作品は現在公開されていません。';
+  }
   document.title=assignmentTitle(week,document.documentElement.dataset.language)+' · Student work';
   const entries=weekEntries(week);
   const title=document.createElement('header');
-  title.className='gallery-assignment';
-  title.innerHTML='<p class="gallery-kicker"><span>'+weekLabel(week)+'</span><span class="lang-ja">'+entries.length+'作品</span><span class="lang-en">'+entries.length+' projects</span></p>'+
-    '<h1><span class="lang-ja">'+esc(assignmentTitle(week,'ja'))+'</span><span class="lang-en">'+esc(assignmentTitle(week,'en'))+'</span></h1>';
+  title.className='gallery-assignment gallery-heading-with-return';
+  title.innerHTML='<div><p class="gallery-kicker"><span>'+weekLabel(week)+'</span><span class="lang-ja">'+entries.length+'作品</span><span class="lang-en">'+entries.length+' projects</span></p>'+
+    '<h1><span class="lang-ja">'+esc(assignmentTitle(week,'ja'))+'</span><span class="lang-en">'+esc(assignmentTitle(week,'en'))+'</span></h1></div>';
+  title.append(agendaThumbnail(week));
   const grid=document.createElement('div');grid.className='gallery-grid';
   entries.forEach(record=>{
     const card=document.createElement('a');card.className='gallery-card'+(record.featured?' gallery-card--featured':'');card.href='gallery.html?week='+week+'&id='+record.id;

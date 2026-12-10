@@ -192,18 +192,18 @@ test('agenda jumps to the week fragment after rendering, unless restoring a save
  const site=fs.readFileSync(path.join(root,'assets/site.js'),'utf8');
  const calls=[],week={id:'week-10',open:false,addEventListener(){},
   scrollIntoView(options){calls.push(['anchor',options.block,options.behavior]);}};
- const agenda={querySelector:selector=>selector==='details.week#week-10'?week:null,
+ const agenda={querySelector:selector=>selector==='.week#week-10'?week:null,
   querySelectorAll:selector=>selector==='details.week'?[week]:[]};
  const location={search:'?open=10&p=',hash:'#week-10'};
- const ctx={location,URLSearchParams,previewAll:()=>true,document:{querySelector:()=>agenda},
-  requestAnimationFrame:action=>action(),window:{scrollTo:(x,y)=>calls.push(['saved',x,y])}};
+ const ctx={location,URLSearchParams,previewAll:()=>true,document:{querySelector:()=>agenda,documentElement:{classList:{remove:name=>calls.push(['reveal',name])}}},
+  requestAnimationFrame:action=>action(),window:{scrollTo:options=>calls.push(['saved',options.top,options.behavior])}};
  vm.runInNewContext(site.slice(site.indexOf('function setupAgendaToggles('),site.indexOf('function setupClassTabs(')),ctx);
  ctx.setupAgendaToggles();
  assert.equal(week.open,true);
- assert.deepEqual(calls,[['anchor','start','instant']]);
+ assert.deepEqual(calls,[['anchor','start','instant'],['reveal','agenda-landing']]);
  location.search='?open=10&p=&scroll=512';
  ctx.setupAgendaToggles();
- assert.deepEqual(calls.at(-1),['saved',0,512]);
+ assert.deepEqual(calls.slice(-2),[['saved',512,'instant'],['reveal','agenda-landing']]);
 });
 test('local and public preview agendas open every week by default',()=>{
  const site=fs.readFileSync(path.join(root,'assets/site.js'),'utf8');
@@ -216,7 +216,7 @@ test('local and public preview agendas open every week by default',()=>{
  ]){
   const weeks=[{id:'week-01',open:true,addEventListener(){}},{id:'week-02',open:false,addEventListener(){}}];
   const agenda={querySelectorAll:selector=>selector==='details.week'?weeks:[]};
-  const context={location:{hostname,search,hash:''},URLSearchParams,document:{querySelector:()=>agenda}};
+  const context={location:{hostname,search,hash:''},URLSearchParams,document:{querySelector:()=>agenda,documentElement:{classList:{remove(){}}}}};
   vm.runInNewContext(script+'setupAgendaToggles();',context);
   assert.deepEqual(weeks.map(week=>week.open),expected);
   assert.equal(context.isAvailable({publication_hold:'true',publish_at:'2050-01-01'}),hostname!=='example.org'||search.startsWith('?p'));

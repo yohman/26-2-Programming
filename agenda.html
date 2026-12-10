@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>html.agenda-landing{scroll-behavior:auto}html.agenda-landing body{visibility:hidden}</style>
+  <script>
+    if (/^#week-\d{2}$/.test(location.hash)) {
+      document.documentElement.classList.add('agenda-landing');
+      // Keep the page readable if the agenda script cannot finish loading.
+      setTimeout(() => document.documentElement.classList.remove('agenda-landing'), 10000);
+    }
+  </script>
   <meta name="description" content="2026–2 Programming course agenda and weekly materials.">
   <title>Agenda · 2026–2 Programming</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=course-family-20261026">
@@ -24,6 +32,6 @@
   </header>
   <main id="main"><div data-agenda></div></main>
   <footer class="site-footer"><div class="wrap footer-grid"><p><strong>2026–2 Programming</strong><br><span class="jp">プログラミング</span></p><p>Thursday · Period 3<br><span class="jp">木曜日 · 3限</span></p><p>13:10–14:50 · 100 min</p></div></footer>
-  <script src="assets/site.js?v=20261210-gallery-opening"></script>
+  <script src="assets/site.js?v=20261210-agenda-return"></script>
 </body>
 </html>

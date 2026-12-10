@@ -14,27 +14,25 @@ EN: Choose a **data investigation** or a **small tool/game** for one clear audie
 JP: 読み手を一つ決め、**データ調査**か**小さな道具・ゲーム**を選びます。自分の週課題を再利用・改善して構いません。異なる二つの入力や設定で使い、意味のあるループと条件分岐、引数と戻り値を持つ小さな関数を一つ以上示します。グラフ・GUI・ライブAPI・クラス・機械学習は任意。わかりやすい文字の結果でも課題を満たせます。自分で行った変更を説明してください。
 
 ## 進め方 / Milestones
-EN:
+EN: Use these milestones to guide your work. **Submit only the finished project.**
 
-| Week | What to show |
+| Week | What to work on |
 | --- | --- |
-| 10 · Dec 3 | Find one possible question or user need. |
-| 11 · Dec 10 | Submit a one-page scope and test plan with the weekly assignment. |
-| 12 · Dec 17 | Submit one working feature and test evidence as the weekly assignment. |
-| 13 · Jan 7 | Test with a peer and revise. Submit the final project by Wed, Jan 13 at 11:59 PM JST. |
+| 11 · Dec 10 | Choose what you want to make or find out and who it is for. Identify one feature to build first. |
+| 12 · Dec 17 | Get that feature working. Try a typical input and an unusual one. |
+| 13 · Jan 7 | Have a classmate follow your run instructions. Fix one issue and prepare your final files. |
 
-The final project is due through **UNIPA on Wed, Jan 13, 2027 at 11:59 PM JST**. It is a separate **20%** component, not another 3-point weekly assignment. The Week 14 in-class challenge is separate.
+The final project is due through **UNIPA on Wed, Jan 13, 2027 at 11:59 PM JST** and is worth **20%** of the course grade. The Week 14 in-class challenge is separate.
 
-JP:
+JP: 以下は制作の目安です。**提出するのは最終作品の完成版だけです。**
 
-| 週 | 見せるもの |
+| 週 | 取り組むこと |
 | --- | --- |
-| Week 10 · 12月3日 | 問い、または使う人の困りごとを一つ見つける。 |
-| Week 11 · 12月10日 | 範囲とテスト計画を1ページにし、週課題とともに提出。 |
-| Week 12 · 12月17日 | 動く機能一つとテストの証拠を週課題として提出。 |
-| Week 13 · 1月7日 | 仲間に試してもらい、直す。完成版は1月13日（水）23:59 JSTまでに提出。 |
+| Week 11 · 12月10日 | 何を作るか、何を調べるか、誰に向けた作品かを決め、最初に作る機能を一つ選ぶ。 |
+| Week 12 · 12月17日 | その機能を動かし、よくある入力と、普段とは違う入力で試す。 |
+| Week 13 · 1月7日 | 実行手順をクラスメイトに渡して試してもらい、一か所直して提出ファイルをそろえる。 |
 
-最終プロジェクトは**2027年1月13日（水）23:59 JSTまでにUNIPAへ提出**します。独立した**20%**の評価項目で、3点の週課題を追加するものではありません。Week 14の授業内チャレンジとも別です。
+最終プロジェクトは**2027年1月13日（水）23:59 JSTまでにUNIPAへ提出**します。成績の**20%**です。Week 14の授業内チャレンジは別に行います。
 ## 提出物 / Required deliverables
 EN:
 

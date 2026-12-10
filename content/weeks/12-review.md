@@ -8,13 +8,12 @@ practice_mix_ja: 人 50% · AI 50%
 title: One click, one function
 title_ja: クリック一回、関数一回
 course_date: 2026-12-17
-homework_due: 2027-01-06T23:59:00+09:00
 course_time: 13:10–14:50
 overview: Trace game input, state and updates; understand that events call functions.
 overview_ja: ゲームの入力・状態・更新を追い、イベントが関数を呼ぶことを理解する。
 
-homework_title: A working prototype
-homework_title_ja: 動く試作品
+homework_title: Project milestone
+homework_title_ja: 制作の目安
 ---
 ## Lecture Flow
 EN: 0–10 play; 10–25 state/functions; 25–40 events/repetition; 40–70 game modification challenge; 70–90 own prototype; 90–100 plan the break.
@@ -26,8 +25,8 @@ JP: スライドの短いコードを予想→実行→一つ修正。説明と�
 EN: Change one rule in a small click game and test before/after. Then make one core feature of your own final project work. [Open instructions and files](weeks/week-12/challenge.html).
 JP: 小さなクリックゲームを一つのルールだけ変え、変更前後を確認する。その経験を使い、最終作品の中心となる機能を一つ動かす。 [手順とファイルを開く](weeks/week-12/challenge.html)。
 ## Take-Home Assignment
-EN: Submit a working project prototype, normal/boundary checks and next repair in a record notebook with needed files. This is the last 3-point weekly task; final project due January 13.
-JP: 最終作品の動く試作品一つ、通常／境界の確認、次に直すことを実行記録Notebookと必要ファイルで提出。最後の週課題（3点）。完成版は1月13日。
+EN: Get one feature of your final project working. Test it with a typical input and an unusual one, and note what to improve next. Submit only the finished project on January 13.
+JP: 最終作品の機能を一つ動かす。普段の入力と普段とは違う入力で試し、次に直すことをメモしておく。提出は1月13日の完成版のみ。
 ## Aha!
 EN: Trace game input, state and updates; understand that events call functions.
 JP: ゲームの入力・状態・更新を追い、イベントが関数を呼ぶことを理解する。
@@ -39,5 +38,5 @@ JP: 自分で変え、結果を確かめ、理由を説明する。
 - [ミニ講義の実行例 / Worked Examples](weeks/week-12/practice.ipynb) {fundamentals}
 - [チャレンジ・スターター / Challenge Starter](weeks/week-12/challenge-starter.ipynb) {notebook}
 - [チャレンジの手順 / Challenge Instructions](weeks/week-12/challenge.html) {challenge}
-- [宿題・提出方法 / Homework and Submission](weeks/week-12/challenge.html) {homework}
+- [制作の目安 / Project milestone](weeks/week-12/challenge.html#project-milestone) {homework}
 - [Final Project Requirements](content/final-project.md) {support}

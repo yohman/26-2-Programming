@@ -73,12 +73,12 @@ W[10]=ascii_week.SPEC
 
 W[11]=vision_week.SPEC
 
-W[12]=dict(title='One click, one function',title_ja='クリック一回、関数一回',date='2026-12-17',due='2027-01-06',
+W[12]=dict(title='One click, one function',title_ja='クリック一回、関数一回',date='2026-12-17',due=None,
  aim=('ゲームの入力・状態・更新を追い、イベントが関数を呼ぶことを理解する。','Trace game input, state and updates; understand that events call functions.'),
  flow=('0–10：ゲーム体験、10–25：状態と関数、25–40：イベントと繰り返し、40–70：ゲーム改造チャレンジ、70–90：自分の試作品、90–100：冬休みの作業を決める。','0–10 play; 10–25 state/functions; 25–40 events/repetition; 40–70 game modification challenge; 70–90 own prototype; 90–100 plan the break.'),
  brief=('小さなクリックゲームを一つのルールだけ変え、変更前後を確認する。その経験を使い、最終作品の中心となる機能を一つ動かす。','Change one rule in a small click game and test before/after. Then make one core feature of your own final project work.'),
  requirements=[('入力→関数→状態→表示を、ゲームの一手で説明する。','Explain input → function → state → display for one game action.'),('一つのルールを変え、通常と境界の結果を確認する。','Change one rule and check normal/boundary behavior.'),('自分の最終作品の動く機能一つと、次に直すことを保存する。','Save one working feature of your project and the next repair needed.')],
- homework=('最終作品の動く試作品一つ、通常／境界の確認、次に直すことを実行記録Notebookと必要ファイルで提出。最後の週課題（3点）。完成版は1月13日。','Submit a working project prototype, normal/boundary checks and next repair in a record notebook with needed files. This is the last 3-point weekly task; final project due January 13.'),
+ homework=('最終作品の機能を一つ動かす。普段の入力と普段とは違う入力で試し、次に直すことをメモしておく。提出は1月13日の完成版のみ。','Get one feature of your final project working. Test it with a typical input and an unusual one, and note what to improve next. Submit only the finished project on January 13.'),
  slides=[
  H('あと1回だけ。','そのクリックで、何が変わる？','What changes when you click?',stamp='SCORE 0'),
  slide('まず、遊ぶ','的を押すと得点、時間が0なら終了。ブラウザ版はPythonのルールをJavaScriptで再現。','Click the target to score; stop at zero time. JavaScript simulates the Python rules in this browser.','interactive',demo='game'),
@@ -91,7 +91,7 @@ W[12]=dict(title='One click, one function',title_ja='クリック一回、関数
  Q('連打で、タイマーも速くなる？','クリック関数から毎回tickを呼んだら、どうなる？','What happens if every click starts another timer?',('複数のタイマーが重なり得る。タイマーはStartから一つだけ始め、再開時は前の予約を取り消す。','Multiple timers can overlap. Start one timer and cancel the old scheduled callback on restart.')),
  CH('得点・時間・的の大きさから一つだけ変える。変える前に予想し、結果を試す。','Change only scoring, duration or target size. Predict, then test.'),
  slide('作品の中心を、一つ動かす','ゲーム以外でもOK。データを読む、候補を返す、画像へ枠を描く。その一つが動く証拠を保存する。','Any project route is welcome: load data, return options or draw boxes. Save evidence of one working feature.','pair'),
- slide('冬休みの前に','今動くこと・直すこと・必要なファイルを残す。1月7日は相手に試してもらう。','Record what works, what needs repair and required files. A peer will test it on January 7.','exit')])
+ slide('冬休みの前に','今動くことと次に直すことをメモする。1月7日はクラスメイトに試してもらう。提出は完成版のみ。','Note what works and what to fix. A classmate will try it on January 7. Submit only the finished project.','exit')])
 
 W[13]=dict(title='Let someone else run it',title_ja='自分が操作しなくても、動く？',date='2027-01-07',due='2027-01-13',
  aim=('最終作品を他の人に試してもらい、実行・説明・確認の穴を一つずつ直す。','Have a peer run the final project and repair gaps in running, explanation and verification.'),
@@ -274,7 +274,9 @@ def build_week(week,spec):
         if s.get('trace'):body+='<div data-trace="loopcalls"><pre data-trace-code data-language="python"><code>'+html.escape(AFFORD+'\n\nfor budget in [500, 700, 1000]:\n    names = affordable(menu, budget)\n    print(budget, names)')+'</code></pre><button type="button" data-trace-next>'+bi('次の一段','Next step')+' →</button><button type="button" data-trace-reset aria-label="Reset">↶</button><div class="trace-frame"><p data-trace-phase></p><pre data-trace-state></pre></div><pre data-trace-output aria-live="polite"></pre></div>'
         if s.get('image'):body+='<img class="lesson-image" src="'+s['image']+'" alt="'+html.escape(title)+'">'
         if layout=='challenge' and week!=14:body+=links([('challenge.html','チャレンジを開く','Open challenge'),('practice.ipynb','授業のNotebook','Lesson notebook')],week,'lecture.html')
-        if layout=='exit':body+=links([('challenge.html','課題・提出方法','Assignment / submission')])
+        if layout=='exit':
+            body+=links([('challenge.html','制作の目安','Project milestone')] if week==12 else
+                        [('challenge.html','課題・提出方法','Assignment / submission')])
         body+=s.get('extra','')
         assert len(EN_TITLES[week])==len(spec['slides'])
         content.append(f'<section class="slide lesson-slide layout-{layout}" data-slide data-slide-number="{i}" data-ink-id="w{week}-{i}" hidden><p class="slide-kicker">WEEK {week:02} · {html.escape(spec["title"])}</p><h{1 if layout=="hero" else 2}>'+bi(html.escape(title),html.escape(EN_TITLES[week][i-1]))+f'</h{1 if layout=="hero" else 2}>'+('<div class="large-stamp">'+s['stamp']+'</div>' if s.get('stamp') else '')+body+'</section>')
@@ -303,27 +305,36 @@ def build_week(week,spec):
     extras=[('starter-files.zip','必要ファイルをまとめてダウンロード','Download the starter pack'),('practice.ipynb','ミニ講義の実行例Notebook','Worked-example notebook'),('challenge-starter.ipynb','空欄つきチャレンジNotebook','Challenge notebook')]
     if week==12:extras += [('click_game.py','クリックゲーム.py','Click game script'),('click_model.py','画面なしのルール.py','Headless game rules')]
     if week==13:extras += [('stretch-shooter.py','任意：発展シューティング','Optional shooter'),('workshop-tkinter.ipynb','任意：ボタンから関数を呼ぶ','Optional function behind a button')]
-    body=p(*spec['brief'])+'<h2>'+bi('まず、ここから','Start here')+'</h2>'+p('新しい空のNotebookを作り、タイトル・氏名・問いをMarkdownで書く。必要なデータを同じフォルダへ保存。コードを実行し、結果と自分の説明を交互に置く。前の週の提出がなくてもスターターから始められる。','Create a blank notebook; write title, name and question in Markdown. Save needed data beside it. Alternate code/results with your explanation. The starter works without a previous submission.')+'<h2>'+bi('30分のチャレンジ','30-minute challenge')+'</h2>'+list_html(spec['requirements'])+links(extras,week)+'<h2>'+bi('保存するもの','Save your evidence')+'</h2>'+p('予想→変更→結果→確認。各セルの役割をMarkdownで説明し、全セルを実行して出力を保存する。派手さより、自分で説明できる変更を大切に。','Prediction → change → result → check. Explain steps in Markdown, run all cells and save outputs. Choose a change you can explain.')+'<h2>'+bi('宿題・提出','Homework / submission')+'</h2>'+p(*spec['homework'])+(p(f'締切：{spec["due"]} 23:59 JST',f'Due: {spec["due"]}, 23:59 JST') if spec['due'] else '')+p('提出作品はクラスギャラリーへ。AIを使った場合は、一つの提案と、それを確かめて採用・修正・却下した理由を記す。','Submitted projects go to the class gallery. If using AI, record one suggestion and why you accepted, changed or rejected it after checking.')
+    homework_heading = ('制作の目安','Project milestone') if week==12 else ('宿題・提出','Homework / submission')
+    challenge_kicker = ('授業内チャレンジ','In-class challenge') if week==12 else ('授業内チャレンジ＋宿題','In-class challenge + homework')
+    body=p(*spec['brief'])+'<h2>'+bi('まず、ここから','Start here')+'</h2>'+p('新しい空のNotebookを作り、タイトル・氏名・問いをMarkdownで書く。必要なデータを同じフォルダへ保存。コードを実行し、結果と自分の説明を交互に置く。前の週の提出がなくてもスターターから始められる。','Create a blank notebook; write title, name and question in Markdown. Save needed data beside it. Alternate code/results with your explanation. The starter works without a previous submission.')+'<h2>'+bi('30分のチャレンジ','30-minute challenge')+'</h2>'+list_html(spec['requirements'])+links(extras,week)+'<h2>'+bi('保存するもの','Save your evidence')+'</h2>'+p('予想→変更→結果→確認。各セルの役割をMarkdownで説明し、全セルを実行して出力を保存する。派手さより、自分で説明できる変更を大切に。','Prediction → change → result → check. Explain steps in Markdown, run all cells and save outputs. Choose a change you can explain.')+('<h2 id="project-milestone">' if week==12 else '<h2>')+bi(*homework_heading)+'</h2>'+p(*spec['homework'])
+    if spec['due']:
+        body+=p(f'締切：{spec["due"]} 23:59 JST',f'Due: {spec["due"]}, 23:59 JST')
+        body+=p('提出作品はクラスギャラリーへ。AIを使った場合は、一つの提案と、それを確かめて採用・修正・却下した理由を記す。','Submitted projects go to the class gallery. If using AI, record one suggestion and why you accepted, changed or rejected it after checking.')
     if week==14:body=p(*spec['brief'])+'<h2>'+bi('形式練習','Format practice')+'</h2>'+list_html(spec['requirements'])+links(extras,week)+p(*spec['homework'])+p('本番：授業ノート・教材・Python公式文書・通常の構文補完は可。生成AI・他者との相談は不可。予想を実行前に書き、読解・変更・検証・説明を各5点で評価。','Actual challenge: notes/materials, official Python docs and ordinary completion allowed; no generative AI or collaboration. Predict before running. Reading, change, verification and explanation are five points each.')
     refs={11:('https://docs.opencv.org/4.x/db/d28/tutorial_cascade_classifier.html','OpenCV公式：Cascade Classifier','OpenCV documentation: Cascade Classifier'),12:('https://docs.python.org/3/library/tkinter.html','Python公式：Tkinterとイベントループ','Python documentation: Tkinter and its event loop')}
     if week in refs:
         url,ja,en=refs[week];body+='<footer class="reference">'+p('参考：<a href="'+url+'">'+ja+'</a>','Reference: <a href="'+url+'">'+en+'</a>')+'</footer>'
     body=body.replace('href="starter-files.zip" download',f'href="starter-files.zip" download="week-{week:02}-starter.zip"')
-    write(dest/'challenge.html',page_head(f'Week {week:02} challenge · {spec["title"]}','course-pages.css','course-page.js',spec.get('version',VERSION))+f'</head><body class="course-challenge" data-release="{release}"><header class="lecture-header"><a href="../../agenda.html?open={week:02}#week-{week:02}">← '+bi('授業予定','Agenda')+'</a><span class="lecture-mark">WEEK '+f'{week:02}'+'</span><button id="language-toggle" class="language-toggle" type="button">EN</button></header><main id="course-page" hidden><p class="slide-kicker">'+bi('授業内チャレンジ＋宿題','In-class challenge + homework')+'</p><h1>'+bi(spec['title_ja'],spec['title'])+'</h1>'+body+links([('lecture.html','講義スライド','Lecture slides')])+'</main></body></html>')
+    write(dest/'challenge.html',page_head(f'Week {week:02} challenge · {spec["title"]}','course-pages.css','course-page.js',spec.get('version',VERSION))+f'</head><body class="course-challenge" data-release="{release}"><header class="lecture-header"><a href="../../agenda.html?open={week:02}#week-{week:02}">← '+bi('授業予定','Agenda')+'</a><span class="lecture-mark">WEEK '+f'{week:02}'+'</span><button id="language-toggle" class="language-toggle" type="button">EN</button></header><main id="course-page" hidden><p class="slide-kicker">'+bi(*challenge_kicker)+'</p><h1>'+bi(spec['title_ja'],spec['title'])+'</h1>'+body+links([('lecture.html','講義スライド','Lecture slides')])+'</main></body></html>')
     # Update the agenda source while retaining the date and release gate.
     source=next((ROOT/'content/weeks').glob(f'{week:02}-*.md'))
     old=source.read_text(); front=old.split('---',2)[1]
+    if week==12:
+        front=re.sub(r'^homework_due:.*\n', '', front, flags=re.M)
     if week==14:
         front=re.sub(r'^practice_mix:.*$','practice_mix: Human 100% · AI 0%',front,flags=re.M)
         front=re.sub(r'^practice_mix_ja:.*$','practice_mix_ja: 人 100% · AI 0%',front,flags=re.M)
     for key,value in [('title',spec['title']),('title_ja',spec['title_ja']),('overview',spec['aim'][1]),('overview_ja',spec['aim'][0])]:
         front=re.sub(r'^'+key+r':.*$',key+': '+value,front,flags=re.M)
-    homework_titles={7:('天気の道具を改善する','Improve your weather tool'),8:('友だちが使える道具','A tool a friend can use'),9:('関数とループで繰り返す','Repeat with a function and loop'),11:('画像の確認と作品計画','Image checks and a project plan'),12:('動く試作品','A working prototype'),13:('最終プロジェクト提出','Final project submission'),14:('授業内に提出','Submit during class')}
+    homework_titles={7:('天気の道具を改善する','Improve your weather tool'),8:('友だちが使える道具','A tool a friend can use'),9:('関数とループで繰り返す','Repeat with a function and loop'),11:('画像の確認と作品計画','Image checks and a project plan'),12:('制作の目安','Project milestone'),13:('最終プロジェクト提出','Final project submission'),14:('授業内に提出','Submit during class')}
     for key,value in [('homework_title',homework_titles[week][1]),('homework_title_ja',homework_titles[week][0])]:
         if re.search(r'^'+key+':',front,re.M):front=re.sub(r'^'+key+':.*$',key+': '+value,front,flags=re.M)
         else:front+='\n'+key+': '+value
     front=front.rstrip()+'\n'
     resources=[f'- [Week {week:02} Lecture — {spec["title"]}](weeks/week-{week:02}/lecture.html) {{lecture}}',f'- [ミニ講義の実行例 / Worked Examples](weeks/week-{week:02}/practice.ipynb) {{fundamentals}}',f'- [チャレンジ・スターター / Challenge Starter](weeks/week-{week:02}/challenge-starter.ipynb) {{notebook}}',f'- [チャレンジの手順 / Challenge Instructions](weeks/week-{week:02}/challenge.html) {{challenge}}',f'- [宿題・提出方法 / Homework and Submission](weeks/week-{week:02}/challenge.html) {{homework}}']
+    if week==12:
+        resources[-1]='- [制作の目安 / Project milestone](weeks/week-12/challenge.html#project-milestone) {homework}'
     if week in [10,11,12,13]:resources.append('- [Final Project Requirements](content/final-project.md) {support}')
     sections=[('Lecture Flow',spec['flow']),('In-Class Notebook',('スライドの短いコードを予想→実行→一つ修正。説明と結果が入った実行例Notebookを使う。','Predict, run and modify short slide examples using the worked-example notebook.')),('In-Class Challenge',(spec['brief'][0]+f' [手順とファイルを開く](weeks/week-{week:02}/challenge.html)。',spec['brief'][1]+f' [Open instructions and files](weeks/week-{week:02}/challenge.html).')),('Take-Home Assignment',spec['homework']),('Aha!',spec['aim']),('Takeaway',('自分で変え、結果を確かめ、理由を説明する。','Change it yourself, check the result and explain why.'))]
     text='---'+front+'---\n'

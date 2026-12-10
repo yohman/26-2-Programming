@@ -570,8 +570,8 @@ def build(root, c):
           +'<dt>'+bi("自分で説明", "Explain your work")+'</dt><dd>'
           +bi("コード2か所と、理由のある修正1つ。AIを使った場合は、提案をどう判断したか。",
               "Two short passages of code and one revision you can explain. If you used AI, explain how you evaluated its help.")+'</dd></dl>'
-          +p("今週は計画 → 来週は動く機能1つ → 1月は友だちとテスト・修正。",
-             "Plan this week → show one working feature next week → peer-test and revise in January.", "vision-note")
+          +p("12/10 テーマを決める → 12/17 機能を一つ動かす → 1/7 クラスメイトに試してもらい、修正。提出は完成版のみ。",
+             "Dec 10: choose an idea → Dec 17: get one feature working → Jan 7: peer-test and revise. Submit only the finished project.", "vision-note")
           +p("2027年1月13日（水）23:59 JST · UNIPA · 成績の20%",
              "UNIPA · Wednesday, January 13, 2027 at 11:59 PM JST · 20% of the course grade", "lesson-lead")
           +lesson_links([("../../final-project.html","最終作品の要項・採点基準","Full requirements and rubric")]))

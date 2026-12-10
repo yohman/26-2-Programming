@@ -1,5 +1,6 @@
 """Build Week 11 and capture the detector results used in the HTML deck."""
 
+import base64
 import contextlib
 import html
 import io
@@ -15,12 +16,13 @@ import vision_yolo
 
 
 VERSION = "20261209-video-challenge"
+REPORT_VERSION = "20261210-image-report"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
 SLIDES = (
     "show-tell", "movie", "airport", "london", "brussels", "detroit", "three-questions", "match",
-    "predict", "stages", "detect", "draw", "swap", "tune", "extend",
+    "predict", "stages", "detect", "draw", "run-script", "run-notebook", "swap", "tune", "extend",
     "limits", "lab-yunet", "lab-blaze", "lab-skimage", "lab-yolo", "lab-yolo-face",
     "face-comparison", "tool-choice", "tune-libraries", "image-projects",
     "challenge", "homework", "project", "project-checks", "video-code", "video-result",
@@ -95,26 +97,32 @@ for min_width in (20, 40):
     print(f"Width ≥ {min_width} px: {kept} of {len(boxes)} saved boxes")'''
 
 VIDEO_LOOP_JA = "# 動画を1コマずつ読み、顔の枠を描いて保存する"
+CHALLENGE_TITLE = ("画像検出、何に使う？", "What would you use image detection for?")
 ACTIVITY = (
-    "顔検出器が迷う場面を探そう。画像か設定を1つ変え、2つの結果を友だちに見せて、枠を一緒に確かめる。",
-    "Find a case that trips up the detector. Change one image or setting, then show both results to a classmate and inspect the boxes together.",
+    "好きなテーマを1つ選び、画像検出の使い道を考えよう。画像を1枚試し、コードと結果をNotebookに残す。",
+    "Choose your own topic and a use for image detection. Test one image and record your code and result in a notebook.",
 )
 CHALLENGE_STEPS = (
-    ("5分 · 予想", "5 min · Predict",
-     "何を変えると、見落としや誤検出が起きそう？",
-     "What change might cause a missed face or a false box?"),
-    ("15分 · 実験", "15 min · Test",
-     "2回実行し、画像と枠の数を残す。変えるのは1つだけ。",
-     "Run twice and save the two images and box counts. Keep the rest the same."),
-    ("10分 · 見せ合い", "10 min · Compare",
-     "友だちと見比べ、気づいた枠を1つ示す。次に試すことをメモ。",
-     "Compare with a classmate. Point to one box worth checking and note what to try next."),
+    ("使い道を決める", "Pick a use",
+     "誰が、何を見つけたい？ 目的と使う画像をMarkdownに書く。",
+     "Who wants to find what? Write the purpose and describe your image in a Markdown cell."),
+    ("検出して確かめる", "Run and check",
+     "コードを実行し、枠付きの画像を表示。検出が合っていたか、画像を見て確かめる。",
+     "Run your code and show the boxed image. Look at it and check what the detector actually found."),
+    ("結果を書く", "Report the result",
+     "わかったことを1〜2文で書く。授業で作った <code>.ipynb</code> を宿題で仕上げる。",
+     "Write a sentence or two about what you found. Finish the same <code>.ipynb</code> for homework."),
 )
 HOMEWORK = (
-    "授業の比較を1つの実験レポートにまとめ、結果2つ・気づいたこと・友だちの指摘を残す。"
-    "最終作品の1ページ計画（使う人または問い・入力・出力・必要ファイル・テスト3つ）と一緒にUNIPAへ。",
-    "Turn your in-class comparison into a short report with two results, a finding, and one piece of peer feedback. "
-    "Submit it to UNIPA with a one-page final project plan covering the user or question, input, output, needed files, and three checks.",
+    "授業のNotebookを仕上げ、<code>.ipynb</code> を1つUNIPAへ提出。目的、実行したコード、結果画像または出力、結果を見てわかったことを入れる。",
+    "Finish your in-class notebook and submit one <code>.ipynb</code> to UNIPA. Include your purpose, executed code, a result image or output, and what you learned by checking it.",
+)
+NOTEBOOK_DISPLAY = '''from IPython.display import Image, display
+
+display(Image(filename="result.jpg"))'''
+NOTEBOOK_SETUP = (
+    "VS Codeで <code>report.ipynb</code> を作成し、画像を同じフォルダに置く。Pythonカーネルを選ぶ。",
+    "Create <code>report.ipynb</code> in VS Code, put the image beside it, and select a Python kernel.",
 )
 
 
@@ -418,7 +426,7 @@ def build(root, c):
           +'<div>'+visual(standard_yolo["output"],"YOLO11n detected people outlined on the Reitaku group photo",
                          ("人物の枠 · "+standard_yolo["summary"],standard_yolo["summary"]),standard_yolo["output"])
           +lesson_links([("face-lab.html#yolo","YOLOを試す","Run YOLO"),
-                         ("last-year.html","2025年のYOLO作品","2025 YOLO projects")])+'</div></div>')
+                         ("last-year.html","2025年の画像検出作品","2025 image-detection projects")])+'</div></div>')
 
     slide("lab-yolo-face", "YOLOで顔を探す", "Find faces with YOLO",
           '<div class="vision-library-layout"><div>'+c.code_html(vision_yolo.FACE_CODE)+'</div>'
@@ -524,6 +532,28 @@ def build(root, c):
           '<figure class="vision-result">'+picture(results["orbit"]["output"],"Python output with green face boxes")
           +'<figcaption>'+html.escape(results["orbit"]["summary"])+'</figcaption></figure></div>'
           +lesson_links([("face_demo.py","全コードを開く","Open the full script")]))
+    slide("run-script", "ターミナルで .py を実行", "Run a .py file in the terminal",
+          '<div class="vision-split vision-results"><div>'
+          +p("<code>face_demo.py</code> と <code>astronaut.png</code> を同じフォルダに置く。",
+             "Put <code>face_demo.py</code> and <code>astronaut.png</code> in the same folder.", "lesson-lead")
+          +c.code_html("python3 face_demo.py", results["orbit"]["summary"]+"\n", language="shell")
+          +p("Windowsでは <code>python face_demo.py</code>。ターミナルに件数が出て、<code>result.jpg</code> ができる。",
+             "On Windows use <code>python face_demo.py</code>. The terminal shows the count and the script saves <code>result.jpg</code>.", "vision-note")
+          +lesson_links([("face_demo.py","全コード","Full script"),("face-lab.html#first-run","準備と実行","Setup and run")])
+          +'</div>'+visual(detected,"Result saved by face_demo.py",("result.jpg","result.jpg"))+'</div>')
+    slide("run-notebook", "Notebookでコードと結果を残す", "Put code and results in a notebook",
+          '<div class="vision-split vision-results"><div>'
+          +p(*NOTEBOOK_SETUP, "vision-note")
+          +'<div class="vision-markdown-example"><small>Markdown</small><strong>'
+          +bi("問い　宇宙飛行士の顔は見つかる？", "Question · Can the detector find the astronaut’s face?")
+          +'</strong></div>'
+          +p("Pythonセルに検出と描画のコードを書く。ファイル位置の行は <code>folder = Path.cwd()</code> に変える。",
+             "Put the detection and drawing code in Python cells. Use <code>folder = Path.cwd()</code> for the image folder.", "vision-note")
+          +c.code_html(NOTEBOOK_DISPLAY)
+          +p("<code>Run All</code> で実行。結果を見て、わかったことをMarkdownに書く。",
+             "Use <code>Run All</code>, then add a Markdown cell explaining what you found.", "vision-note")
+          +lesson_links([("practice.ipynb","実行済みNotebookを見る","Open the executed notebook")])
+          +'</div>'+visual(detected,"Notebook output displaying the detected face",("Notebookの出力 · 1枠","Notebook output · 1 box"))+'</div>')
     slide("swap", "ファイル名だけ変える", "Swap the image",
           p("<code>face_demo.py</code> の画像名を変えて再実行。枠はいくつ出る？",
             "Change the filename in <code>face_demo.py</code> and run it again. How many boxes will it return?", "lesson-lead")
@@ -543,24 +573,15 @@ def build(root, c):
           +reveal("次に変えるなら？","What could you change next?",
                   p("小さい枠を除く、大きさ順に並べる、CSVに保存する。目的に合わせて1つ選ぶ。",
                     "Try filtering small boxes, sorting by size or saving the coordinates to CSV.")))
-    slide("challenge", "顔検出器をだませる？", "Can you fool the detector?",
-          p("顔が消える条件を探す。顔に見える物に枠をつけるのもあり。",
-            "Make a face disappear from the results, or see if a face-like object gets a box.", "lesson-lead")
+    slide("challenge", *CHALLENGE_TITLE,
+          p(*ACTIVITY, "lesson-lead")
           +challenge_phases
-          +p("横顔・明るさ・小さな顔。迷ったら、麗澤の写真で <code>minSize</code> を変える。",
-             "Try a side profile, lighting, or smaller faces. To get started, change <code>minSize</code> on the Reitaku photo.", "vision-note")
-          +lesson_links([("challenge.html","手順とファイル","Instructions and files"),
-                         ("challenge.html#saved-boxes","OpenCVが動かない場合","Use the saved boxes instead")]))
-    slide("homework", "今日の実験を、提出できる形に", "Turn today’s test into your submission",
-          '<dl class="vision-list vision-project-list">'
-          +'<dt>'+bi("実験レポート", "Experiment report")+'</dt><dd>'
-          +bi("結果2つ、わかったこと、友だちの指摘を1つ。",
-              "Two results, what you found, and one piece of peer feedback.")+'</dd>'
-          +'<dt>'+bi("最終作品の計画", "Final project plan")+'</dt><dd>'
-          +bi("1ページ。使う人か問い、入力と出力、必要ファイル、テスト3つ。",
-              "One page. Name the user or question, input and output, needed files, and three checks.")+'</dd></dl>'
-          +p("Week 11の宿題 · 12月16日 23:59 JST · UNIPA",
-             "Week 11 homework · December 16 at 11:59 PM JST · UNIPA", "vision-note")
+          +p("例えば、集合写真の顔の数、写真を共有する前の顔ぼかし、ゲーム画面のキャラクター探し。",
+             "For example, count faces in a group photo, blur them before sharing, or find a character in a game screenshot.", "vision-note")
+          +lesson_links([("challenge.html","チャレンジ","Challenge"),("last-year.html","2025年の作品","2025 projects")]))
+    slide("homework", "授業で始めたNotebookを仕上げる", "Finish the notebook you started in class",
+          p(*HOMEWORK, "lesson-lead")
+          +p("12月16日 23:59 JST · UNIPA", "December 16 at 11:59 PM JST · UNIPA", "vision-note")
           +lesson_links([("challenge.html#homework","提出の詳細","Submission details")]))
     slide("project", "最終作品｜誰のために、何を作る？", "Final project · What will you make, and for whom?",
           p("データ調査か、小さな道具・ゲームを一つ。これまでの課題を改良してもOK。",
@@ -612,7 +633,7 @@ def build(root, c):
            '<button id="previous-slide" type="button">←</button><span id="slide-count"></span>'
            '<button id="next-slide" type="button">→</button></div>'
            '<button id="slide-fullscreen" class="slide-fullscreen" type="button" aria-pressed="false">⛶</button></nav>')
-    deck_version = "20261210-detector-paths"
+    deck_version = REPORT_VERSION
     head = c.page_head("Week 11 · "+SPEC["title"],"course-decks.css","course-decks.js",deck_version)
     assets = ('<link rel="stylesheet" href="../../assets/slide-annotations.css">'
               '<script src="../../assets/slide-annotations.js" defer></script>'
@@ -640,38 +661,30 @@ def build_materials(root, folder, c, header, results):
         ("reitaku.jpg","入力画像2（麗澤）","Input image 2 (Reitaku)"),
         ("detected-boxes.csv","配布済みの検出座標","Cached detection CSV"),
         ("practice.ipynb","実行例Notebook","Worked-example notebook"),
-        ("challenge-starter.ipynb","記録用Notebook","Challenge notebook"),
     ]
-    body = p(*ACTIVITY) + f'<h2>{bi("30分のチャレンジ","The 30-minute challenge")}</h2>'
-    body += c.list_html([
-        (f"<strong>{ja}</strong>　{ja_detail}", f"<strong>{en}</strong> — {en_detail}")
-        for ja, en, ja_detail, en_detail in CHALLENGE_STEPS
-    ])
-    body += p("自分の写真なら、横顔・明るさ・距離などから1つだけ変える。麗澤の写真なら、例えば <code>minSize=(20, 20)</code> を <code>(48, 48)</code> に。",
-              "With your own photos, change one thing such as the angle, lighting, or distance. With the Reitaku photo, try changing <code>minSize=(20, 20)</code> to <code>(48, 48)</code>.")
-    body += f'<h2>{bi("OpenCVで試す","Run OpenCV")}</h2>'
-    body += p("練習ファイルを同じフォルダに置く。<code>face_demo.py</code> の画像名を変えて実行すると、件数を表示し <code>result.jpg</code> に保存する。2回目の前に最初の結果画像の名前を変えておく。",
-              "Put the script and images together. Set the image filename in <code>face_demo.py</code> and run it to print the count and save <code>result.jpg</code>. Rename the first result so the second run preserves it.")
-    body += c.code_html('python3 -m pip install "opencv-python<5"\npython3 face_demo.py',language="shell")
-    body += p('Windowsでは <code>python3</code> の代わりに <code>python</code>。Notebookなら <code>%pip install "opencv-python&lt;5"</code>。',
-              'On Windows use <code>python</code>. To install from a notebook, use <code>%pip install "opencv-python&lt;5"</code>.')
-    body += f'<h2 id="saved-boxes">{bi("OpenCVなしで進める","Work with the saved boxes")}</h2>'
-    body += p("<code>detected-boxes.csv</code> をNotebookと同じフォルダに置く。幅20px以上と40px以上を比べ、結果には「保存済み座標」と記す。"
-              "結果画像でどんな枠が消えるかを確認し、気づきを共有する。この方法でも同じ評価。",
-              "Put <code>detected-boxes.csv</code> beside your notebook. Compare minimum widths of 20 and 40 pixels, and label them as saved detections. "
-              "Use the result image to check which boxes the filter removes, and share what you find. This route earns the same credit.")
-    body += c.code_html(FALLBACK)+c.links(resources + [
-        ("detected-faces.jpg","保存済みの枠の画像","Image showing the saved boxes"),
-        ("last-year.html","2025年の学生作品を見る","See student work from 2025"),
-    ],11,"challenge.html")
+    version = REPORT_VERSION
+    body = p(*ACTIVITY, "lesson-lead")
+    body += '<ol class="vision-phases">'+''.join(
+        '<li><strong>'+bi(ja,en)+'</strong>'+p(ja_detail,en_detail)+'</li>'
+        for ja,en,ja_detail,en_detail in CHALLENGE_STEPS
+    )+'</ol>'
+    body += p("例　集合写真の顔を数える、共有前に顔をぼかす、ゲーム画面のキャラクターを探す。",
+              "Ideas · Count faces in a group photo, blur faces before sharing, or detect a character in a game screenshot.")
+    body += f'<h2>{bi("Notebookを始める","Start your notebook")}</h2>'+p(*NOTEBOOK_SETUP)
+    body += p('Markdownで「目的」と「わかったこと」、Pythonセルで検出コードと結果。<code>Run All</code> を押して保存する。',
+              'Use Markdown for your purpose and finding, and Python cells for code and output. Run all cells and save.')
+    body += c.links(resources+[("last-year.html","2025年の学生作品を見る","See student work from 2025")],11,"challenge.html")
+    body += '<details class="vision-reveal" id="saved-boxes"><summary>'+bi("OpenCVが動かない場合","If OpenCV is unavailable")+'</summary>'
+    body += p("配布の写真で「大きな顔の枠はいくつ？」などの問いを立てる。<code>detected-boxes.csv</code> を使い、結果に「保存済み座標」と記す。",
+              'Ask a question about the sample photo, such as “How many large face boxes are there?” Use <code>detected-boxes.csv</code> and label your results as saved detections.')
+    body += c.code_html(FALLBACK)+c.links([("detected-faces.jpg","保存済みの枠の画像","Image with the saved boxes")],11,"challenge.html")+'</details>'
     body += f'<h2 id="homework">{bi("宿題・提出","Homework and submission")}</h2>'+p(*HOMEWORK)
-    body += p("実験の結果画像や件数（保存済み座標の場合はその出力）を添える。授業に参加できなかった場合は、あとで試してもらうか、次に何を確かめたいかを書く。",
-              "Include the two result images and counts, or the saved-box output. If you missed the in-class review, show someone your results later or say what you would ask them to check.")
-    body += p("締切は12月16日 23:59 JST。","Due December 16 at 11:59 PM JST.")
+    body += p("他の人が確認できるように、入力画像のファイル名や出典も書く。締切は12月16日 23:59 JST。",
+              "Record the image filename or source so someone else can check your work. Due December 16 at 11:59 PM JST.")
     body += c.links([("../../final-project.html","最終作品の要項","Final project requirements")],11,"challenge.html")
-    head = c.page_head("Week 11 · Face detection challenge","course-pages.css","course-page.js",VERSION)
-    c.write(folder/"challenge.html",head+vision_tutorial.code_assets(VERSION)+f'</head><body class="course-challenge vision-challenge" data-release="{RELEASE}">'+header+
-            '<main id="course-page" hidden><h1>'+bi("顔検出器をだませる？","Can you fool the detector?")+'</h1>'+body+
+    head = c.page_head("Week 11 · Image detection report","course-pages.css","course-page.js",version)
+    c.write(folder/"challenge.html",head+vision_tutorial.code_assets(version)+f'</head><body class="course-challenge vision-challenge" data-release="{RELEASE}">'+header+
+            '<main id="course-page" hidden><h1>'+bi(*CHALLENGE_TITLE)+'</h1>'+body+
             c.links([("lecture.html","講義スライド","Lecture slides")],11,"challenge.html")+'</main></body></html>\n')
     stdout = io.StringIO()
     with contextlib.chdir(folder), contextlib.redirect_stdout(stdout):
@@ -679,36 +692,39 @@ def build_materials(root, folder, c, header, results):
     detect_cell = c.codecell(DETECT.replace("Path(__file__).resolve().parent", "Path.cwd()"),
                              results["orbit"]["summary"]+"\n", 1)
     draw_cell = c.codecell(DRAW, count=2)
-    for cell in (detect_cell, draw_cell):
+    display_cell = c.codecell(NOTEBOOK_DISPLAY, count=3)
+    image = base64.b64encode((folder/results["orbit"]["output"]).read_bytes()).decode("ascii")
+    display_cell["outputs"] = [dict(output_type="display_data", metadata={},
+                                    data={"image/jpeg": image, "text/plain": "<IPython.display.Image object>"})]
+    for cell in (detect_cell, draw_cell, display_cell):
         cell["metadata"]["tags"] = ["opencv"]
     practice = [
-        c.mdcell("# 顔を見つけるPython / From faces to boxes\n\n"
-                 'OpenCV route: install with `%pip install "opencv-python<5"`. Put both input images beside this notebook. '
-                 'Open the notebook in the folder with the images and run the cells in order.'),
-        c.mdcell("## 顔を探す / Detect faces"),
+        c.mdcell('# 宇宙飛行士の顔は見つかる？ / Can we find the astronaut’s face?\n\n'
+                 'セットアップ · 必要なら別のコードセルで `%pip install "opencv-python<5"` を実行。'
+                 '`astronaut.png` をNotebookと同じフォルダに置き、上から実行する。\n\n'
+                 'Setup · If needed, run `%pip install "opencv-python<5"` in a code cell. '
+                 'Put `astronaut.png` beside this notebook and run the cells in order.'),
+        c.mdcell("## 顔を探す / Detect faces\n画像を読み、顔の枠の数を数える。 / Load the image and count the face boxes."),
         detect_cell,
-        c.mdcell("## 枠を描いて保存 / Draw and save"),
+        c.mdcell("## 結果を表示 / Show the result\n元のカラー画像に緑の枠を描き、保存した画像を表示する。 / Draw the boxes on the color photo, then show the saved image."),
         draw_cell,
-        c.mdcell("Open `result.jpg` to check the output.\n\n![Actual detector output](demo-orbit.jpg)"),
-        c.mdcell("## 配布済み座標で試す / Use cached boxes\n\nPut `detected-boxes.csv` beside the notebook. Run the cell, then change the minimum width and compare."),
-        c.codecell(FALLBACK,stdout.getvalue(),3),
+        display_cell,
+        c.mdcell("## わかったこと / Finding\n1つの枠が顔と重なった。この写真では顔を1つ見つけた。 / The one box overlaps the astronaut’s face."),
+        c.mdcell("## OpenCVが使えない場合 / Saved boxes\n`detected-boxes.csv` を同じフォルダに置く。 / Put the CSV beside the notebook."),
+        c.codecell(FALLBACK,stdout.getvalue(),4),
     ]
     for name in ("practice.ipynb","week-11-in-class-modules.ipynb"):
         c.notebook(folder/name,practice)
     challenge = [
-        c.mdcell("# 顔検出器をだませる？ / Can you fool the detector?\n\n氏名 / Name:\n\n"
-                 "## 予想 / Prediction\n何を1つ変える？ どの枠が変わりそう？\n\n"
-                 "## 結果 / Results\n変更前と変更後の画像・枠の数（または保存済み座標の結果）。\n\n"
-                 "## 見せ合い / Peer check\n友だちが気づいた枠は？ 次は何を試す？"),
-        c.codecell("# ここに試したコードを書く / Your experiment"),
-        c.mdcell("## 最終作品の1ページ計画 / One-page final project plan\n"
-                 "- 使う人か問い / User or question\n- 入力と出力 / Input and output\n- 必要ファイル / Needed files\n"
-                 "- テスト3つ / Three checks"),
+        c.mdcell("# 画像検出レポート / Image detection report\n\n"
+                 "## 目的 / Purpose\n誰のために何を見つけたい？ 画像名や出典は？ / Who is this for, and what do you want to find? Name the image and its source."),
+        c.codecell("# 画像を読み、検出して、結果を表示する / Load, detect, and display the result"),
+        c.mdcell("## わかったこと / Finding\nどんな結果が出た？ 画像を見て、検出を確かめよう。 / What did you find? Inspect the image to check the detection."),
     ]
     c.notebook(folder/"challenge-starter.ipynb",challenge)
     c.notebook(folder/"challenge-face-detection.ipynb",practice+challenge)
     files = [name for name,_,_ in resources if not name.endswith((".zip", ".html"))]
-    files += ["demo-orbit.jpg","challenge-face-detection.ipynb","detect_faces.py","detected-faces.jpg"]
+    files += ["demo-orbit.jpg","detected-faces.jpg"]
     with zipfile.ZipFile(folder/"starter-files.zip","w") as bundle:
         for name in files:
             item = zipfile.ZipInfo("week-11/"+name,date_time=(2026,12,9,0,0,0))
@@ -721,13 +737,14 @@ def update_agenda(root,c):
     path = root/"content/weeks/11-objects-modules.md"
     front = path.read_text().split("---",2)[1]
     entries = dict(title=SPEC["title"],title_ja=SPEC["title_ja"],
-                   overview="Run last week’s Python projects, compare face detectors, try to fool one, and watch YuNet detect faces in a video.",
-                   overview_ja="先週のPython作品を実行。顔検出器を比較し、どこで間違うかを実験。最後は動画のデモ。")
+                   overview="Run last week’s Python projects, compare detectors, start your own image-detection notebook, and watch YuNet detect faces in a video.",
+                   homework_title="Image detection report", homework_title_ja="画像検出レポート",
+                   overview_ja="先週のPython作品を実行。検出器を比べ、自分のテーマで画像検出Notebookを作る。最後は動画のデモ。")
     for key,value in entries.items():
         front = re.sub(r"^"+key+r":.*$",key+": "+value,front,flags=re.M)
     sections = [
-        ("In-Class Notebook",("画像を読んで顔の枠を表示。画像を入れ替え、検出の設定を一つずつ試す。",
-                             "Load an image, draw face boxes, then swap the picture and change one detector setting at a time.")),
+        ("In-Class Notebook",("新しいNotebookを作り、Markdownで目的を書き、Pythonで画像を検出して結果を表示する。",
+                             "Create a notebook with a Markdown purpose, Python detection code, and visible results.")),
         ("In-Class Challenge",ACTIVITY),
         ("Take-Home Assignment",HOMEWORK),
     ]

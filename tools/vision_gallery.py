@@ -46,8 +46,32 @@ def build(folder, c, version, release):
         +p("学生は検出した顔をぼかす処理も作った。","The student also wrote a step that blurs detected faces.")
         +'</section>'
     )
+    diet_categories = (
+        ("#168038", "正面・目が開いている", "Facing forward · eyes open"),
+        ("#a87400", "正面・目を閉じている", "Facing forward · eyes closed"),
+        ("#bf3838", "下を向いている", "Looking down"),
+        ("#2766b1", "顔の状態が判別できない", "Face details unavailable"),
+    )
+    diet = (
+        '<section class="vision-student-diet"><h2>'+bi("国会写真の「居眠り」を検出？","Sleeping politicians?")+'</h2>'
+        '<div class="vision-student-diet-layout"><figure class="vision-evidence">'
+        '<a href="https://github.com/nami9983/FACE/blob/main/result_inemuri1.jpg" target="_blank" rel="noopener">'
+        '<img src="https://github.com/nami9983/FACE/blob/main/result_inemuri1.jpg?raw=true" '
+        'alt="Student output showing color-coded boxes around people in a Diet photo" width="800" height="532" '
+        'referrerpolicy="no-referrer"></a><figcaption>'
+        +bi("学生の出力画像 · 3枚のうち1枚", "Saved student output · one of three photos")+'</figcaption></figure><div>'
+        +p("YOLOで人物を見つけ、MediaPipeで目の開き方と顔の向きを推定。国会の写真3枚を色分けした。",
+           "The student used YOLO to find people and MediaPipe to estimate eye closure and head direction in three Japanese Diet photos.")
+        +'<ul class="vision-student-legend">'+''.join(
+            f'<li style="--box-color:{color}">'+bi(ja,en)+'</li>' for color,ja,en in diet_categories
+        )+'</ul>'
+        +p("1枚の写真でわかるのは、その瞬間の目や顔の向きまで。居眠りかどうかは判断できない。",
+           "A still image captures a moment of eye or head position. It cannot establish whether someone is asleep.")
+        +'<a class="vision-source" href="https://github.com/nami9983/FACE/blob/main/FACE1.ipynb" target="_blank" rel="noopener">'
+        +bi("元のNotebookで色分けされた写真を見る","See the annotated photos in the original notebook")+' ↗</a></div></div></section>'
+    )
     head=c.page_head("Week 11 · Student work from 2025","course-pages.css","course-page.js",version)
     c.write(folder/"last-year.html",head+f'<link rel="stylesheet" href="vision.css?v={version}"></head>'
             +f'<body class="vision-tutorial vision-student-gallery" data-release="{release}">'+header
             +'<main id="course-page" hidden><h1>'+bi("2025年の学生作品","Student work from 2025")+'</h1>'
-            +'<div class="vision-gallery-grid">'+villagers+crowds+'</div></main></body></html>\n')
+            +diet+'<div class="vision-gallery-grid">'+villagers+crowds+'</div></main></body></html>\n')

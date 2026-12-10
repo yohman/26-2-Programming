@@ -10,21 +10,21 @@ title_ja: 顔を見つけるPython
 course_date: 2026-12-10
 homework_due: 2026-12-16T23:59:00+09:00
 course_time: 13:10–14:50
-overview: Run last week’s Python projects, compare face detectors, try to fool one, and watch YuNet detect faces in a video.
-overview_ja: 先週のPython作品を実行。顔検出器を比較し、どこで間違うかを実験。最後は動画のデモ。
+overview: Run last week’s Python projects, compare detectors, start your own image-detection notebook, and watch YuNet detect faces in a video.
+overview_ja: 先週のPython作品を実行。検出器を比べ、自分のテーマで画像検出Notebookを作る。最後は動画のデモ。
 
-homework_title: Image checks and a project plan
-homework_title_ja: 画像の確認と作品計画
+homework_title: Image detection report
+homework_title_ja: 画像検出レポート
 ---
 ## In-Class Notebook
-EN: Load an image, draw face boxes, then swap the picture and change one detector setting at a time.
-JP: 画像を読んで顔の枠を表示。画像を入れ替え、検出の設定を一つずつ試す。
+EN: Create a notebook with a Markdown purpose, Python detection code, and visible results.
+JP: 新しいNotebookを作り、Markdownで目的を書き、Pythonで画像を検出して結果を表示する。
 ## In-Class Challenge
-EN: Find a case that trips up the detector. Change one image or setting, then show both results to a classmate and inspect the boxes together.
-JP: 顔検出器が迷う場面を探そう。画像か設定を1つ変え、2つの結果を友だちに見せて、枠を一緒に確かめる。
+EN: Choose your own topic and a use for image detection. Test one image and record your code and result in a notebook.
+JP: 好きなテーマを1つ選び、画像検出の使い道を考えよう。画像を1枚試し、コードと結果をNotebookに残す。
 ## Take-Home Assignment
-EN: Turn your in-class comparison into a short report with two results, a finding, and one piece of peer feedback. Submit it to UNIPA with a one-page final project plan covering the user or question, input, output, needed files, and three checks.
-JP: 授業の比較を1つの実験レポートにまとめ、結果2つ・気づいたこと・友だちの指摘を残す。最終作品の1ページ計画（使う人または問い・入力・出力・必要ファイル・テスト3つ）と一緒にUNIPAへ。
+EN: Finish your in-class notebook and submit one <code>.ipynb</code> to UNIPA. Include your purpose, executed code, a result image or output, and what you learned by checking it.
+JP: 授業のNotebookを仕上げ、<code>.ipynb</code> を1つUNIPAへ提出。目的、実行したコード、結果画像または出力、結果を見てわかったことを入れる。
 ## Resources
 - [Week 11 Lecture — From faces to boxes](weeks/week-11/lecture.html) {lecture}
 - [VS Code code lab](weeks/week-11/face-lab.html) {support}

@@ -227,7 +227,7 @@ def build(root, c):
           +'<div class="vision-ascii" aria-label="ASCII train">[==][==][__]&gt;o</div>'
           +p("2人の作品を実行。どの入力を変えると結果が変わる？",
              "Run two classmates’ scripts. Which input changes the result?", "lesson-lead")
-          +lesson_links([("../week-10/challenge.html#examples", "先週の実行例", "Last week’s examples")]), "vision-opening")
+          +lesson_links([("../../gallery.html?week=10", "みんなの作品", "Student gallery")]), "vision-opening")
 
     slide("movie", "広告があなたの名前を呼んだら？", "What if a billboard called you by name?",
           '<div class="vision-scenes">'
@@ -585,7 +585,7 @@ def build(root, c):
            '<button id="previous-slide" type="button">←</button><span id="slide-count"></span>'
            '<button id="next-slide" type="button">→</button></div>'
            '<button id="slide-fullscreen" class="slide-fullscreen" type="button" aria-pressed="false">⛶</button></nav>')
-    deck_version = "20261210-external-tabs"
+    deck_version = "20261210-gallery-opening"
     head = c.page_head("Week 11 · "+SPEC["title"],"course-decks.css","course-decks.js",deck_version)
     assets = ('<link rel="stylesheet" href="../../assets/slide-annotations.css">'
               '<script src="../../assets/slide-annotations.js" defer></script>'

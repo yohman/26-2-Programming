@@ -16,8 +16,8 @@ import vision_yolo
 
 
 DECK_VERSION = "20261210-face-blur"
-CHALLENGE_VERSION = "20261210-notebook-layout"
-LECTURE_VERSION = "20261210-yolo-objects"
+CHALLENGE_VERSION = "20261210-named-report"
+LECTURE_VERSION = CHALLENGE_VERSION
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
@@ -111,16 +111,21 @@ CHALLENGE_STEPS = (
      "わかったことを1〜2文で書く。授業で作った <code>.ipynb</code> を宿題で仕上げる。",
      "Write a sentence or two about what you found. Finish the same <code>.ipynb</code> for homework."),
 )
+REPORT_FILENAME = "<code>yoh_report.ipynb</code>"
 HOMEWORK = (
-    "授業のNotebookを仕上げ、<code>.ipynb</code> を1つUNIPAへ提出。目的、実行したコード、結果画像または出力、結果を見てわかったことを入れる。",
-    "Finish your in-class notebook and submit one <code>.ipynb</code> to UNIPA. Include your purpose, executed code, a result image or output, and what you learned by checking it.",
+    f"授業のNotebookを仕上げ、ファイル名の先頭に下の名前を付けてUNIPAに提出（例 {REPORT_FILENAME}）。"
+    "目的、実行したコード、結果画像または出力、わかったことを入れる。",
+    f"Finish your in-class notebook and submit one <code>.ipynb</code> to UNIPA with your first name in the filename, for example {REPORT_FILENAME}. "
+    "Include your purpose, executed code, a result image or output, and what you learned.",
 )
 NOTEBOOK_DISPLAY = '''from IPython.display import Image, display
 
 display(Image(filename="result.jpg"))'''
 NOTEBOOK_SETUP = (
-    "VS Codeで <code>report.ipynb</code> を作成し、画像と <code>yunet.onnx</code> を同じフォルダに置く。Pythonカーネルを選ぶ。",
-    "Create <code>report.ipynb</code> in VS Code, put the image and <code>yunet.onnx</code> beside it, and select a Python kernel.",
+    f"VS CodeでNotebookを作成し、ファイル名の先頭に下の名前を付ける（例 {REPORT_FILENAME}）。"
+    "画像と <code>yunet.onnx</code> を同じフォルダに置き、Pythonカーネルを選ぶ。",
+    f"Create a notebook in VS Code. Start the filename with your first name, for example {REPORT_FILENAME}. "
+    "Place the image and <code>yunet.onnx</code> beside it and select a Python kernel.",
 )
 
 
@@ -651,8 +656,10 @@ def build_materials(root, folder, c, header, results):
         +f'<time datetime="{DUE}T23:59:00+09:00">'+bi("12月16日 23:59 JST","December 16 · 11:59 PM JST")+'</time>'
         +p("授業で始めたNotebookを仕上げて、<code>Run All</code> で実行し、出力を残して保存。",
            "Finish the notebook you started in class. Run all cells and save with the outputs visible.")
-        +p("入力画像のファイル名や出典を書き、<strong><code>.ipynb</code> を1つ</strong> UNIPAへ。",
-           "Include the image filename or source, then submit <strong>one <code>.ipynb</code></strong> to UNIPA.")
+        +p("入力画像のファイル名や出典を書き、Notebookのファイル名の先頭に下の名前を付ける。"
+           f"例 {REPORT_FILENAME}。<strong><code>.ipynb</code> を1つ</strong> UNIPAへ。",
+           "Include the image filename or source. Start the notebook filename with your first name, "
+           f"for example {REPORT_FILENAME}, and submit <strong>one <code>.ipynb</code></strong> to UNIPA.")
         +'</section>'
     )
     related = c.links([("lecture.html","講義スライド","Lecture slides"),

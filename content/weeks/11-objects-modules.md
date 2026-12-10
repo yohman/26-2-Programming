@@ -23,8 +23,8 @@ JP: 新しいNotebookを作り、Markdownで目的を書き、Pythonで画像を
 EN: Choose your own topic and a use for image detection. Test one image and record your code and result in a notebook.
 JP: 好きなテーマを1つ選び、画像検出の使い道を考えよう。画像を1枚試し、コードと結果をNotebookに残す。
 ## Take-Home Assignment
-EN: Finish your in-class notebook and submit one <code>.ipynb</code> to UNIPA. Include your purpose, executed code, a result image or output, and what you learned by checking it.
-JP: 授業のNotebookを仕上げ、<code>.ipynb</code> を1つUNIPAへ提出。目的、実行したコード、結果画像または出力、結果を見てわかったことを入れる。
+EN: Finish your in-class notebook and submit one <code>.ipynb</code> to UNIPA with your first name in the filename, for example <code>yoh_report.ipynb</code>. Include your purpose, executed code, a result image or output, and what you learned.
+JP: 授業のNotebookを仕上げ、ファイル名の先頭に下の名前を付けてUNIPAに提出（例 <code>yoh_report.ipynb</code>）。目的、実行したコード、結果画像または出力、わかったことを入れる。
 ## Resources
 - [Week 11 Lecture — From faces to boxes](weeks/week-11/lecture.html) {lecture}
 - [VS Code code lab](weeks/week-11/face-lab.html) {support}

@@ -200,8 +200,9 @@ a.gallery-icon-button:hover { text-decoration: underline; text-underline-offset:
   color: var(--gallery-muted);
   font: 400 .75rem/1.4 var(--sans);
 }
-.gallery-python-input select {
-  max-width: 12rem;
+.gallery-python-input label { display: inline-flex; align-items: center; gap: .55rem; }
+.gallery-python-input input {
+  width: clamp(4rem, 14vw, 8rem);
   padding: .3rem .45rem;
   border: 1px solid var(--gallery-rule);
   border-radius: 3px;
@@ -209,7 +210,8 @@ a.gallery-icon-button:hover { text-decoration: underline; text-underline-offset:
   color: var(--gallery-ink);
   font: inherit;
 }
-.gallery-python-input select:focus-visible { outline: 2px solid var(--gallery-ink); outline-offset: 2px; }
+.gallery-python-input input:focus-visible { outline: 2px solid var(--gallery-ink); outline-offset: 2px; }
+.gallery-python-input .gallery-action { min-width: 2rem; }
 .gallery-python-source { margin-top: .5rem; }
 .gallery-python-source pre {
   max-height: 36rem;

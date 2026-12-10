@@ -1,6 +1,9 @@
 """Curated Week 11 reference gallery from the 2025 Week 12 student work."""
 
 
+DIET_PHOTO = "https://github.com/nami9983/FACE/blob/main/result_inemuri1.jpg"
+
+
 def build(folder, c, version, release):
     bi, p = c.bi, c.p
     header = ('<header class="lecture-header"><a data-fixed-return href="challenge.html">← '
@@ -55,8 +58,8 @@ def build(folder, c, version, release):
     diet = (
         '<section class="vision-student-diet"><h2>'+bi("国会写真の「居眠り」を検出？","Sleeping politicians?")+'</h2>'
         '<div class="vision-student-diet-layout"><figure class="vision-evidence">'
-        '<a href="https://github.com/nami9983/FACE/blob/main/result_inemuri1.jpg" target="_blank" rel="noopener">'
-        '<img src="https://github.com/nami9983/FACE/blob/main/result_inemuri1.jpg?raw=true" '
+        f'<a href="{DIET_PHOTO}" target="_blank" rel="noopener">'
+        f'<img src="{DIET_PHOTO}?raw=true" '
         'alt="Student output showing color-coded boxes around people in a Diet photo" width="800" height="532" '
         'referrerpolicy="no-referrer"></a><figcaption>'
         +bi("学生の出力画像 · 3枚のうち1枚", "Saved student output · one of three photos")+'</figcaption></figure><div>'

@@ -395,3 +395,15 @@ body.vision-challenge {
   .vision-challenge-hero, .vision-challenge-details, .vision-challenge-steps ol { grid-template-columns: 1fr; }
   .vision-challenge-steps ol { gap: 1rem; }
 }
+
+.vision-past-projects {
+  display: grid; grid-template-columns: 1.18fr 1.18fr minmax(0, .85fr);
+  gap: clamp(1rem, 2.5vw, 2.2rem); align-items: start;
+}
+.vision-past-projects > div { min-width: 0; }
+.vision-past-projects h3 { font-size: clamp(1.02rem, 1.65vw, 1.45rem); margin: 0 0 .6rem; }
+.vision-past-projects .vision-evidence img { aspect-ratio: 3 / 2; object-position: center; }
+@media (max-width: 760px) {
+  .vision-past-projects { grid-template-columns: 1fr; }
+  .vision-past-projects .vision-evidence img { aspect-ratio: auto; }
+}

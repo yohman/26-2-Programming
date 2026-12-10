@@ -17,7 +17,7 @@ import vision_yolo
 
 DECK_VERSION = "20261210-face-blur"
 CHALLENGE_VERSION = "20261210-open-project"
-LECTURE_VERSION = "20261210-student-projects"
+LECTURE_VERSION = "20261210-project-results"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
@@ -25,7 +25,8 @@ SLIDES = (
     "show-tell", "movie", "airport", "london", "brussels", "detroit", "three-questions", "match",
     "predict", "stages", "detect", "draw", "run-script", "swap", "face-comparison", "yolo-labels", "yolo-objects", "tune", "extend",
     "face-blur", "face-remix", "face-remix-code", "video-result", "video-code",
-    "run-notebook", "past-projects", "challenge", "homework", "project-intro", "project", "project-checks",
+    "run-notebook", "past-projects", "past-project-minecraft", "past-project-faces",
+    "challenge", "homework", "project-intro", "project", "project-checks",
 )
 SPEC = dict(title="From faces to boxes", title_ja="顔を見つけるPython",
             date=DATE, due=DUE, slides=SLIDES)
@@ -512,25 +513,28 @@ def build(root, c):
           +reveal("次に変えるなら？","What could you change next?",
                   p("小さい枠を除く、大きさ順に並べる、CSVに保存する。目的に合わせて1つ選ぶ。",
                     "Try filtering small boxes, sorting by size or saving the coordinates to CSV.")))
-    slide("past-projects", "2025年の学生作品", "What students made in 2025",
-          '<div class="vision-past-projects">'
-          '<div><h3>'+bi("国会写真を色分け","Color-coding Diet photos")+'</h3>'
-          +visual(vision_gallery.DIET_PHOTO+"?raw=true",
-                  "Student output with color-coded boxes on a Diet photo",
-                  ("目は開いている？ 顔はどちら向き？", "Are the eyes open? Which way is the head turned?"),
-                  vision_gallery.DIET_PHOTO)+'</div>'
-          '<div><h3>'+bi("Minecraftの村人を数える","Counting Minecraft villagers")+'</h3>'
-          +visual("student-villagers-2.webp","Seventeen YOLO boxes in a Minecraft village square",
-                  ("自分で学習させたYOLO · 広場で17枠", "Student-trained YOLO · 17 boxes in the village square"),
-                  "student-villagers-2.webp")+'</div>'
-          '<div><h3>'+bi("群衆と水中の顔を探す","Faces in crowds and underwater")+'</h3>'
-          '<figure class="vision-student-numbers">'
+    slide("past-projects", "国会写真を色分け", "Color-coding Diet photos",
+          visual(vision_gallery.DIET_PHOTO+"?raw=true",
+                 "Student output with color-coded boxes on a Diet photo",
+                 ("2025年の学生作品 · 目の開き方と顔の向きを色分け",
+                  "2025 student project · The colors mark eye closure and head direction"),
+                 vision_gallery.DIET_PHOTO),
+          "vision-past-result")
+    slide("past-project-minecraft", "Minecraftの村人を数える", "Counting Minecraft villagers",
+          visual("student-villagers-2.webp","Seventeen YOLO boxes in a Minecraft village square",
+                 ("2025年の学生作品 · 自分で学習させたYOLOで17枠",
+                  "2025 student project · 17 boxes from a student-trained YOLO model"),
+                 "student-villagers-2.webp"),
+          "vision-past-result")
+    slide("past-project-faces", "群衆と水中の顔を探す", "Finding faces in crowds and underwater",
+          '<figure class="vision-student-numbers vision-past-counts">'
           '<div><strong>6</strong><span>'+bi("群衆の写真1","Crowd photo 1")+'</span></div>'
           '<div><strong>27</strong><span>'+bi("群衆の写真2","Crowd photo 2")+'</span></div>'
-          '<figcaption>'+bi("学生が記録した検出数。水中でも試した。",
-                            "Box counts from the student’s notebook. They also tested underwater photos.")
-          +'</figcaption></figure></div></div>'
-          +lesson_links([("last-year.html","2025年の作品ギャラリー","2025 project gallery")]))
+          '<figcaption>'+bi("2025年の学生作品 · 記録された検出数。水中の写真でも試した。",
+                            "2025 student project · Recorded face-box counts. The student also tested underwater photos.")
+          +'</figcaption></figure>'
+          +lesson_links([("last-year.html","2025年の作品ギャラリー","2025 project gallery")]),
+          "vision-past-result")
     slide("challenge", *CHALLENGE_TITLE,
           p(*ACTIVITY, "lesson-lead")
           +challenge_phases

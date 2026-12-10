@@ -396,14 +396,14 @@ body.vision-challenge {
   .vision-challenge-steps ol { gap: 1rem; }
 }
 
-.vision-past-projects {
-  display: grid; grid-template-columns: 1.18fr 1.18fr minmax(0, .85fr);
-  gap: clamp(1rem, 2.5vw, 2.2rem); align-items: start;
+.course-deck.vision-deck .vision-slide.vision-past-result { padding-top: clamp(1rem, 3vh, 2rem); }
+.course-deck.vision-deck .vision-past-result h2 { margin-bottom: clamp(.75rem, 2vh, 1.35rem); }
+.vision-past-result .vision-evidence img {
+  width: auto; max-width: 100%; max-height: min(65dvh, calc(100dvh - 14rem));
+  object-position: left center;
 }
-.vision-past-projects > div { min-width: 0; }
-.vision-past-projects h3 { font-size: clamp(1.02rem, 1.65vw, 1.45rem); margin: 0 0 .6rem; }
-.vision-past-projects .vision-evidence img { aspect-ratio: 3 / 2; object-position: center; }
-@media (max-width: 760px) {
-  .vision-past-projects { grid-template-columns: 1fr; }
-  .vision-past-projects .vision-evidence img { aspect-ratio: auto; }
+.vision-past-counts {
+  max-width: 52rem; gap: clamp(1rem, 4vw, 3.5rem); margin-top: clamp(1.4rem, 5vh, 4rem);
 }
+.vision-past-counts strong { font-size: clamp(4rem, 16vw, 12rem); }
+.vision-past-counts span { font-size: clamp(1rem, 2.1vw, 1.5rem); }

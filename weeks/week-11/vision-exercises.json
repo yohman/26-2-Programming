@@ -28,17 +28,25 @@
     }
   },
   "remix": {
-    "emoji": {
-      "output": "remix-emoji.jpg",
-      "summary": "Replaced faces: 62"
+    "blur-group": {
+      "output": "blur-group.jpg",
+      "summary": "Blurred face boxes: 62"
     },
-    "portrait": {
+    "blur-portrait": {
+      "output": "blur-portrait.jpg",
+      "summary": "Blurred face boxes: 1"
+    },
+    "remix-cat": {
+      "output": "remix-cat.jpg",
+      "summary": "Replaced face boxes: 62"
+    },
+    "remix-portrait": {
       "output": "remix-portrait.jpg",
-      "summary": "Replaced faces: 62"
+      "summary": "Replaced face boxes: 62"
     },
-    "single": {
-      "output": "remix-single.jpg",
-      "summary": "Replaced faces: 1"
+    "remix-single-cat": {
+      "output": "remix-single-cat.jpg",
+      "summary": "Replaced face boxes: 1"
     }
   }
 }

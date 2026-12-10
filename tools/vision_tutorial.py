@@ -140,17 +140,34 @@ def build(folder, c, version, release, detect, draw, runs, exercise_results, yol
         +result(exercise_results["projects"]["edges"],("edges.png","edges.png"))+'</div>')
 
     remix = exercise_results["remix"]
-    add("face-remix", "顔を絵文字や別の画像に置き換える", "Replace faces with an emoji or picture",
-        p("顔の枠ごとに同じ画像を貼る。絵文字の見本 <code>smile.png</code> から試そう。",
-          "Paste the same image into each detected face box. Start with the <code>smile.png</code> example.")
+    add("face-blur", "顔の枠の中をぼかす", "Blur faces",
+        p("YuNetで見つけた枠を1つずつ切り出し、ぼかした画像を元の場所に戻す。",
+          "Crop each box YuNet finds, blur the crop, and paste it back in the same spot.")
+        +'<div class="vision-tutorial-results">'
+        +result(runs["group"],("YuNetの顔の枠","YuNet face boxes"))
+        +result(remix["blur-group"],("顔の枠をぼかした結果","Blurred face boxes"))+'</div>'
+        +p("次のファイルを同じフォルダに置く。",
+           "Put these files in the same folder.")
+        +'<div class="lesson-links">'
+        +download("blur_faces.py","blur_faces.py をダウンロード","Download blur_faces.py")
+        +image_download(bi, "reitaku.jpg")
+        +download("yunet.onnx","YuNetモデルをダウンロード","Download the YuNet model")+'</div>'
+        +c.code_html('python3 -m pip install "opencv-python>=4.8,<5"',language="shell")
+        +c.code_html(vision_exercises.BLUR_FACES)
+        +run_script("blur_faces.py")
+        +explain("<code>blur.jpg</code> を開く。<code>strength</code> を変えると、ぼかしの強さが変わる。公開前には見落とした顔がないか確認する。",
+                 "Open <code>blur.jpg</code>. Change <code>strength</code> to adjust the blur. Check for missed faces before sharing."))
+    add("face-remix", "顔をネコや別の画像に置き換える", "Replace faces with a cat or another image",
+        p("顔の枠ごとに同じ画像を貼る。ネコの画像 <code>cat.png</code> から試そう。",
+          "Paste the same image into each detected face box. Start with the <code>cat.png</code> example.")
         +'<div class="vision-tutorial-results">'
         +result({"output":"reitaku.jpg","summary":""},("元の写真","Original photo"))
-        +result(remix["emoji"],("絵文字に差し替え","After adding the emoji"))+'</div>'
+        +result(remix["remix-cat"],("ネコに差し替え","After adding the cat"))+'</div>'
         +p("次のファイルを同じフォルダに置く。",
            "Put these files in the same folder.")
         +'<div class="lesson-links">'
         +download("replace_faces.py","replace_faces.py をダウンロード","Download replace_faces.py")
-        +image_download(bi, "reitaku.jpg")+image_download(bi, "smile.png")
+        +image_download(bi, "reitaku.jpg")+image_download(bi, "cat.png")
         +download("yunet.onnx","YuNetモデルをダウンロード","Download the YuNet model")+'</div>'
         +c.code_html('python3 -m pip install "opencv-python>=4.8,<5"',language="shell")
         +c.code_html(vision_exercises.REPLACE_FACES)
@@ -164,7 +181,7 @@ def build(folder, c, version, release, detect, draw, runs, exercise_results, yol
            "Give <code>output</code> a new filename to keep the previous result.")
         +image_download(bi, "face.jpg")
         +c.code_html('sticker_file = "face.jpg"')
-        +result(remix["portrait"],("同じ顔に差し替え","After pasting the same portrait")))
+        +result(remix["remix-portrait"],("同じ顔に差し替え","After pasting the same portrait")))
 
     add("video", "動画で顔を探す", "Find faces in a video",
         p("授業で使った動画の冒頭7秒。1コマずつ読んで、写真と同じYuNetで顔の位置を探す。",
@@ -191,7 +208,7 @@ def build(folder, c, version, release, detect, draw, runs, exercise_results, yol
     groups = (
         ("start", "はじめに", "Start here", ("setup", "first-run", "swap")),
         ("inspect", "設定と結果", "Tune and inspect", ("tune", "coordinates")),
-        ("media", "画像加工と動画", "Image edits and video", ("face-remix", "edges", "video")),
+        ("media", "画像加工と動画", "Image edits and video", ("face-blur", "face-remix", "edges", "video")),
         ("alternative", "別のライブラリ", "Alternative library", ("yolo-face",)),
     )
     labels = {key: (ja, en) for key, ja, en, _ in sections}

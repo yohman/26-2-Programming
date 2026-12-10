@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from textwrap import indent
 
 from vision_library import LIBRARIES
 
@@ -88,59 +89,73 @@ gamma = 0.55
 brighter = exposure.adjust_gamma(image, gamma)
 io.imsave(folder / "brighter.png", brighter)'''
 
+BLUR_PIXELS = '''# 顔の枠の中を切り出す
+face = image[y1:y2, x1:x2]
+
+# ぼかして元の場所に戻す
+image[y1:y2, x1:x2] = cv2.GaussianBlur(face, (0, 0), strength)'''
+
 REMIX_PIXELS = '''# 差し替え画像を顔の枠と同じサイズにする
 patch = cv2.resize(sticker, (x2 - x1, y2 - y1))
 
 # 枠の内側の画素を差し替える
 image[y1:y2, x1:x2] = patch'''
 
-REPLACE_FACES = '''from pathlib import Path
+EDIT_INPUT = '''from pathlib import Path
 
 import cv2
 
 folder = Path(__file__).resolve().parent
 photo = "reitaku.jpg"
-sticker_file = "smile.png"
-output = "remix.jpg"
+'''
 
-# 元の写真と、全員に使う画像を読み込む
+EDIT_IMAGE = '''# 元の写真を読み込む
 image = cv2.imread(str(folder / photo))
 if image is None:
     raise FileNotFoundError(folder / photo)
+'''
 
-sticker = cv2.imread(str(folder / sticker_file))
-if sticker is None:
-    raise FileNotFoundError(folder / sticker_file)
-
-# 元の写真から顔の枠を検出する
+EDIT_BOXES = '''# YuNetで元の写真から顔の枠を検出する
 height, width = image.shape[:2]
 model = str(folder / "yunet.onnx")
 detector = cv2.FaceDetectorYN.create(model, "", (width, height), 0.5)
 _, faces = detector.detect(image)
 
-# 顔の枠ごとに、同じ画像を貼る
-replaced = 0
+edited = 0
 if faces is not None:
-    for face in faces:
-        x, y, w, h = face[:4].astype(int)
+    for row in faces:
+        x, y, w, h = row[:4].astype(int)
 
         # 写真からはみ出す枠は端で切る
         x1, y1 = max(0, x), max(0, y)
         x2, y2 = min(width, x + w), min(height, y + h)
         if x1 >= x2 or y1 >= y2:
             continue
+'''
 
-''' + "\n".join("        " + line if line else "" for line in REMIX_PIXELS.splitlines()) + '''
-        replaced += 1
 
-# 元の写真とは別のファイルに保存する
-cv2.imwrite(str(folder / output), image)
-print(f"Replaced faces: {replaced}")'''
+def edit_faces(settings, extra_input, pixels, action):
+    return (EDIT_INPUT + settings + "\n\n" + EDIT_IMAGE + extra_input + "\n" + EDIT_BOXES + "\n"
+            + indent(pixels, "        ") + '\n        edited += 1\n\n'
+            + '# 元の写真とは別のファイルに保存する\n'
+            + 'cv2.imwrite(str(folder / output), image)\n'
+            + f'print(f"{action} face boxes: {{edited}}")')
+
+
+BLUR_FACES = edit_faces('strength = 12\noutput = "blur.jpg"', "", BLUR_PIXELS, "Blurred")
+REPLACE_FACES = edit_faces('sticker_file = "cat.png"\noutput = "remix.jpg"', '''
+# 全員に使う画像を読み込む
+sticker = cv2.imread(str(folder / sticker_file))
+if sticker is None:
+    raise FileNotFoundError(folder / sticker_file)
+''', REMIX_PIXELS, "Replaced")
 
 REMIX_CASES = {
-    "emoji": ("reitaku.jpg", "smile.png"),
-    "portrait": ("reitaku.jpg", "face.jpg"),
-    "single": ("astronaut.png", "smile.png"),
+    "blur-group": (BLUR_FACES, "reitaku.jpg", None, "blur.jpg"),
+    "blur-portrait": (BLUR_FACES, "astronaut.png", None, "blur.jpg"),
+    "remix-cat": (REPLACE_FACES, "reitaku.jpg", "cat.png", "remix.jpg"),
+    "remix-portrait": (REPLACE_FACES, "reitaku.jpg", "face.jpg", "remix.jpg"),
+    "remix-single-cat": (REPLACE_FACES, "astronaut.png", "cat.png", "remix.jpg"),
 }
 
 
@@ -149,16 +164,17 @@ def capture_remix(folder, model):
     with TemporaryDirectory() as directory:
         work = Path(directory)
         shutil.copyfile(model, work / "yunet.onnx")
-        for key, (photo, sticker) in REMIX_CASES.items():
-            for name in (photo, sticker):
-                shutil.copyfile(folder / name, work / name)
-            script = work / "replace_faces.py"
-            source = REPLACE_FACES.replace('photo = "reitaku.jpg"', f'photo = "{photo}"')
-            source = source.replace('sticker_file = "smile.png"', f'sticker_file = "{sticker}"')
+        for key, (code, photo, sticker, result_file) in REMIX_CASES.items():
+            shutil.copyfile(folder / photo, work / photo)
+            source = code.replace('photo = "reitaku.jpg"', f'photo = "{photo}"')
+            if sticker:
+                shutil.copyfile(folder / sticker, work / sticker)
+                source = source.replace('sticker_file = "cat.png"', f'sticker_file = "{sticker}"')
+            script = work / "edit_faces.py"
             script.write_text(source + "\n")
             run = subprocess.run([sys.executable, str(script)], check=True, capture_output=True, text=True)
-            output = f"remix-{key}.jpg"
-            shutil.copyfile(work / "remix.jpg", folder / output)
+            output = f"{key}.jpg"
+            shutil.copyfile(work / result_file, folder / output)
             results[key] = {"output": output, "summary": run.stdout.strip()}
     return results
 

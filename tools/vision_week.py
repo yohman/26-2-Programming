@@ -15,7 +15,7 @@ import vision_tutorial
 import vision_yolo
 
 
-DECK_VERSION = "20261210-yunet-lesson"
+DECK_VERSION = "20261210-face-blur"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
@@ -23,7 +23,7 @@ SLIDES = (
     "show-tell", "movie", "airport", "london", "brussels", "detroit", "three-questions", "match",
     "predict", "stages", "detect", "draw", "run-script", "run-notebook", "swap", "tune", "extend",
     "face-comparison", "image-projects",
-    "face-remix", "face-remix-code",
+    "face-blur", "face-remix", "face-remix-code",
     "challenge", "homework", "project", "project-checks", "video-code", "video-result",
 )
 SPEC = dict(title="From faces to boxes", title_ja="顔を見つけるPython",
@@ -359,11 +359,25 @@ def build(root, c):
                   ("画像の輪郭","Image edges"))+'</div>')
 
     remix = exercise_results["remix"]
+    slide("face-blur", "顔の枠の中だけぼかす", "Blur just the face boxes",
+          '<div class="vision-split vision-results"><div>'
+          +p("YuNetで顔の位置を見つける。<code>for</code> で顔を1つずつぼかす。",
+             "Find the face boxes with YuNet. Blur one face at a time in a <code>for</code> loop.", "lesson-lead")
+          +c.code_html("strength = 12\n\n"+vision_exercises.BLUR_PIXELS)
+          +p("<code>strength</code> を大きくすると、ぼかしが強くなる。",
+             "Raise <code>strength</code> for a stronger blur.", "vision-note")
+          +lesson_links([("face-lab.html#face-blur","集合写真の結果と全コード","Group photo and full code")])
+          +'</div><div class="vision-picture-pair vision-remix-closeup">'
+          +visual("lab-yunet-portrait.jpg","Original astronaut with a face box",
+                  ("顔の枠", "Face box"), "lab-yunet-portrait.jpg")
+          +visual(remix["blur-portrait"]["output"],"Same astronaut with just the face box blurred",
+                  ("枠の中をぼかす", "Blurred face box"), remix["blur-portrait"]["output"])
+          +'</div></div>')
     group_photo = visual("reitaku.jpg", "Original Reitaku group photo", ("元の写真", "Original photo"), "reitaku.jpg")
     variants = []
     for key, label, alt in (
-        ("emoji", ("絵文字", "Emoji"), "Reitaku group photo with yellow smile stickers over detected faces"),
-        ("portrait", ("同じ顔", "Same portrait"), "Reitaku group photo with the astronaut portrait over detected faces"),
+        ("remix-cat", ("ネコ", "Cat"), "Reitaku group photo with cat stickers over detected faces"),
+        ("remix-portrait", ("同じ顔", "Same portrait"), "Reitaku group photo with the astronaut portrait over detected faces"),
     ):
         run = remix[key]
         count = run["summary"].split()[-1]
@@ -386,8 +400,8 @@ def build(root, c):
           +'</div><div class="vision-picture-pair vision-remix-closeup">'
           +visual("lab-yunet-portrait.jpg","Original astronaut with a face box",
                   ("顔の枠", "Face box"), "lab-yunet-portrait.jpg")
-          +visual(remix["single"]["output"],"Same astronaut with the face box replaced by a smile",
-                  ("差し替えた結果", "Replacement result"), remix["single"]["output"])
+          +visual(remix["remix-single-cat"]["output"],"Same astronaut with the face box replaced by a cat sticker",
+                  ("差し替えた結果", "Replacement result"), remix["remix-single-cat"]["output"])
           +'</div></div>')
 
     slide("predict", "Pythonでできる？", "Can we do this with Python?",
@@ -540,6 +554,7 @@ def build(root, c):
             '</div></div></main><script id="lesson-data" type="application/json">{}</script>'
             '</body></html>\n')
     c.write(folder/"face_demo.py",DETECT+'\n\n'+DRAW+'\n')
+    c.write(folder/"blur_faces.py",vision_exercises.BLUR_FACES+"\n")
     c.write(folder/"replace_faces.py",vision_exercises.REPLACE_FACES+"\n")
     build_materials(root, folder, c, header, results)
     vision_tutorial.build(folder, c, DECK_VERSION, RELEASE, DETECT, DRAW, results, exercise_results, yolo_face, yunet_group, video_code)

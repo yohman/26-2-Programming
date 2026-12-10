@@ -45,6 +45,46 @@ result.save(filename=str(folder / "faces-yolo.jpg"),
             labels=False, conf=False)"""
 
 
+LABEL_SAVE = '''# 枠にクラス名とスコアを表示して保存
+result.save(
+    filename=str(folder / "people-labels.jpg"),
+    labels=True,
+    conf=True,
+)'''
+
+LABEL_CODE = '''from pathlib import Path
+
+from ultralytics import YOLO
+
+folder = Path(__file__).resolve().parent
+model = YOLO(str(folder / "yolo11n.pt"))
+
+# 画像に写っている人物だけを検出する
+result = model.predict(
+    str(folder / "astronaut.png"),
+    classes=[0], conf=0.25, device="cpu", verbose=False,
+)[0]
+
+''' + LABEL_SAVE
+
+
+def capture_labels(folder, weights):
+    """Save the real labeled output and the text on its boxes."""
+    with TemporaryDirectory() as name:
+        work = Path(name)
+        shutil.copyfile(folder / "astronaut.png", work / "astronaut.png")
+        shutil.copyfile(weights, work / "yolo11n.pt")
+        script = str(work / "yolo_labels.py")
+        scope = {"__file__": script}
+        exec(compile(LABEL_CODE, script, "exec"), scope)
+        result = scope["result"]
+        labels = [f"{result.names[int(box.cls.item())]} {box.conf.item():.2f}" for box in result.boxes]
+        output = "people-labels.jpg"
+        shutil.copyfile(work / output, folder / output)
+    data = {"output": output, "summary": " · ".join(labels)}
+    (folder / "yolo-labels-results.json").write_text(json.dumps(data, indent=2) + "\n")
+
+
 def capture_face(folder, weights):
     """Capture the face-specific comparison output."""
     with TemporaryDirectory() as name:
@@ -83,7 +123,9 @@ if __name__ == "__main__":
     folder = Path(__file__).resolve().parents[1] / "weeks/week-11"
     if len(sys.argv) == 3 and sys.argv[1] == "--face":
         capture_face(folder, Path(sys.argv[2]))
+    elif len(sys.argv) == 3 and sys.argv[1] == "--labels":
+        capture_labels(folder, Path(sys.argv[2]))
     elif len(sys.argv) == 2:
         capture(folder, Path(sys.argv[1]))
     else:
-        raise SystemExit("Usage: python tools/vision_yolo.py [--face] MODEL_FILE")
+        raise SystemExit("Usage: python tools/vision_yolo.py [--face|--labels] MODEL_FILE")

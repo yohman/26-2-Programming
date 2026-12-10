@@ -16,13 +16,13 @@ import vision_yolo
 
 
 DECK_VERSION = "20261210-face-blur"
-LECTURE_VERSION = "20261210-project-transition"
+LECTURE_VERSION = "20261210-yolo-labels"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
 SLIDES = (
     "show-tell", "movie", "airport", "london", "brussels", "detroit", "three-questions", "match",
-    "predict", "stages", "detect", "draw", "run-script", "swap", "face-comparison", "tune", "extend",
+    "predict", "stages", "detect", "draw", "run-script", "swap", "face-comparison", "yolo-labels", "tune", "extend",
     "face-blur", "face-remix", "face-remix-code", "image-projects", "video-result", "video-code",
     "run-notebook", "challenge", "homework", "project-intro", "project", "project-checks",
 )
@@ -192,6 +192,7 @@ def build(root, c):
     exercise_results = json.loads((folder / "vision-exercises.json").read_text())
     yolo_results = json.loads((folder / "yolo-results.json").read_text())
     yolo_face = json.loads((folder / "yolo-face-results.json").read_text())
+    yolo_labels = json.loads((folder / "yolo-labels-results.json").read_text())
     bi, p = c.bi, c.p
     slides = {}
 
@@ -339,6 +340,17 @@ def build(root, c):
                        "We’ll code with OpenCV YuNet. Choose a model trained for the thing you want to find.", "vision-note")
           +lesson_links([("face-lab.html#yolo-face","YOLOの顔検出コード（任意）","Optional YOLO face example")]),
           "vision-comparison")
+
+    slide("yolo-labels", "YOLOの枠に名前とスコアを出す", "Show names and scores on YOLO boxes",
+          '<div class="vision-split vision-results"><div>'
+          +p("<code>labels=True</code> で「何を検出したか」、<code>conf=True</code> でそのスコアも表示する。",
+             "<code>labels=True</code> shows the object class. <code>conf=True</code> adds its confidence score.", "lesson-lead")
+          +c.code_html(vision_yolo.LABEL_SAVE)
+          +p("<code>person</code> は人物クラス。数字は、この枠の検出スコア。",
+             "<code>person</code> is the object class. The number is the confidence for this box.", "vision-note")
+          +lesson_links([("face-lab.html#yolo-labels","全コードとモデル","Full code and model")])+'</div>'
+          +visual(yolo_labels["output"],"YOLO person box with the model’s confidence shown in its label",
+                  (yolo_labels["summary"],yolo_labels["summary"]),yolo_labels["output"])+'</div>')
 
     def switcher(items):
         controls, panels = [], []
@@ -561,7 +573,8 @@ def build(root, c):
     c.write(folder/"blur_faces.py",vision_exercises.BLUR_FACES+"\n")
     c.write(folder/"replace_faces.py",vision_exercises.REPLACE_FACES+"\n")
     build_materials(root, folder, c, header, results)
-    vision_tutorial.build(folder, c, DECK_VERSION, RELEASE, DETECT, DRAW, results, exercise_results, yolo_face, yunet_group, video_code)
+    c.write(folder/"yolo_labels.py",vision_yolo.LABEL_CODE+"\n")
+    vision_tutorial.build(folder, c, LECTURE_VERSION, RELEASE, DETECT, DRAW, results, exercise_results, yolo_face, yolo_labels, yunet_group, video_code)
     vision_gallery.build(folder, c, DECK_VERSION, RELEASE)
 
 

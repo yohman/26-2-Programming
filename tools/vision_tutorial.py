@@ -26,7 +26,7 @@ def video_player(bi):
     )
 
 
-def build(folder, c, version, release, detect, draw, runs, exercise_results, yolo_face, yunet_group, video_code):
+def build(folder, c, version, release, detect, draw, runs, exercise_results, yolo_face, yolo_labels, yunet_group, video_code):
     bi, p = c.bi, c.p
     sections = []
 
@@ -132,6 +132,24 @@ def build(folder, c, version, release, detect, draw, runs, exercise_results, yol
         +result(yunet_group,("OpenCV YuNet · score 0.50","OpenCV YuNet · score 0.50"))+'</div>'
         )
 
+    add("yolo-labels", "YOLOの枠に名前とスコアを出す", "Label YOLO detections with names and scores",
+        p("YOLO11nで写真の人物を探す。枠に <code>person</code> と検出スコアを表示する。",
+          "Use YOLO11n to find a person in the photo and label the box with <code>person</code> and its confidence.")
+        +result(yolo_labels,("ラベル付きの実行結果","Actual labeled output"))
+        +p("スクリプト・画像・モデルを同じフォルダに置く。",
+           "Put the script, image, and model in the same folder.")
+        +'<div class="vision-file-links">'
+        +download("yolo_labels.py","yolo_labels.py をダウンロード","Download yolo_labels.py")
+        +image_download(bi, "astronaut.png")
+        +download(vision_yolo.MODEL,"YOLO11nモデルをダウンロード","Download the YOLO11n model","yolo11n.pt")+'</div>'
+        +c.code_html("python3 -m pip install ultralytics",language="shell")
+        +c.code_html(vision_yolo.LABEL_CODE)
+        +run_script("yolo_labels.py")
+        +explain("<code>people-labels.jpg</code> を開く。<code>classes=[0]</code> が人物を選ぶ。"
+                 "<code>conf=False</code> にすると、枠とクラス名だけを表示する。",
+                 "Open <code>people-labels.jpg</code>. <code>classes=[0]</code> selects people. "
+                 "Set <code>conf=False</code> to keep the box and class name without the score."))
+
     edges = vision_exercises.PROJECTS["edges"]
     add("edges", *edges["title"], p(*edges["caption"]) + script_start("edges.py")
         +c.code_html(edges["code"])+run_script("edges.py")
@@ -209,7 +227,7 @@ def build(folder, c, version, release, detect, draw, runs, exercise_results, yol
         ("start", "はじめに", "Start here", ("setup", "first-run", "swap")),
         ("inspect", "設定と結果", "Tune and inspect", ("tune", "coordinates")),
         ("media", "画像加工と動画", "Image edits and video", ("face-blur", "face-remix", "edges", "video")),
-        ("alternative", "別のライブラリ", "Alternative library", ("yolo-face",)),
+        ("alternative", "別のライブラリ", "Alternative library", ("yolo-face", "yolo-labels")),
     )
     labels = {key: (ja, en) for key, ja, en, _ in sections}
     labels.update({
@@ -217,6 +235,7 @@ def build(folder, c, version, release, detect, draw, runs, exercise_results, yol
         "tune": ("検出の設定", "Tune the detector"),
         "coordinates": ("枠の座標", "Box coordinates"),
         "yolo-face": ("YOLOの顔検出", "YOLO face detection"),
+        "yolo-labels": ("YOLOのラベルとスコア", "YOLO labels and scores"),
         "face-remix": ("顔を差し替える", "Replace faces"),
     })
 

@@ -29,7 +29,7 @@ JP: 授業のNotebookを仕上げ、ファイル名の先頭に下の名前を�
 - [Week 11 Lecture — From faces to boxes](weeks/week-11/lecture.html) {lecture}
 - [VS Code code lab](weeks/week-11/face-lab.html) {support}
 - [動画で顔を探す / Video face detection](weeks/week-11/face-lab.html#video) {support}
-- [実行例 / Worked examples](weeks/week-11/practice.ipynb) {fundamentals}
+- [実行例Notebook v2 / Worked examples v2](weeks/week-11/practice-v2.ipynb) {fundamentals}
 - [astronaut.png](weeks/week-11/astronaut.png) {notebook-asset}
 - [yunet.onnx](weeks/week-11/yunet.onnx) {notebook-asset}
 - [Challenge and files](weeks/week-11/challenge.html) {challenge}

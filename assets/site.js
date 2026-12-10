@@ -1122,7 +1122,7 @@ async function setupFileViewer() {
       setupPdfPaging(file, title, pageCount, initialPage);
       return;
     }
-    const previewFile = /^weeks\/week-11\/(?:practice|week-11-in-class-modules)\.ipynb$/.test(file)
+    const previewFile = /^weeks\/week-11\/(?:practice(?:-v2)?|week-11-in-class-modules)\.ipynb$/.test(file)
       ? 'weeks/week-11/practice-preview.ipynb'
       : file;
     const response = await fetch(previewFile, { cache:'no-cache' });

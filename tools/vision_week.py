@@ -21,6 +21,7 @@ LECTURE_VERSION = "20261210-project-results"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
+PRACTICE_NOTEBOOK = "practice-v2.ipynb"
 SLIDES = (
     "show-tell", "movie", "airport", "london", "brussels", "detroit", "three-questions", "match",
     "predict", "stages", "detect", "draw", "run-script", "swap", "face-comparison", "yolo-labels", "yolo-objects", "tune", "extend",
@@ -452,7 +453,7 @@ def build(root, c):
                      'On Windows use <code>python</code>. In a notebook use <code>%pip install "opencv-python&gt;=4.8,&lt;5"</code>.'))
           +lesson_links([("yunet.onnx","YuNetモデルをダウンロード","Download the YuNet model"),
                          ("face-lab.html#first-run","VS Codeで実行","Run it in VS Code"),
-                         ("practice.ipynb","Notebookで実行","Run it in a notebook")]))
+                         (PRACTICE_NOTEBOOK,"Notebook v2で実行","Run it in notebook v2")]))
     slide("draw", "緑の枠を描いて保存", "Draw green boxes and save",
           '<div class="vision-split vision-results"><div>'
           +p("前のスライドのコードに続けて書く。", "Add this below the code on the previous slide.", "vision-note")
@@ -480,12 +481,12 @@ def build(root, c):
           +'<div class="vision-markdown-example"><small>Markdown</small><strong>'
           +bi("問い　宇宙飛行士の顔は見つかる？", "Question · Can the detector find the astronaut’s face?")
           +'</strong></div>'
-          +p("Pythonセルに検出と描画のコードを書く。ファイル位置の行は <code>folder = Path.cwd()</code> に変える。",
-             "Put the detection and drawing code in Python cells. Use <code>folder = Path.cwd()</code> for the image folder.", "vision-note")
+          +p("コードには <code>astronaut.png</code> のようにファイル名だけを書く。",
+             "In the code, use just the filenames, such as <code>astronaut.png</code>.", "vision-note")
           +c.code_html(NOTEBOOK_DISPLAY)
           +p("<code>Run All</code> で実行。結果を見て、わかったことをMarkdownに書く。",
              "Use <code>Run All</code>, then add a Markdown cell explaining what you found.", "vision-note")
-          +lesson_links([("practice.ipynb","実行済みNotebookを見る","Open the executed notebook")])
+          +lesson_links([(PRACTICE_NOTEBOOK,"実行例Notebook v2を見る","Preview notebook v2")])
           +'</div>'+visual(detected,"Notebook output displaying the detected face",("Notebookの出力 · 1枠","Notebook output · 1 box"))+'</div>')
     slide("swap", "同じコードで集合写真を試す", "Run the same code on a group photo",
           '<div class="vision-split vision-results"><div>'
@@ -630,7 +631,7 @@ def build_materials(root, folder, c, header, results):
         ("astronaut.png","入力画像1","Input image 1"),
         ("reitaku.jpg","入力画像2（麗澤）","Input image 2 (Reitaku)"),
         ("detected-boxes.csv","配布済みの検出座標","Cached detection CSV"),
-        ("practice.ipynb","実行例Notebook","Worked-example notebook"),
+        (PRACTICE_NOTEBOOK,"実行例Notebook v2","Worked-example notebook v2"),
     ]
     version = CHALLENGE_VERSION
     hero = (
@@ -660,7 +661,7 @@ def build_materials(root, folder, c, header, results):
            "The materials below are examples for anyone who wants to try face detection.")
         +c.links([("starter-files.zip","練習ファイル一式をダウンロード","Download starter files"),
                   ("face-lab.html","VS Codeのコード例","VS Code code samples"),
-                  ("practice.ipynb","実行例Notebook","Worked-example notebook")],11,"challenge.html",arrows=False)
+                  (PRACTICE_NOTEBOOK,"実行例Notebook v2","Worked-example notebook v2")],11,"challenge.html",arrows=False)
         +'<details class="vision-reveal"><summary>'+bi("ファイルを個別にダウンロード","Download individual files")+'</summary>'
         +'<div class="lesson-links">'+''.join(vision_tutorial.image_download(bi, name) for name in image_files)+'</div>'
         +c.links([("yunet.onnx","YuNetモデルをダウンロード","Download the YuNet model"),
@@ -697,38 +698,28 @@ def build_materials(root, folder, c, header, results):
     stdout = io.StringIO()
     with contextlib.chdir(folder), contextlib.redirect_stdout(stdout):
         exec(FALLBACK,{})
-    detect_cell = c.codecell(DETECT.replace("Path(__file__).resolve().parent", "Path.cwd()"),
-                             results["orbit"]["summary"]+"\n", 1)
-    draw_cell = c.codecell(DRAW, count=2)
-    display_cell = c.codecell(NOTEBOOK_DISPLAY, count=3)
+    notebook_source = (folder/PRACTICE_NOTEBOOK).read_text()
+    clean_practice = json.loads(notebook_source)["cells"]
+    practice = [dict(cell) for cell in clean_practice]
+    detect_cell, draw_cell, display_cell, fallback_cell = (
+        cell for cell in practice
+        if cell["cell_type"] == "code" and "install" not in cell["metadata"].get("tags", [])
+    )
+    detect_cell.update(execution_count=1, outputs=[
+        dict(output_type="stream", name="stdout", text=results["orbit"]["summary"]+"\n"),
+    ])
+    draw_cell["execution_count"] = 2
     image = base64.b64encode((folder/results["orbit"]["output"]).read_bytes()).decode("ascii")
-    display_cell["outputs"] = [dict(output_type="display_data", metadata={},
-                                    data={"image/jpeg": image, "text/plain": "<IPython.display.Image object>"})]
-    for cell in (detect_cell, draw_cell, display_cell):
-        cell["metadata"]["tags"] = ["opencv"]
-    install_cell = c.codecell('%pip install "opencv-python>=4.8,<5"')
-    install_cell["metadata"]["tags"] = ["install"]
-    practice = [
-        c.mdcell('# 宇宙飛行士の顔は見つかる？ / Can we find the astronaut’s face?\n\n'
-                 '`astronaut.png` と `yunet.onnx` をNotebookと同じフォルダに置き、上から実行する。\n\n'
-                 'Put `astronaut.png` and `yunet.onnx` beside this notebook and run the cells in order.'),
-        install_cell,
-        c.mdcell("## 顔を探す / Detect faces\n画像を読み、顔の枠の数を数える。 / Load the image and count the face boxes."),
-        detect_cell,
-        c.mdcell("## 結果を表示 / Show the result\n元のカラー画像に緑の枠を描き、保存した画像を表示する。 / Draw the boxes on the color photo, then show the saved image."),
-        draw_cell,
-        display_cell,
-        c.mdcell("## わかったこと / Finding\n1つの枠が顔と重なった。この写真では顔を1つ見つけた。 / The one box overlaps the astronaut’s face."),
-        c.mdcell("## OpenCVが使えない場合 / Saved YuNet boxes\n`detected-boxes.csv` を同じフォルダに置く。 / Put the CSV beside the notebook."),
-        c.codecell(FALLBACK,stdout.getvalue(),4),
-    ]
-    clean_practice = [
-        dict(cell, outputs=[], execution_count=None) if cell["cell_type"] == "code" else cell
-        for cell in practice
-    ]
+    display_cell.update(execution_count=3, outputs=[
+        dict(output_type="display_data", metadata={},
+             data={"image/jpeg": image, "text/plain": "<IPython.display.Image object>"}),
+    ])
+    fallback_cell.update(execution_count=4, outputs=[
+        dict(output_type="stream", name="stdout", text=stdout.getvalue()),
+    ])
     c.notebook(folder/"practice-preview.ipynb",practice)
     for name in ("practice.ipynb","week-11-in-class-modules.ipynb"):
-        c.notebook(folder/name,clean_practice)
+        c.write(folder/name,notebook_source)
     challenge = [
         c.mdcell("# 自由制作レポート / Open-ended Python report\n\n"
                  "## 目的 / Purpose\n何を作りたい？ 何を調べたい？ / What would you like to build or find out?"),
@@ -768,7 +759,7 @@ def update_agenda(root,c):
 - [Week 11 Lecture — From faces to boxes](weeks/week-11/lecture.html) {lecture}
 - [VS Code code lab](weeks/week-11/face-lab.html) {support}
 - [動画で顔を探す / Video face detection](weeks/week-11/face-lab.html#video) {support}
-- [実行例 / Worked examples](weeks/week-11/practice.ipynb) {fundamentals}
+- [実行例Notebook v2 / Worked examples v2](weeks/week-11/practice-v2.ipynb) {fundamentals}
 - [astronaut.png](weeks/week-11/astronaut.png) {notebook-asset}
 - [yunet.onnx](weeks/week-11/yunet.onnx) {notebook-asset}
 - [Challenge and files](weeks/week-11/challenge.html) {challenge}

@@ -653,6 +653,7 @@ def build(root, c):
 
 def build_materials(root, folder, c, header, results):
     bi, p = c.bi, c.p
+    image_files = ("astronaut.png", "reitaku.jpg")
     resources = [
         ("face-lab.html","VS Codeの手順と実行例","VS Code walkthrough and examples"),
         ("starter-files.zip","練習ファイル一式","Starter pack"),
@@ -673,7 +674,10 @@ def build_materials(root, folder, c, header, results):
     body += f'<h2>{bi("Notebookを始める","Start your notebook")}</h2>'+p(*NOTEBOOK_SETUP)
     body += p('Markdownで「目的」と「わかったこと」、Pythonセルで検出コードと結果。<code>Run All</code> を押して保存する。',
               'Use Markdown for your purpose and finding, and Python cells for code and output. Run all cells and save.')
-    body += c.links(resources+[("last-year.html","2025年の学生作品を見る","See student work from 2025")],11,"challenge.html")
+    body += '<div class="lesson-links">'+''.join(
+        vision_tutorial.image_download(bi, filename) for filename in image_files
+    )+'</div>'
+    body += c.links([item for item in resources if item[0] not in image_files]+[("last-year.html","2025年の学生作品を見る","See student work from 2025")],11,"challenge.html")
     body += '<details class="vision-reveal" id="saved-boxes"><summary>'+bi("OpenCVが動かない場合","If OpenCV is unavailable")+'</summary>'
     body += p("配布の写真で「大きな顔の枠はいくつ？」などの問いを立てる。<code>detected-boxes.csv</code> を使い、結果に「保存済み座標」と記す。",
               'Ask a question about the sample photo, such as “How many large face boxes are there?” Use <code>detected-boxes.csv</code> and label your results as saved detections.')

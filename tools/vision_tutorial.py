@@ -12,6 +12,12 @@ def code_assets(version):
             f'<script src="../../assets/course-decks.js?v={version}" defer></script>')
 
 
+def image_download(bi, filename):
+    url = filename + "?v=clean-profile" if filename == "astronaut.png" else filename
+    return (f'<a href="{url}" download="{filename}">'
+            +bi(f"{filename} をダウンロード", f"Download {filename}")+' ↓</a>')
+
+
 def video_player(bi):
     return (
         '<video class="vision-video" controls playsinline preload="none" width="960" height="540" '
@@ -44,7 +50,7 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
         return (
             p(f'<code>{filename}</code> を作り、同じフォルダに <code>astronaut.png</code> を保存。',
               f'Create <code>{filename}</code> and save <code>astronaut.png</code> beside it.')
-            +asset("astronaut.png?v=clean-profile", "サンプル画像を開く", "Open sample portrait")
+            +image_download(bi, "astronaut.png")
         )
 
     def run_script(filename):
@@ -60,7 +66,8 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
                   "Save <code>astronaut.png</code> in the folder and create a new file called <code>face_demo.py</code>."),
                  ("<strong>Terminal → New Terminal</strong> で次のコマンドを実行。",
                   "Choose <strong>Terminal → New Terminal</strong> and run the command below."),
-             ])+asset("astronaut.png?v=clean-profile","サンプル画像を開く","Open sample portrait")+'</div>'
+             ])+'<div class="lesson-links">'+image_download(bi, "astronaut.png")
+             +image_download(bi, "reitaku.jpg")+'</div></div>'
              +'<pre class="vision-file-tree" data-no-copy>face-lab/\n├── astronaut.png\n└── face_demo.py</pre></div>'
              +p("Mac", "Mac")+c.code_html('python3 -m pip install "opencv-python<5"',language="shell")
              +p("Windows", "Windows")+c.code_html('python -m pip install "opencv-python<5"',language="shell")
@@ -81,7 +88,7 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
     add("swap","別の画像を試す","Swap the input photo",
         p("集合写真を同じフォルダに <code>reitaku.jpg</code> として保存。次の1行を変えて再実行。",
           "Save the group photo beside the script as <code>reitaku.jpg</code>. Replace this one line and run again.")
-        +asset("reitaku.jpg","集合写真を開く","Open group photo")
+        +image_download(bi, "reitaku.jpg")
         +c.code_html('photo = "reitaku.jpg"')
         +result(runs["group"],("集合写真での出力","Group photo result"))
         +explain("同じ名前の <code>result.jpg</code> が更新される。前の画像を残すなら、保存名を変える。",
@@ -143,12 +150,12 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
             +result(outputs["group"],("集合写真","Group photo"))+'</div>'
             +explain("集合写真の結果は、入力ファイル名を <code>reitaku.jpg</code> に変更して実行。",
                      "To reproduce the group result, save <code>reitaku.jpg</code> beside your script and use it as the input.")
-            +asset("reitaku.jpg", "集合写真を開く", "Open group photo")
+            +image_download(bi, "reitaku.jpg")
             +comparison)
 
     yolo_setup = (p("<code>people.py</code>、<code>reitaku.jpg</code>、<code>yolo11n.pt</code> を同じフォルダに置く。",
                     "Save <code>people.py</code>, <code>reitaku.jpg</code>, and <code>yolo11n.pt</code> in the same folder.")
-                  +asset("reitaku.jpg","集合写真を開く","Open group photo")+' · '
+                  +image_download(bi, "reitaku.jpg")+' · '
                   +asset(vision_yolo.MODEL,"YOLO11nモデル","YOLO11n model")
                   +c.code_html('python3 -m pip install ultralytics',language="shell")
                   +explain("標準モデルで <code>classes=[0]</code> は人物。顔の枠が必要なら顔専用のモデルを使う。",
@@ -166,7 +173,7 @@ def build(folder, c, version, release, detect, draw, runs, examples, exercise_re
     add("yolo-face","YOLOで顔を探す","Find faces with YOLO",
         p("<code>faces.py</code>、<code>reitaku.jpg</code>、<code>yolo-face.onnx</code> を同じフォルダに置く。",
           "Keep <code>faces.py</code>, <code>reitaku.jpg</code>, and <code>yolo-face.onnx</code> in the same folder.")
-        +asset("reitaku.jpg","集合写真を開く","Open group photo")+' · '
+        +image_download(bi, "reitaku.jpg")+' · '
         +asset(vision_yolo.FACE_MODEL,"顔検出モデルを開く","Open the face model")
         +explain("モデルを <code>yolo-face.onnx</code> として保存する。",
                  "Save the model as <code>yolo-face.onnx</code>.")

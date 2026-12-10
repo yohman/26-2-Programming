@@ -44,7 +44,7 @@ BOXES=[dict(x=40,y=30,w=80,h=90),dict(x=180,y=50,w=60,h=70),dict(x=320,y=25,w=10
 def bi(ja,en): return f'<span class="ja">{ja}</span><span class="en">{en}</span>'
 def p(ja,en,cls=''): return f'<p class="{cls}">{bi(ja,en)}</p>'
 def list_html(items): return '<ul>'+''.join('<li>'+bi(*i)+'</li>' for i in items)+'</ul>'
-def links(items,week=None,return_page='challenge.html'):
+def links(items,week=None,return_page='challenge.html',*,arrows=True):
     rendered=[]
     for u,j,e in items:
         if week is not None and re.search(r'\.(ipynb|csv|json)$',u):
@@ -52,7 +52,7 @@ def links(items,week=None,return_page='challenge.html'):
             preview='../../viewer.html?'+urlencode(dict(file=file,title=j+' / '+e,**{'return':f'weeks/week-{week:02}/'+return_page}))
             rendered.append('<div class="lesson-file"><span>'+bi(j,e)+'</span><a href="'+html.escape(preview,quote=True)+'">'+bi('プレビュー','Preview')+'</a><a href="'+html.escape(u,quote=True)+'" download>'+bi('ダウンロード','Download')+'</a></div>')
         else:
-            rendered.append(f'<a href="{u}"'+(' download' if re.search(r'\.(ipynb|csv|py|zip)$',u) else '')+f'>{bi(j,e)} ↗</a>')
+            rendered.append(f'<a href="{u}"'+(' download' if re.search(r'\.(ipynb|csv|py|zip|onnx)$',u) else '')+f'>{bi(j,e)}'+(' ↗' if arrows else '')+'</a>')
     return '<div class="lesson-links">'+''.join(rendered)+'</div>'
 
 def slide(title,ja,en='',layout='plain',code=None,**kwargs):

@@ -10,8 +10,8 @@ title_ja: 顔を見つけるPython
 course_date: 2026-12-10
 homework_due: 2026-12-16T23:59:00+09:00
 course_time: 13:10–14:50
-overview: Run last week’s Python projects, compare detectors, start your own image-detection notebook, and watch YuNet detect faces in a video.
-overview_ja: 先週のPython作品を実行。検出器を比べ、自分のテーマで画像検出Notebookを作る。最後は動画のデモ。
+overview: Run last week’s Python projects, use OpenCV YuNet to start your image-detection notebook, and watch YuNet detect faces in a video.
+overview_ja: 先週のPython作品を実行。OpenCV YuNetで自分のテーマの画像検出Notebookを作る。最後は動画のデモ。
 
 homework_title: Image detection report
 homework_title_ja: 画像検出レポート

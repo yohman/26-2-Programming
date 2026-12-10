@@ -8,14 +8,12 @@ image = cv2.imread(str(folder / photo))
 if image is None:
     raise FileNotFoundError(folder / photo)
 
-gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-model = "haarcascade_frontalface_default.xml"
-detector = cv2.CascadeClassifier(
-    cv2.data.haarcascades + model
-)
-faces = detector.detectMultiScale(
-    gray, 1.1, 5, minSize=(20, 20)
-)
+height, width = image.shape[:2]
+model = folder / "yunet.onnx"
+score = 0.5
+detector = cv2.FaceDetectorYN.create(str(model), "", (width, height), score)
+_, matches = detector.detect(image)
+faces = [] if matches is None else matches[:, :4].astype(int)
 print(f"Face boxes in {photo}: {len(faces)}")
 
 for x, y, w, h in faces:

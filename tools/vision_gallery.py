@@ -68,7 +68,7 @@ def build(folder, c, version, release):
         +p("1枚の写真でわかるのは、その瞬間の目や顔の向きまで。居眠りかどうかは判断できない。",
            "A still image captures a moment of eye or head position. It cannot establish whether someone is asleep.")
         +'<a class="vision-source" href="https://github.com/nami9983/FACE/blob/main/FACE1.ipynb" target="_blank" rel="noopener">'
-        +bi("元のNotebookで色分けされた写真を見る","See the annotated photos in the original notebook")+' ↗</a></div></div></section>'
+        +bi("元のNotebookで色分けされた写真を見る","See the annotated photos in the original notebook")+'</a></div></div></section>'
     )
     head=c.page_head("Week 11 · Student work from 2025","course-pages.css","course-page.js",version)
     c.write(folder/"last-year.html",head+f'<link rel="stylesheet" href="vision.css?v={version}"></head>'

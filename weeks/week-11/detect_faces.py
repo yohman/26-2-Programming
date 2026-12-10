@@ -1,5 +1,5 @@
 """Still-image detection; no identity or attendance inference.
-Install OpenCV 4 first: python3 -m pip install "opencv-python<5"
+Install OpenCV 4 first: python3 -m pip install "opencv-python>=4.8,<5"
 Run: python3 detect_faces.py [path/to/image.jpg]
 """
 import csv
@@ -13,12 +13,10 @@ def detect(image_path):
     if image is None:
         raise FileNotFoundError(image_path)
     height, width = image.shape[:2]
-    image = cv2.resize(image, (1200, round(height * 1200 / width)))
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    classifier = cv2.CascadeClassifier(
-        cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-    faces = classifier.detectMultiScale(gray, scaleFactor=1.1,
-                                       minNeighbors=5, minSize=(20, 20))
+    model = Path(__file__).with_name("yunet.onnx")
+    detector = cv2.FaceDetectorYN.create(str(model), "", (width, height), 0.5)
+    _, matches = detector.detect(image)
+    faces = [] if matches is None else matches[:, :4].astype(int)
     return image, faces
 
 

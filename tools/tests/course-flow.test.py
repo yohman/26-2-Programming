@@ -13,7 +13,7 @@ def practice_folder(folder):
         return
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
-        for name in ("astronaut.png", "reitaku.jpg", "detected-boxes.csv"):
+        for name in ("astronaut.png", "reitaku.jpg", "detected-boxes.csv", "yunet.onnx"):
             (work/name).write_bytes((folder/name).read_bytes())
         yield work
 

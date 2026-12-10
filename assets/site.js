@@ -1119,7 +1119,10 @@ async function setupFileViewer() {
       setupPdfPaging(file, title, pageCount, initialPage);
       return;
     }
-    const response = await fetch(file, { cache:'no-cache' });
+    const previewFile = /^weeks\/week-11\/(?:practice|week-11-in-class-modules)\.ipynb$/.test(file)
+      ? 'weeks/week-11/practice-preview.ipynb'
+      : file;
+    const response = await fetch(previewFile, { cache:'no-cache' });
     if (!response.ok) throw new Error('File not found');
     const source = extension === 'csv' ? await csvResponseText(response) : await response.text();
     if (extension === 'py') {

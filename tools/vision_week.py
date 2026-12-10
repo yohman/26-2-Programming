@@ -674,12 +674,13 @@ def build_materials(root, folder, c, header, results):
                                     data={"image/jpeg": image, "text/plain": "<IPython.display.Image object>"})]
     for cell in (detect_cell, draw_cell, display_cell):
         cell["metadata"]["tags"] = ["opencv"]
+    install_cell = c.codecell('%pip install "opencv-python>=4.8,<5"')
+    install_cell["metadata"]["tags"] = ["install"]
     practice = [
         c.mdcell('# 宇宙飛行士の顔は見つかる？ / Can we find the astronaut’s face?\n\n'
-                 'セットアップ · 必要なら別のコードセルで `%pip install "opencv-python>=4.8,<5"` を実行。'
                  '`astronaut.png` と `yunet.onnx` をNotebookと同じフォルダに置き、上から実行する。\n\n'
-                 'Setup · If needed, run `%pip install "opencv-python>=4.8,<5"` in a code cell. '
                  'Put `astronaut.png` and `yunet.onnx` beside this notebook and run the cells in order.'),
+        install_cell,
         c.mdcell("## 顔を探す / Detect faces\n画像を読み、顔の枠の数を数える。 / Load the image and count the face boxes."),
         detect_cell,
         c.mdcell("## 結果を表示 / Show the result\n元のカラー画像に緑の枠を描き、保存した画像を表示する。 / Draw the boxes on the color photo, then show the saved image."),
@@ -689,8 +690,13 @@ def build_materials(root, folder, c, header, results):
         c.mdcell("## OpenCVが使えない場合 / Saved YuNet boxes\n`detected-boxes.csv` を同じフォルダに置く。 / Put the CSV beside the notebook."),
         c.codecell(FALLBACK,stdout.getvalue(),4),
     ]
+    clean_practice = [
+        dict(cell, outputs=[], execution_count=None) if cell["cell_type"] == "code" else cell
+        for cell in practice
+    ]
+    c.notebook(folder/"practice-preview.ipynb",practice)
     for name in ("practice.ipynb","week-11-in-class-modules.ipynb"):
-        c.notebook(folder/name,practice)
+        c.notebook(folder/name,clean_practice)
     challenge = [
         c.mdcell("# 画像検出レポート / Image detection report\n\n"
                  "## 目的 / Purpose\n誰のために何を見つけたい？ 画像名や出典は？ / Who is this for, and what do you want to find? Name the image and its source."),
@@ -698,7 +704,7 @@ def build_materials(root, folder, c, header, results):
         c.mdcell("## わかったこと / Finding\nどんな結果が出た？ 画像を見て、検出を確かめよう。 / What did you find? Inspect the image to check the detection."),
     ]
     c.notebook(folder/"challenge-starter.ipynb",challenge)
-    c.notebook(folder/"challenge-face-detection.ipynb",practice+challenge)
+    c.notebook(folder/"challenge-face-detection.ipynb",clean_practice+challenge)
     files = [name for name,_,_ in resources if not name.endswith((".zip", ".html"))]
     files += ["yunet.onnx","yunet-LICENSE.txt","demo-orbit.jpg","detected-faces.jpg"]
     with zipfile.ZipFile(folder/"starter-files.zip","w") as bundle:

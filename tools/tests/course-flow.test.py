@@ -23,12 +23,20 @@ cells_run=0
 for week in range(9,15):
     folder=ROOT/f'weeks/week-{week:02}'
     nb=json.loads((folder/'practice.ipynb').read_text())
+    if week == 11:
+        preview=json.loads((folder/'practice-preview.ipynb').read_text())
+        code_cells=[cell for cell in nb['cells'] if cell['cell_type']=='code']
+        assert code_cells[0]['source']=='%pip install "opencv-python>=4.8,<5"'
+        assert all(cell['outputs']==[] and cell['execution_count'] is None for cell in code_cells)
+        assert [cell['source'] for cell in nb['cells']]==[cell['source'] for cell in preview['cells']]
+        assert any('image/jpeg' in output.get('data', {}) for cell in preview['cells'] for output in cell.get('outputs', []))
+        nb=preview
     scope={}
     with practice_folder(folder) as work:
         for cell in nb['cells']:
             if cell['cell_type']!='code':continue
             tags = cell.get('metadata', {}).get('tags', [])
-            if 'opencv' in tags and not has_opencv:
+            if 'install' in tags or ('opencv' in tags and not has_opencv):
                 continue
             source=''.join(cell['source']);stream=io.StringIO()
             if 'interactive' in cell.get('metadata',{}).get('tags',[]):
@@ -58,6 +66,7 @@ for week in range(9,15):
     with zipfile.ZipFile(folder/'starter-files.zip') as pack:
         assert pack.testzip() is None
         assert all(name.startswith(f'week-{week:02}/') and '..' not in name for name in pack.namelist())
+        if week==11:assert pack.read('week-11/practice.ipynb')==(folder/'practice.ipynb').read_bytes()
         if week==10:
             assert set(pack.namelist())=={'week-10/'+n for n in ('cat.py','cats.py','tiny.py','spinner.py','dot.py','emoji.py','draw.py','train.py','route.py','rain.py','skyline.py','signal.py','launch.py')}
             for name in pack.namelist():

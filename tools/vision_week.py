@@ -17,14 +17,14 @@ import vision_yolo
 
 DECK_VERSION = "20261210-face-blur"
 CHALLENGE_VERSION = "20261210-open-project"
-LECTURE_VERSION = CHALLENGE_VERSION
+LECTURE_VERSION = "20261210-face-to-video"
 DATE = "2026-12-10"
 RELEASE = DATE + "T12:00:00+09:00"
 DUE = "2026-12-16"
 SLIDES = (
     "show-tell", "movie", "airport", "london", "brussels", "detroit", "three-questions", "match",
     "predict", "stages", "detect", "draw", "run-script", "swap", "face-comparison", "yolo-labels", "yolo-objects", "tune", "extend",
-    "face-blur", "face-remix", "face-remix-code", "image-projects", "video-result", "video-code",
+    "face-blur", "face-remix", "face-remix-code", "video-result", "video-code",
     "run-notebook", "challenge", "homework", "project-intro", "project", "project-checks",
 )
 SPEC = dict(title="From faces to boxes", title_ja="顔を見つけるPython",
@@ -385,14 +385,6 @@ def build(root, c):
             panels.append(f'<section data-vision-panel="{key}"{hidden}>{body}</section>')
         return ('<div data-vision-switch><div class="vision-controls">'+''.join(controls)
                 +'</div>'+''.join(panels)+'</div>')
-
-    edges = vision_exercises.PROJECTS["edges"]
-    slide("image-projects", "OpenCVで輪郭も取り出す", "Find edges with OpenCV",
-          '<div class="vision-library-layout"><div>'
-          +c.code_html(edges["code"])+p(*edges["caption"], "vision-note")
-          +lesson_links([("face-lab.html#edges","実行手順","Run this example")])+'</div>'
-          +visual(exercise_results["projects"]["edges"]["output"],"OpenCV Canny edge output",
-                  ("画像の輪郭","Image edges"))+'</div>')
 
     remix = exercise_results["remix"]
     slide("face-blur", "顔の枠の中だけぼかす", "Blur just the face boxes",

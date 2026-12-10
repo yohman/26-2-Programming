@@ -167,13 +167,6 @@ def build(folder, c, version, release, detect, draw, runs, exercise_results, yol
         +explain("<code>desk-labels.jpg</code> を開く。次は <code>conf=0.50</code> に変えて、消える枠を確かめよう。",
                  "Open <code>desk-labels.jpg</code>. Try <code>conf=0.50</code> and check which box disappears."))
 
-    edges = vision_exercises.PROJECTS["edges"]
-    add("edges", *edges["title"], p(*edges["caption"]) + script_start("edges.py")
-        +c.code_html(edges["code"])+run_script("edges.py")
-        +'<div class="vision-tutorial-results">'
-        +result({"output":"astronaut.png","summary":""},("入力画像","Input"))
-        +result(exercise_results["projects"]["edges"],("edges.png","edges.png"))+'</div>')
-
     remix = exercise_results["remix"]
     add("face-blur", "顔の枠の中をぼかす", "Blur faces",
         p("YuNetで見つけた枠を1つずつ切り出し、ぼかした画像を元の場所に戻す。",
@@ -243,7 +236,7 @@ def build(folder, c, version, release, detect, draw, runs, exercise_results, yol
     groups = (
         ("start", "はじめに", "Start here", ("setup", "first-run", "swap")),
         ("inspect", "設定と結果", "Tune and inspect", ("tune", "coordinates")),
-        ("media", "画像加工と動画", "Image edits and video", ("face-blur", "face-remix", "edges", "video")),
+        ("media", "画像加工と動画", "Image edits and video", ("face-blur", "face-remix", "video")),
         ("alternative", "別のライブラリ", "Alternative library", ("yolo-face", "yolo-labels", "yolo-objects")),
     )
     labels = {key: (ja, en) for key, ja, en, _ in sections}

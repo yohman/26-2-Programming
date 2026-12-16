@@ -20,13 +20,16 @@ def package(source, destination):
     example, after = data.split("</script>", 1)
     practice = json.loads(example)
     def structure(data):
-        return [(q["kind"], q["points"], len(q.get("items", [])),
+        return [(q["level"], q["kind"], q["points"], len(q.get("items", [])),
                  len(q.get("options", [])), bool(q.get("followUp"))) for q in data["questions"]]
 
     if paper["edition"] != "final" or structure(paper) != structure(practice):
         raise ValueError("The final paper must follow the practice form's question structure")
     payload = json.dumps(paper, ensure_ascii=False, indent=2).replace("<", r"\u003c")
     html = before + marker + payload + "</script>" + after
+    html, removed = re.subn(r'<script src="practice-grader\.js(?:\?[^"]*)?"></script>', '', html)
+    if removed != 1:
+        raise ValueError("Expected exactly one practice-only grader")
     css = (TEMPLATE / "exam.css").read_text(encoding="utf-8")
     js = (TEMPLATE / "exam.js").read_text(encoding="utf-8")
     html, styles = re.subn(r'<link rel="stylesheet" href="exam\.css(?:\?[^"]*)?">',

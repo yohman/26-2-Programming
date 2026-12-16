@@ -106,3 +106,32 @@ label {display:block;color:var(--ink);font-size:.9rem;margin-bottom:.35rem}
 .choices + .answer {margin-top:1.15rem}
 @container (max-width:655px) {.snippets {grid-template-columns:minmax(0,1fr)}}
 @container (max-width:415px) {.options {grid-template-columns:minmax(0,1fr)}}
+
+/* Practice feedback */
+.group.continued {font-size:.74rem;color:var(--muted);margin-bottom:.65rem}
+@media(min-width:761px) {
+  nav a.level-start:not(:first-child) {border-top:1px solid var(--line);margin-top:.28rem;padding-top:.4rem}
+}
+.grade {display:block;background:var(--blue);color:#fff;padding:.8rem 1.6rem;border-radius:4px;margin:0 0 2rem}
+.grade:hover {background:var(--ink)}
+.report {margin:0 0 2.5rem;scroll-margin-top:1rem}
+.score {display:flex;align-items:baseline;justify-content:space-between;margin:0;font-weight:500;font-size:1.12rem;gap:1rem}
+.score strong {font:600 clamp(1.65rem,4vw,2.8rem) var(--mono);color:var(--blue);letter-spacing:-.06em}
+.subscores {display:grid;grid-template-columns:repeat(5,1fr);margin:1.1rem 0;background:#f3f6f8;padding:1rem 0;text-align:center}
+.subscores b,.subscores small {display:block;font:500 .92rem/1.6 var(--mono)}
+.subscores small {color:var(--muted);font-size:.78rem}
+.review-item {border-top:1px solid var(--line);margin-top:1.4rem;padding-top:1.25rem}
+.review-item h4 {margin:0 0 .8rem;display:flex;justify-content:space-between;gap:.5rem}
+.review-item h4 span {font:500 1rem var(--mono);white-space:nowrap}
+.correction {margin-top:1rem}
+.correction dl {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.35rem 1rem;align-items:baseline;margin:.4rem 0}
+.correction dt,.field-label {font-size:.89rem;color:var(--muted)}
+.correction dd {white-space:pre-wrap;margin:0;overflow-wrap:anywhere;font:1rem/1.6 var(--mono);color:#984119}
+.correction dd:last-child {color:#086144}
+.correction p {overflow-wrap:anywhere}
+@media(max-width:460px) {
+  .subscores small {font-size:.68rem}
+  .subscores b {font-size:.78rem}
+  .correction dl {display:block}
+  .correction dd {margin:.2rem 0 .6rem}
+}

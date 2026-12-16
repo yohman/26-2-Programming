@@ -143,19 +143,19 @@ W[13]=dict(title='Let someone else run it',title_ja='自分が操作しなくて
  slide('次回は、一人で確かめる','最終作品とは別の20%チャレンジ。練習済みの形式で、読む・直す・確かめる・説明する。','Next week is a separate 20% individual challenge: read, modify, verify and explain in the practiced format.','exit')])
 
 W[14]=dict(title='Python basics exam',title_ja='Python 基礎試験',date='2027-01-14',due=None,
- aim=('print、計算、変数と型、if、for、while、関数。生成AIを使わず、一人で取り組む。','Work individually without AI on print, arithmetic, variables and types, if, for, while and functions.'),
- flow=('解答フォームの使い方を確認し、個人で10問に解答する。最後の10分で見直して提出。','Check the form, then answer 10 questions individually. Keep the last 10 minutes for review and submission.'),
- brief=('ここで試せるのは練習版です。本試験のフォームは授業中にUNIPAで配布します。','Try the practice form here. The exam form will be distributed in class through UNIPA.'),
- requirements=[('表示される値を予想し、変数の型を選ぶ。','Predict output and identify variable types.'),('条件やループを書き、関数の返り値を確認する。','Write conditions and loops and check what a function returns.'),('関数を一つ定義し、ループと関数の動きを説明する。','Write a function and explain a loop that calls a function.')],
+ aim=('print、計算、変数と型、if、for、while、関数、リスト。生成AIを使わず、一人で取り組む。','Work individually without AI on print, arithmetic, variables and types, if, for, while, functions and lists.'),
+ flow=('解答フォームの使い方を確認し、レベル1〜5の全10問に個人で解答する。最後の10分で見直して提出。','Check the form, then answer ten questions individually across Levels 1–5. Keep the last 10 minutes for review and submission.'),
+ brief=('練習版は各レベル2問です。最後に「採点する」を押すと点数と解説が表示されます。本試験のフォームは授業中にUNIPAで配布します。','Practice two questions per level. Select Grade my answers at the end to see your score and explanations. The exam form will be distributed in class through UNIPA.'),
+ requirements=[('表示される値を予想し、変数の型を選ぶ。','Predict output and identify variable types.'),('if、for、while の動きを追い、関数を定義する。','Trace conditions and loops and define a function.'),('リストの並べ替えや2次元リストを使ったコードを読み、出力を予想する。','Predict the output of code that sorts or indexes nested lists.')],
  homework=('本試験のフォームに氏名を入力し、解答を .ipynb で保存して授業中にUNIPAへ提出。最終作品とは別の20%です。','Enter your name on the exam form, save your answers as an .ipynb file and upload it to UNIPA in class. This exam is worth 20%, separate from your project.'),
  slides=[
  H('Python 基礎試験','全10問、20点。生成AIを使わず、一人で解答しよう。','10 questions, 20 points. Work individually without AI.'),
- slide('最終作品とは別の試験','print、計算、変数と型、if、for、while、関数。最終作品と基礎試験はそれぞれ成績の20%。','Print, arithmetic, variables and types, if, for, while and functions. The project and exam each count for 20%.','statement'),
- slide('まずは練習版で確認','1問入力して「解答を確認」へ。保存した .ipynb に解答が入っているか確認しよう。練習版の提出は不要。','Try a question, select Review answers, then check your saved .ipynb file. Do not submit the practice version.','plain',extra=links([('exam.html','練習版を開く','Open practice form')],arrows=False)),
+ slide('最終作品とは別の試験','print、計算、変数と型、if、for、while、関数、リスト。最終作品と基礎試験はそれぞれ成績の20%。','Print, arithmetic, variables and types, if, for, while, functions and lists. The project and exam each count for 20%.','statement'),
+ slide('まずは練習版で確認','練習版では、最後に「採点する」を押すと点数と解説が表示されます。間違えた問題を直してもう一度試そう。','Select Grade my answers at the end of practice. Read the feedback, revise your answers and try again.','plain',extra=links([('exam.html','練習版を開く','Open practice form')],arrows=False)),
  slide('使えるもの','自分の授業ノート・授業教材・Python公式ドキュメント・通常の構文補完は可。生成AIと他者との相談は本番の個人チャレンジでは使わない。事前練習も同じ条件。','Course notes/materials, official Python docs and ordinary syntax completion are allowed. No generative AI or collaboration in the individual challenge; practice under the same rules.','plain'),
  Q('形式練習：出力を予想','prices = [150, 320, 550] を <= 320 で選ぶと？','Which values from [150, 320, 550] satisfy <= 320?',('150と320。境界を含む。','150 and 320; the boundary is included.')),
  C('形式練習：修正を確かめる','本番の解答ではない。予算と同じ値を含める、いつもの境界確認。','This is practice, not an exam answer. Check an exactly affordable value.', 'def keep_prices(prices, budget):\n    kept = []\n    for price in prices:\n        if price <= budget:\n            kept.append(price)\n    return kept\n\nprint(keep_prices([150, 320, 550], 320))'),
- slide('各5点、合計20点','1〜3 読む　／　4〜6 書き直す　／　7〜8 確かめる　／　9〜10 作って説明する','1–3 Read · 4–6 Change · 7–8 Check · 9–10 Write and explain','comparison'),
+ slide('5レベル、合計20点','各レベル2問、4点。出力と計算から始め、条件・ループ、型・関数、リスト操作、2次元リストへ。','Two questions per level, four points each level. Start with output and arithmetic, then work up to loops, functions and nested lists.','comparison'),
  slide('見直しの時間を残す','番号を押すとその問題に戻れる。最後の10分は未解答の確認とファイルの提出に使おう。','Select a question number to revisit it. Use the last 10 minutes to check unanswered questions and submit your file.','path'),
  slide('本試験を始めよう','UNIPAから本試験のHTMLファイルをダウンロードし、ブラウザで開く。「本試験」の表示を確認しよう。','Download the exam HTML file from UNIPA. Open it in a browser and check that it says Final exam.','challenge'),
  slide('保存して、UNIPAへ','氏名を入力し「解答を保存」を押す。保存した .ipynb をUNIPAに提出してから、タブを閉じよう。','Enter your name and save your answers. Upload the .ipynb to UNIPA before closing the tab.','exit')])
@@ -237,7 +237,7 @@ EN_TITLES={
 9:['Three people, three budgets','The process you already know','def does not call the function','Pass the arguments','Slow down one call','print and return','What is stored in result?','A for inside a function','Count the work in one call','A for that calls a function','Trace the loop and function','How many comparisons?','Returning too early','An empty input still returns','A new local list each call','30 MIN / CHALLENGE','Explain three lines','Next: outside the cell'],
 12:['What did it see?','What changes when you click now?','Games have ordinary variables','One click calls one function','command=hit versus hit()','Do not freeze the event loop','Check rules without a window','Launch the game as a script','What if clicks start timers?','30 MIN / CHALLENGE','One working project feature','Before the winter break'],
 13:['Are all the files there?','Start with a fresh run','A small complete submission','One function, several entry points','Check a hit','Optional: the shooter','The tester uses only the README','What needs changing?','A small check you can explain','30 MIN / CHALLENGE','Final submission: January 13','Next week: individual understanding'],
-14:['Python basics exam','Separate from the final project','Try the form first','Permitted resources','Practice: predict the output','Practice: verify a repair','Four criteria, five points each','Use the time well','Begin the actual challenge','Save and submit']}
+14:['Python basics exam','Separate from the final project','Try the form first','Permitted resources','Practice: predict the output','Practice: verify a repair','Five levels, 20 points','Use the time well','Begin the actual challenge','Save and submit']}
 
 def write(path,text):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -377,7 +377,7 @@ def build_week(week,spec):
     if week==14:
         resources=[resources[0], '- [試験の手順 / Exam instructions](weeks/week-14/challenge.html) {homework}']
         sections=[('Lecture Flow',spec['flow']),
-                  ('In-Class Notebook',('練習版は提出不要です。[解答フォームを試す](weeks/week-14/exam.html)','No submission is needed for practice. [Try the exam form](weeks/week-14/exam.html)')),
+                  ('In-Class Notebook',('練習版では、最後に「採点する」を押すと点数と解説を確認できます。提出は不要です。[練習問題を開く](weeks/week-14/exam.html)','Grade your practice answers at the end for a score and feedback. No submission is needed. [Open practice test](weeks/week-14/exam.html)')),
                   ('In-Class Challenge',('本試験はUNIPAからHTMLファイルをダウンロードし、ブラウザで開いてください。','Download the final exam HTML file from UNIPA and open it in your browser.')),
                   ('Take-Home Assignment',spec['homework'])]
     text='---'+front+'---\n'

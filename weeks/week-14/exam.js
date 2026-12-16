@@ -1,9 +1,5 @@
 /* Also used offline. Student input stays in the tab until the student saves a notebook. */
 const PythonExam = (() => {
-  const groups = [
-    [0, '読む', 'Read'], [3, '書き直す', 'Change'],
-    [6, '確かめる', 'Check'], [8, '作って説明する', 'Write and explain']
-  ];
   const number = index => String(index + 1).padStart(2, '0');
   const pick = (value, lang) => typeof value === 'string' ? value : value[lang === 'ja' ? 0 : 1];
   const letters = 'ABCD';
@@ -25,9 +21,9 @@ const PythonExam = (() => {
     const cells = [md('# ' + t('Python 基礎試験', 'Python basics') + ' · ' + version +
       literal(name || t('練習用', 'Practice')))];
     paper.questions.forEach((q, i) => {
-      let text = '## ' + number(i) + '  ' + pick(q.topic, lang) + ' (' + q.points + t('点', ' pt') + ')\n\n' + pick(q.prompt, lang);
+      let text = '## Level ' + q.level + ' · ' + number(i) + '  ' + pick(q.topic, lang) + ' (' + q.points + t('点', ' pt') + ')\n\n' + pick(q.prompt, lang);
       if (q.code) text += '\n\n~~~python\n' + q.code + '\n~~~';
-      if (q.target) text += '\n\n**' + t('出力例', 'Target output') + '**' + literal(q.target);
+      if (q.target) text += '\n\n**' + (q.kind === 'code' ? t('戻り値の例','Example return value') : t('出力例', 'Target output')) + '**' + literal(q.target);
       fields(q).forEach((label, j) => {
         let value = answers[i][j];
         if (q.kind === 'choice' && j === 0 && value) {
@@ -48,7 +44,7 @@ const PythonExam = (() => {
     const preview = new URLSearchParams(location.search).has('p');
     const local = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
     const questions = paper.questions;
-    const key = 'python14-' + paper.edition + '-v2';
+    const key = 'python14-' + paper.edition + '-v3';
     const select = value => pick(value, document.documentElement.lang);
     const t = (ja, en) => select([ja, en]);
     function element(tag, parent, cls, content) {
@@ -72,10 +68,13 @@ const PythonExam = (() => {
       if (q.kind === 'choice' && j === 0 && !/^[ABCD]$/.test(val)) return '';
       return typeof val === 'string' ? val : '';
     }));
+    const review = trial && typeof PracticeGrader !== 'undefined'
+      ? PracticeGrader.setup({paper,answers,element,number}) : null;
     const student = $('student');
     student.value = draft.name || '';
     student.required = !trial;
-    function saveDraft() {
+    function saveDraft(event) {
+      if (event?.target !== student) review?.reset();
       $('notice').textContent = '';
       student.setCustomValidity('');
       try {
@@ -88,11 +87,11 @@ const PythonExam = (() => {
 
     function code(parent, value) {
       const node = element('code', parent);
-      for (const token of value.split(/("[^"\n]*"|\b(?:if|for|in|while|def|return|print|True|False|\d+(?:\.\d+)?)\b)/g)) {
+      for (const token of value.split(/("[^"\n]*"|\b(?:if|for|in|while|def|return|print|range|len|sort|append|True|False|\d+(?:\.\d+)?)\b)/g)) {
         if (!token) continue;
         if (/^"/.test(token)) element('span', node, 'str', token);
         else if (/^\d+(\.\d+)?$/.test(token)) element('span', node, 'num', token);
-        else if (/^(if|for|in|while|def|return|print|True|False)$/.test(token)) element('span', node, 'kw', token);
+        else if (/^(if|for|in|while|def|return|print|range|len|sort|append|True|False)$/.test(token)) element('span', node, 'kw', token);
         else node.append(token);
       }
     }
@@ -119,14 +118,16 @@ const PythonExam = (() => {
     }
     function question(q, i) {
       const id = 'q' + number(i);
+      const firstAtLevel = questions[i-1]?.level !== q.level;
       const link = element('a', $('index'));
+      if (firstAtLevel) link.classList.add('level-start');
       link.href = '#' + id;
       element('span', link, 'index-number', number(i));
       element('span', link, '', select(q.topic));
       const section = element('section', $('questions'), 'question');
       section.id = id;
-      const group = groups.find(g => g[0] === i);
-      if (group) element('p',section,'group', t(group[1],group[2]) + t('  /  5点','  /  5 pts'));
+      const level = element('p',section,'group', 'Level ' + q.level);
+      if (!firstAtLevel) level.classList.add('continued');
       const heading = element('h2', section);
       element('span', heading, 'number', number(i));
       heading.append(select(q.topic));
@@ -136,7 +137,7 @@ const PythonExam = (() => {
       if (q.code) code(element('pre', section), q.code);
       if (q.target) {
         const target = element('div',section,'target');
-        element('span',target,'',t('出力例','Target output'));
+        element('span',target,'',q.kind === 'code' ? t('戻り値の例','Example return value') : t('出力例','Target output'));
         element('code',target,'',q.target);
       }
       fields(q).forEach((label,j) => {
@@ -146,7 +147,7 @@ const PythonExam = (() => {
         }
         const line = element('div', section, q.items ? 'pair' : 'answer');
         const title = element('label', line, fields(q).length === 1 ? 'sr' : '');
-        if (q.items) code(title,label);
+        if (q.items && typeof label === 'string') code(title,label);
         else title.textContent = select(label);
         const multi = ['code','lines','explain'].includes(q.kind);
         const input = element(q.kind === 'types' ? 'select' : multi ? 'textarea' : 'input',line);
@@ -160,7 +161,7 @@ const PythonExam = (() => {
           input.autocapitalize = 'off';
           input.setAttribute('autocorrect', 'off');
           if (multi) input.rows = q.kind === 'code' ? 4 : 2;
-          input.placeholder = q.followUp ? t('i の値', 'Values of i') : q.items ? t('返り値','Return value') :
+          input.placeholder = j && q.followUp ? t('解答','Answer') : q.items ? t('解答','Answer') :
             ['code','line'].includes(q.kind) ? t('Python コード','Python code') :
             j ? t('自分の言葉で','In your own words') : t('出力','Output');
         }
@@ -207,9 +208,10 @@ const PythonExam = (() => {
       $('questions').replaceChildren();
       $('index').replaceChildren();
       questions.forEach(question);
+      review?.render();
       $('name-label').textContent = trial ? t('氏名（練習では任意）','Name (optional for practice)') : t('氏名','Full name');
       $('handoff').textContent = trial
-        ? t('これは練習です。保存したファイルの内容を確認しましょう。提出は不要です。','This is practice. Open your saved file to check it. No submission is needed.')
+        ? t('練習版の提出は不要です。必要なら解答を保存できます。','Save a copy if you like. No submission is needed for practice.')
         : t('解答ファイルを保存し、授業中にUNIPAへ提出してください。保存だけでは提出になりません。','Save your answers, then upload the file to UNIPA during class. Saving does not submit it.');
       $('notice').textContent = '';
       update();

@@ -9,18 +9,18 @@ title: Python basics exam
 title_ja: Python 基礎試験
 course_date: 2027-01-14
 course_time: 13:10–14:50
-overview: Work individually without AI on print, arithmetic, variables and types, if, for, while and functions.
-overview_ja: print、計算、変数と型、if、for、while、関数。生成AIを使わず、一人で取り組む。
+overview: Work individually without AI on print, arithmetic, variables and types, if, for, while, functions and lists.
+overview_ja: print、計算、変数と型、if、for、while、関数、リスト。生成AIを使わず、一人で取り組む。
 
 homework_title: Submit during class
 homework_title_ja: 授業内に提出
 ---
 ## Lecture Flow
-EN: Check the form, then answer 10 questions individually. Keep the last 10 minutes for review and submission.
-JP: 解答フォームの使い方を確認し、個人で10問に解答する。最後の10分で見直して提出。
+EN: Check the form, then answer ten questions individually across Levels 1–5. Keep the last 10 minutes for review and submission.
+JP: 解答フォームの使い方を確認し、レベル1〜5の全10問に個人で解答する。最後の10分で見直して提出。
 ## In-Class Notebook
-EN: No submission is needed for practice. [Try the exam form](weeks/week-14/exam.html)
-JP: 練習版は提出不要です。[解答フォームを試す](weeks/week-14/exam.html)
+EN: Grade your practice answers at the end for a score and feedback. No submission is needed. [Open practice test](weeks/week-14/exam.html)
+JP: 練習版では、最後に「採点する」を押すと点数と解説を確認できます。提出は不要です。[練習問題を開く](weeks/week-14/exam.html)
 ## In-Class Challenge
 EN: Download the final exam HTML file from UNIPA and open it in your browser.
 JP: 本試験はUNIPAからHTMLファイルをダウンロードし、ブラウザで開いてください。

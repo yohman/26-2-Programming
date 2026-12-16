@@ -142,23 +142,23 @@ W[13]=dict(title='Let someone else run it',title_ja='自分が操作しなくて
  slide('最終提出：1月13日（水）23:59','UNIPAへファイル提出。作品をクラスギャラリーで読めるよう、出力と説明を保存する。','Submit files to UNIPA. Save outputs and explanations for the class gallery.','deadline'),
  slide('次回は、一人で確かめる','最終作品とは別の20%チャレンジ。練習済みの形式で、読む・直す・確かめる・説明する。','Next week is a separate 20% individual challenge: read, modify, verify and explain in the practiced format.','exit')])
 
-W[14]=dict(title='Read, change, check, explain',title_ja='読んで、変えて、確かめて、説明する',date='2027-01-14',due=None,
- aim=('練習した形式で、Pythonの理解を個人で示す。','Demonstrate individual Python understanding in a familiar format.'),
- flow=('0–10：説明と動作確認、10–25：予想・読解、25–70：修正と変更、70–90：確認と説明、90–100：保存してUNIPAへ。','0–10 instructions/run check; 10–25 predict/read; 25–70 repair/modify; 70–90 verify/explain; 90–100 save and submit to UNIPA.'),
- brief=('このページとNotebookは形式練習用で、本番問題ではありません。本番はUNIPAで配布。新しい小さなデータを使い、既習のコードを読む・直す・確認する。','This page and notebook are format practice, not the actual exam. The exam comes through UNIPA, using a new small dataset and familiar reading, repair and checking tasks.'),
- requirements=[('コードを実行する前に、結果と理由を書く。','Write the output prediction and reason before running.'),('条件や関数の小さな変更を行い、動作を確認する。','Make and check a small change to a condition or function.'),('通常・境界の結果を確かめ、変更の理由を説明する。','Check normal/boundary results and explain the change.')],
- homework=('持ち帰り課題なし。本番の完成Notebookを授業中にUNIPAへ提出。独立した20%。1月13日提出の最終作品を再提出する必要はない。','No homework. Submit the completed actual challenge notebook to UNIPA during class. Worth a separate 20%; do not resubmit the project due January 13.'),
+W[14]=dict(title='Python basics exam',title_ja='Python 基礎試験',date='2027-01-14',due=None,
+ aim=('print、計算、変数と型、if、for、while、関数。生成AIを使わず、一人で取り組む。','Work individually without AI on print, arithmetic, variables and types, if, for, while and functions.'),
+ flow=('解答フォームの使い方を確認し、個人で10問に解答する。最後の10分で見直して提出。','Check the form, then answer 10 questions individually. Keep the last 10 minutes for review and submission.'),
+ brief=('ここで試せるのは練習版です。本試験のフォームは授業中にUNIPAで配布します。','Try the practice form here. The exam form will be distributed in class through UNIPA.'),
+ requirements=[('表示される値を予想し、変数の型を選ぶ。','Predict output and identify variable types.'),('条件やループを書き、関数の返り値を確認する。','Write conditions and loops and check what a function returns.'),('関数を一つ定義し、ループと関数の動きを説明する。','Write a function and explain a loop that calls a function.')],
+ homework=('本試験のフォームに氏名を入力し、解答を .ipynb で保存して授業中にUNIPAへ提出。最終作品とは別の20%です。','Enter your name on the exam form, save your answers as an .ipynb file and upload it to UNIPA in class. This exam is worth 20%, separate from your project.'),
  slides=[
- H('自分で、確かめる','見慣れた形式で、理解を示そう。','Show your understanding in a familiar format.'),
- slide('今日は、最終作品とは別','プロジェクト20%と、今日の個人チャレンジ20%は別。配布された本番Notebookを使う。','The project and today’s individual challenge are separate 20% components. Use the actual notebook distributed in class.','statement'),
- slide('まず、実行環境を確認','PythonのCellを一つ動かす。問題があればすぐ伝える。データは配布済みで、APIや追加パッケージは不要。','Run one Python cell and report a problem immediately. Data is supplied; no APIs or extra packages are needed.','plain'),
+ H('Python 基礎試験','全10問、20点。生成AIを使わず、一人で解答しよう。','10 questions, 20 points. Work individually without AI.'),
+ slide('最終作品とは別の試験','print、計算、変数と型、if、for、while、関数。最終作品と基礎試験はそれぞれ成績の20%。','Print, arithmetic, variables and types, if, for, while and functions. The project and exam each count for 20%.','statement'),
+ slide('まずは練習版で確認','1問入力して「解答を確認」へ。保存した .ipynb に解答が入っているか確認しよう。練習版の提出は不要。','Try a question, select Review answers, then check your saved .ipynb file. Do not submit the practice version.','plain',extra=links([('exam.html','練習版を開く','Open practice form')],arrows=False)),
  slide('使えるもの','自分の授業ノート・授業教材・Python公式ドキュメント・通常の構文補完は可。生成AIと他者との相談は本番の個人チャレンジでは使わない。事前練習も同じ条件。','Course notes/materials, official Python docs and ordinary syntax completion are allowed. No generative AI or collaboration in the individual challenge; practice under the same rules.','plain'),
  Q('形式練習：出力を予想','prices = [150, 320, 550] を <= 320 で選ぶと？','Which values from [150, 320, 550] satisfy <= 320?',('150と320。境界を含む。','150 and 320; the boundary is included.')),
  C('形式練習：修正を確かめる','本番の解答ではない。予算と同じ値を含める、いつもの境界確認。','This is practice, not an exam answer. Check an exactly affordable value.', 'def keep_prices(prices, budget):\n    kept = []\n    for price in prices:\n        if price <= budget:\n            kept.append(price)\n    return kept\n\nprint(keep_prices([150, 320, 550], 320))'),
- slide('4つの観点、各5点','読解・予想／修正・拡張／検証／説明。正しい出力と、その理由の両方を残す。','Reading/prediction, repair/extension, verification and explanation: five points each. Keep output and reasoning.','comparison'),
- slide('時間の使い方','予想15分→修正・変更45分→確認・説明20分→保存10分。全部が終わらなくても、途中の考えと実行結果を保存。','Predict 15 min → repair/change 45 → check/explain 20 → save 10. Save reasoning and outputs even if unfinished.','path'),
- slide('授業内の本番を始める','ここから先は、UNIPA配布の問題で個人作業。疑問は教員に聞く。','Continue individually in the UNIPA-distributed notebook. Direct questions to the instructor.','challenge'),
- slide('保存して提出','ファイル名と氏名を確認。出力・説明を保存し、NotebookをUNIPAへ提出。','Check filename/name, save outputs and explanations, and submit the notebook to UNIPA.','exit')])
+ slide('各5点、合計20点','1〜3 読む　／　4〜6 書き直す　／　7〜8 確かめる　／　9〜10 作って説明する','1–3 Read · 4–6 Change · 7–8 Check · 9–10 Write and explain','comparison'),
+ slide('見直しの時間を残す','番号を押すとその問題に戻れる。最後の10分は未解答の確認とファイルの提出に使おう。','Select a question number to revisit it. Use the last 10 minutes to check unanswered questions and submit your file.','path'),
+ slide('本試験を始めよう','UNIPAから本試験のHTMLファイルをダウンロードし、ブラウザで開く。「本試験」の表示を確認しよう。','Download the exam HTML file from UNIPA. Open it in a browser and check that it says Final exam.','challenge'),
+ slide('保存して、UNIPAへ','氏名を入力し「解答を保存」を押す。保存した .ipynb をUNIPAに提出してから、タブを閉じよう。','Enter your name and save your answers. Upload the .ipynb to UNIPA before closing the tab.','exit')])
 
 CLICK_MODEL='''"""Game rules without a window; usable on any Python installation."""
 def hit(score, seconds_left):
@@ -237,7 +237,7 @@ EN_TITLES={
 9:['Three people, three budgets','The process you already know','def does not call the function','Pass the arguments','Slow down one call','print and return','What is stored in result?','A for inside a function','Count the work in one call','A for that calls a function','Trace the loop and function','How many comparisons?','Returning too early','An empty input still returns','A new local list each call','30 MIN / CHALLENGE','Explain three lines','Next: outside the cell'],
 12:['What did it see?','What changes when you click now?','Games have ordinary variables','One click calls one function','command=hit versus hit()','Do not freeze the event loop','Check rules without a window','Launch the game as a script','What if clicks start timers?','30 MIN / CHALLENGE','One working project feature','Before the winter break'],
 13:['Are all the files there?','Start with a fresh run','A small complete submission','One function, several entry points','Check a hit','Optional: the shooter','The tester uses only the README','What needs changing?','A small check you can explain','30 MIN / CHALLENGE','Final submission: January 13','Next week: individual understanding'],
-14:['Check it yourself','Separate from the final project','Check your environment','Permitted resources','Practice: predict the output','Practice: verify a repair','Four criteria, five points each','Use the time well','Begin the actual challenge','Save and submit']}
+14:['Python basics exam','Separate from the final project','Try the form first','Permitted resources','Practice: predict the output','Practice: verify a repair','Four criteria, five points each','Use the time well','Begin the actual challenge','Save and submit']}
 
 def write(path,text):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -342,7 +342,13 @@ def build_week(week,spec):
     if spec['due']:
         body+=p(f'締切：{spec["due"]} 23:59 JST',f'Due: {spec["due"]}, 23:59 JST')
         body+=p('提出作品はクラスギャラリーへ。AIを使った場合は、一つの提案と、それを確かめて採用・修正・却下した理由を記す。','Submitted projects go to the class gallery. If using AI, record one suggestion and why you accepted, changed or rejected it after checking.')
-    if week==14:body=p(*spec['brief'])+'<h2>'+bi('形式練習','Format practice')+'</h2>'+list_html(spec['requirements'])+links(extras,week)+p(*spec['homework'])+p('本番：授業ノート・教材・Python公式文書・通常の構文補完は可。生成AI・他者との相談は不可。予想を実行前に書き、読解・変更・検証・説明を各5点で評価。','Actual challenge: notes/materials, official Python docs and ordinary completion allowed; no generative AI or collaboration. Predict before running. Reading, change, verification and explanation are five points each.')
+    if week==14:
+        challenge_kicker=('授業内試験 · 全10問','In-class exam · 10 questions')
+        body=(p(*spec['brief'])+links([('exam.html','練習版を開く','Open practice form')],arrows=False)
+              +'<h2>'+bi('試験範囲','Topics')+'</h2>'+p(*spec['aim'])+list_html(spec['requirements'])
+              +'<h2>'+bi('本試験','Exam day')+'</h2>'
+              +p('UNIPAから本試験のHTMLファイルをダウンロードしてブラウザで開く。授業ノート・教材・Python公式文書・通常の構文補完は可。生成AI・他の人との相談は不可。','Download the exam HTML file from UNIPA and open it in a browser. Course notes, materials, official Python documentation and ordinary completion are allowed. No AI or collaboration.')
+              +p(*spec['homework']))
     refs={11:('https://docs.opencv.org/4.x/db/d28/tutorial_cascade_classifier.html','OpenCV公式：Cascade Classifier','OpenCV documentation: Cascade Classifier'),12:('https://docs.python.org/3/library/tkinter.html','Python公式：Tkinterとイベントループ','Python documentation: Tkinter and its event loop')}
     if week in refs:
         url,ja,en=refs[week];body+='<footer class="reference">'+p('参考：<a href="'+url+'">'+ja+'</a>','Reference: <a href="'+url+'">'+en+'</a>')+'</footer>'
@@ -368,6 +374,12 @@ def build_week(week,spec):
         resources[-1]='- [制作の目安 / Project milestone](weeks/week-12/challenge.html#project-milestone) {homework}'
     if week in [10,11,12,13]:resources.append('- [Final Project Requirements](content/final-project.md) {support}')
     sections=[('Lecture Flow',spec['flow']),('In-Class Notebook',('スライドの短いコードを予想→実行→一つ修正。説明と結果が入った実行例Notebookを使う。','Predict, run and modify short slide examples using the worked-example notebook.')),('In-Class Challenge',(spec['brief'][0]+f' [手順とファイルを開く](weeks/week-{week:02}/challenge.html)。',spec['brief'][1]+f' [Open instructions and files](weeks/week-{week:02}/challenge.html).')),('Take-Home Assignment',spec['homework']),('Aha!',spec['aim']),('Takeaway',('自分で変え、結果を確かめ、理由を説明する。','Change it yourself, check the result and explain why.'))]
+    if week==14:
+        resources=[resources[0], '- [試験の手順 / Exam instructions](weeks/week-14/challenge.html) {homework}']
+        sections=[('Lecture Flow',spec['flow']),
+                  ('In-Class Notebook',('練習版は提出不要です。[解答フォームを試す](weeks/week-14/exam.html)','No submission is needed for practice. [Try the exam form](weeks/week-14/exam.html)')),
+                  ('In-Class Challenge',('本試験はUNIPAからHTMLファイルをダウンロードし、ブラウザで開いてください。','Download the final exam HTML file from UNIPA and open it in your browser.')),
+                  ('Take-Home Assignment',spec['homework'])]
     text='---'+front+'---\n'
     for name,(ja,en) in sections:text+=f'## {name}\nEN: {en}\nJP: {ja}\n'
     text+='## Resources\n'+'\n'.join(resources)+'\n'

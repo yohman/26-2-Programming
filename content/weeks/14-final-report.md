@@ -5,37 +5,28 @@ preview: true
 phase: MAKE
 practice_mix: Human 100% · AI 0%
 practice_mix_ja: 人 100% · AI 0%
-title: Read, change, check, explain
-title_ja: 読んで、変えて、確かめて、説明する
+title: Python basics exam
+title_ja: Python 基礎試験
 course_date: 2027-01-14
 course_time: 13:10–14:50
-overview: Demonstrate individual Python understanding in a familiar format.
-overview_ja: 練習した形式で、Pythonの理解を個人で示す。
+overview: Work individually without AI on print, arithmetic, variables and types, if, for, while and functions.
+overview_ja: print、計算、変数と型、if、for、while、関数。生成AIを使わず、一人で取り組む。
 
 homework_title: Submit during class
 homework_title_ja: 授業内に提出
 ---
 ## Lecture Flow
-EN: 0–10 instructions/run check; 10–25 predict/read; 25–70 repair/modify; 70–90 verify/explain; 90–100 save and submit to UNIPA.
-JP: 0–10：説明と動作確認、10–25：予想・読解、25–70：修正と変更、70–90：確認と説明、90–100：保存してUNIPAへ。
+EN: Check the form, then answer 10 questions individually. Keep the last 10 minutes for review and submission.
+JP: 解答フォームの使い方を確認し、個人で10問に解答する。最後の10分で見直して提出。
 ## In-Class Notebook
-EN: Predict, run and modify short slide examples using the worked-example notebook.
-JP: スライドの短いコードを予想→実行→一つ修正。説明と結果が入った実行例Notebookを使う。
+EN: No submission is needed for practice. [Try the exam form](weeks/week-14/exam.html)
+JP: 練習版は提出不要です。[解答フォームを試す](weeks/week-14/exam.html)
 ## In-Class Challenge
-EN: This page and notebook are format practice, not the actual exam. The exam comes through UNIPA, using a new small dataset and familiar reading, repair and checking tasks. [Open instructions and files](weeks/week-14/challenge.html).
-JP: このページとNotebookは形式練習用で、本番問題ではありません。本番はUNIPAで配布。新しい小さなデータを使い、既習のコードを読む・直す・確認する。 [手順とファイルを開く](weeks/week-14/challenge.html)。
+EN: Download the final exam HTML file from UNIPA and open it in your browser.
+JP: 本試験はUNIPAからHTMLファイルをダウンロードし、ブラウザで開いてください。
 ## Take-Home Assignment
-EN: No homework. Submit the completed actual challenge notebook to UNIPA during class. Worth a separate 20%; do not resubmit the project due January 13.
-JP: 持ち帰り課題なし。本番の完成Notebookを授業中にUNIPAへ提出。独立した20%。1月13日提出の最終作品を再提出する必要はない。
-## Aha!
-EN: Demonstrate individual Python understanding in a familiar format.
-JP: 練習した形式で、Pythonの理解を個人で示す。
-## Takeaway
-EN: Change it yourself, check the result and explain why.
-JP: 自分で変え、結果を確かめ、理由を説明する。
+EN: Enter your name on the exam form, save your answers as an .ipynb file and upload it to UNIPA in class. This exam is worth 20%, separate from your project.
+JP: 本試験のフォームに氏名を入力し、解答を .ipynb で保存して授業中にUNIPAへ提出。最終作品とは別の20%です。
 ## Resources
-- [Week 14 Lecture — Read, change, check, explain](weeks/week-14/lecture.html) {lecture}
-- [ミニ講義の実行例 / Worked Examples](weeks/week-14/practice.ipynb) {fundamentals}
-- [チャレンジ・スターター / Challenge Starter](weeks/week-14/challenge-starter.ipynb) {notebook}
-- [チャレンジの手順 / Challenge Instructions](weeks/week-14/challenge.html) {challenge}
-- [宿題・提出方法 / Homework and Submission](weeks/week-14/challenge.html) {homework}
+- [Week 14 Lecture — Python basics exam](weeks/week-14/lecture.html) {lecture}
+- [試験の手順 / Exam instructions](weeks/week-14/challenge.html) {homework}

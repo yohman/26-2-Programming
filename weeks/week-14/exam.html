@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Python 基礎試験 · Programming</title>
+  <link rel="stylesheet" href="exam.css">
+</head>
+<body data-release="2027-01-14T12:00:00+09:00">
+  <header><div class="bar">
+    <a id="agenda" href="../../agenda.html#week-14" data-ja="← 授業予定" data-en="← Agenda"></a>
+    <span class="course">PRG / 26–2</span>
+    <button type="button" id="language">EN</button>
+  </div></header>
+  <main id="exam" hidden>
+    <aside>
+      <div class="eyebrow" id="edition"></div>
+      <h1 data-ja="Python 基礎試験" data-en="Python basics"></h1>
+      <p class="rules" data-ja="個人で解答してください。生成AIの利用や他の人への相談はできません。" data-en="Work individually. Do not use AI assistance or consult others."></p>
+      <div class="meter">
+        <span id="count"></span><progress max="10" value="0"></progress>
+      </div>
+      <nav id="index"></nav>
+      <a class="review" href="#finish" data-ja="解答を確認 ↓" data-en="Review answers ↓"></a>
+    </aside>
+    <form autocomplete="off">
+      <div id="questions"></div>
+      <section id="finish">
+        <h2 data-ja="解答の確認" data-en="Review your answers"></h2>
+        <p id="missing"></p>
+        <label for="student" id="name-label"></label>
+        <input id="student" maxlength="90" autocomplete="off" spellcheck="false">
+        <p id="handoff"></p>
+        <button class="save" type="submit" data-ja="解答を保存（.ipynb）" data-en="Save answers (.ipynb)"></button>
+        <p id="notice" role="status"></p>
+        <p id="storage"></p>
+      </section>
+    </form>
+  </main>
+  <p id="locked" hidden></p>
+  <noscript>JavaScriptを有効にしてください。 Enable JavaScript to use this form.</noscript>
+  <script id="paper" type="application/json">
+{
+  "edition": "practice",
+  "questions": [
+    {
+      "topic": "print", "points": 1,
+      "prompt": ["表示される1行をそのまま書いてください。","Write the one line that appears on screen."],
+      "code": "team = \"Blue\"\nscore = 3\nprint(team, score)",
+      "kind": "output"
+    },
+    {
+      "topic": ["計算","Arithmetic"], "points": 1,
+      "prompt": ["表示される数はいくつですか。","What number is printed?"],
+      "code": "print(4 + 3 * 2)",
+      "kind": "output"
+    },
+    {
+      "topic": ["変数と型","Variable types"], "points": 3,
+      "prompt": ["変数の型をそれぞれ選んでください。各0.5点。","Choose the type of each variable. Each is worth 0.5 points."],
+      "items": ["count = 3","city = \"柏\"","rain = False","highs = [20, 23]","speed = 0.5","game = {\"score\": 4}"],
+      "kind": "types"
+    },
+    {
+      "topic": "if", "points": 1,
+      "prompt": ["ちょうど60点でも合格するように、if の行だけを書き直してください。","A score of exactly 60 should pass too. Rewrite just the if line."],
+      "code": "score = 60\nif score > 60:\n    print(\"Pass\")",
+      "kind": "line"
+    },
+    {
+      "topic": "for", "points": 2,
+      "prompt": ["for を使って、リストの各数を2倍にして1行ずつ表示してください。続きのコードを書きます。","Use a for loop to double each number and print one result per line. Write the code that follows."],
+      "code": "scores = [2, 5, 8]",
+      "kind": "code"
+    },
+    {
+      "topic": "while", "points": 2,
+      "prompt": ["3、2、1 と表示して止まるように、空欄に入る1行を書いてください。","Complete the missing line so the loop prints 3, 2, 1 and stops."],
+      "code": "n = 3\nwhile n > 0:\n    print(n)\n    ____",
+      "kind": "line"
+    },
+    {
+      "topic": ["リストと辞書","Lists and dictionaries"], "points": 2,
+      "prompt": ["表示される2行を順番に書いてください。","Write the two lines of output in order."],
+      "code": "day = {\"city\": \"Kashiwa\", \"temps\": [16, 21, 18]}\nprint(day[\"city\"])\nprint(day[\"temps\"][1])",
+      "kind": "lines"
+    },
+    {
+      "topic": ["関数の確認","Test a function"], "points": 3,
+      "prompt": ["関数を呼び出すと、それぞれ何が返りますか。","What does each call return?"],
+      "code": "def points(hits):\n    return hits * 5",
+      "items": ["points(0)","points(1)","points(4)"],
+      "kind": "calls"
+    },
+    {
+      "topic": ["関数を作る","Write a function"], "points": 3,
+      "prompt": ["分を受け取り、秒に変換して返す関数 to_seconds(minutes) を定義してください。表示する必要はありません。","Define to_seconds(minutes) to return the number of seconds in that many minutes. No printing is needed."],
+      "kind": "code"
+    },
+    {
+      "topic": ["関数とループ","Functions and loops"], "points": 2,
+      "prompt": ["何が表示されますか。ループの中で関数が何をしているか、ひと言で説明してください。","What is printed? Briefly explain what the function does in the loop."],
+      "code": "def bonus(score):\n    return score + 2\n\nfor score in [3, 7]:\n    print(bonus(score))",
+      "kind": "explain"
+    }
+  ]
+}
+  </script>
+  <script src="exam.js"></script>
+</body>
+</html>

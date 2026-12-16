@@ -6,7 +6,14 @@ const PythonExam = (() => {
   ];
   const number = index => String(index + 1).padStart(2, '0');
   const pick = (value, lang) => typeof value === 'string' ? value : value[lang === 'ja' ? 0 : 1];
-  const fields = q => q.items || (q.kind === 'explain' ? [['出力', 'Output'], ['説明', 'Explanation']] : [['解答', 'Answer']]);
+  const letters = 'ABCD';
+  function fields(q) {
+    if (q.items) return q.items;
+    if (q.kind === 'explain') return [['出力', 'Output'], ['説明', 'Explanation']];
+    const labels = [['解答', 'Answer']];
+    if (q.followUp) labels.push(q.followUp);
+    return labels;
+  }
   const complete = row => row.every(value => value.trim() !== '');
 
   // Keep all student writing in literal Markdown blocks. Opening the export runs no code.
@@ -20,8 +27,13 @@ const PythonExam = (() => {
     paper.questions.forEach((q, i) => {
       let text = '## ' + number(i) + '  ' + pick(q.topic, lang) + ' (' + q.points + t('点', ' pt') + ')\n\n' + pick(q.prompt, lang);
       if (q.code) text += '\n\n~~~python\n' + q.code + '\n~~~';
+      if (q.target) text += '\n\n**' + t('出力例', 'Target output') + '**' + literal(q.target);
       fields(q).forEach((label, j) => {
-        const value = answers[i][j];
+        let value = answers[i][j];
+        if (q.kind === 'choice' && j === 0 && value) {
+          const option = q.options[letters.indexOf(value)];
+          value += (option.includes('\n') ? '.\n' : '. ') + option;
+        }
         text += '\n\n**' + pick(label, lang) + '**' + literal(value.trim() ? value : t('（未解答）', '(blank)'));
       });
       cells.push(md(text));
@@ -36,7 +48,7 @@ const PythonExam = (() => {
     const preview = new URLSearchParams(location.search).has('p');
     const local = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
     const questions = paper.questions;
-    const key = 'python14-' + paper.edition + '-v1';
+    const key = 'python14-' + paper.edition + '-v2';
     const select = value => pick(value, document.documentElement.lang);
     const t = (ja, en) => select([ja, en]);
     function element(tag, parent, cls, content) {
@@ -57,6 +69,7 @@ const PythonExam = (() => {
     } catch { storageOK = false; }
     const answers = questions.map((q, i) => fields(q).map((_, j) => {
       const val = draft.answers?.[i]?.[j];
+      if (q.kind === 'choice' && j === 0 && !/^[ABCD]$/.test(val)) return '';
       return typeof val === 'string' ? val : '';
     }));
     const student = $('student');
@@ -83,6 +96,27 @@ const PythonExam = (() => {
         else node.append(token);
       }
     }
+    function choices(section, q, i) {
+      const group = element('fieldset', section, 'choices');
+      element('legend', group, 'sr', select(q.prompt));
+      const multiline = q.options.some(option => option.includes('\n'));
+      const grid = element('div', group, multiline ? 'options snippets' : 'options');
+      q.options.forEach((option, k) => {
+        const label = element('label', grid);
+        const input = element('input', label);
+        input.type = 'radio';
+        input.name = section.id;
+        input.value = letters[k];
+        input.checked = answers[i][0] === input.value;
+        element('span', label, 'letter', input.value);
+        if (q.target) code(label, option);
+        else element('code', label, '', option);
+        input.addEventListener('change', () => {
+          answers[i][0] = input.value;
+          saveDraft();
+        });
+      });
+    }
     function question(q, i) {
       const id = 'q' + number(i);
       const link = element('a', $('index'));
@@ -100,7 +134,16 @@ const PythonExam = (() => {
       const prompt = element('p', section, 'prompt', select(q.prompt));
       prompt.id = id + '-prompt';
       if (q.code) code(element('pre', section), q.code);
+      if (q.target) {
+        const target = element('div',section,'target');
+        element('span',target,'',t('出力例','Target output'));
+        element('code',target,'',q.target);
+      }
       fields(q).forEach((label,j) => {
+        if (q.kind === 'choice' && j === 0) {
+          choices(section, q, i);
+          return;
+        }
         const line = element('div', section, q.items ? 'pair' : 'answer');
         const title = element('label', line, fields(q).length === 1 ? 'sr' : '');
         if (q.items) code(title,label);
@@ -117,7 +160,7 @@ const PythonExam = (() => {
           input.autocapitalize = 'off';
           input.setAttribute('autocorrect', 'off');
           if (multi) input.rows = q.kind === 'code' ? 4 : 2;
-          input.placeholder = q.items ? t('返り値','Return value') :
+          input.placeholder = q.followUp ? t('i の値', 'Values of i') : q.items ? t('返り値','Return value') :
             ['code','line'].includes(q.kind) ? t('Python コード','Python code') :
             j ? t('自分の言葉で','In your own words') : t('出力','Output');
         }

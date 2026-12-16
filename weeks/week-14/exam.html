@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Python 基礎試験 · Programming</title>
-  <link rel="stylesheet" href="exam.css">
+  <link rel="stylesheet" href="exam.css?v=2">
 </head>
 <body data-release="2027-01-14T12:00:00+09:00">
   <header><div class="bar">
@@ -45,10 +45,12 @@
   "edition": "practice",
   "questions": [
     {
-      "topic": "print", "points": 1,
-      "prompt": ["表示される1行をそのまま書いてください。","Write the one line that appears on screen."],
-      "code": "team = \"Blue\"\nscore = 3\nprint(team, score)",
-      "kind": "output"
+      "topic": "print",
+      "points": 1,
+      "prompt": ["次のコードを実行すると、何が表示されますか。1つ選んでください。", "Which line does this code print? Choose one."],
+      "code": "text = \"3\"\nn = 3\nprint(text * 2, n * 2)",
+      "kind": "choice",
+      "options": ["6 6", "33 6", "6 33", "33 33"]
     },
     {
       "topic": ["計算","Arithmetic"], "points": 1,
@@ -63,10 +65,13 @@
       "kind": "types"
     },
     {
-      "topic": "if", "points": 1,
-      "prompt": ["ちょうど60点でも合格するように、if の行だけを書き直してください。","A score of exactly 60 should pass too. Rewrite just the if line."],
-      "code": "score = 60\nif score > 60:\n    print(\"Pass\")",
-      "kind": "line"
+      "topic": "if",
+      "points": 1,
+      "prompt": ["次の出力になるように、空欄に入る条件を1つ選んでください。", "Which condition goes in the blank to produce the output shown? Choose one."],
+      "code": "for rain in [40, 60, 80]:\n    if ____:\n        print(rain)",
+      "target": "60\n80",
+      "kind": "choice",
+      "options": ["rain > 60", "rain == 60", "rain >= 60", "rain <= 60"]
     },
     {
       "topic": "for", "points": 2,
@@ -81,10 +86,14 @@
       "kind": "line"
     },
     {
-      "topic": ["リストと辞書","Lists and dictionaries"], "points": 2,
-      "prompt": ["表示される2行を順番に書いてください。","Write the two lines of output in order."],
-      "code": "day = {\"city\": \"Kashiwa\", \"temps\": [16, 21, 18]}\nprint(day[\"city\"])\nprint(day[\"temps\"][1])",
-      "kind": "lines"
+      "topic": ["リストと辞書", "Lists and dictionaries"],
+      "points": 2,
+      "prompt": ["次の出力になるように、続きのコードを1つ選んでください。（1点）", "Choose the code to add below to produce the output shown. (1 point)"],
+      "code": "scores = {\"red\": [6, 9, 4], \"blue\": [8, 4, 3]}",
+      "target": "6\n9",
+      "kind": "choice",
+      "options": ["for i in range(2):\n    print(scores[\"blue\"][i])", "for i in range(1, 3):\n    print(scores[\"red\"][i])", "for i in range(1, 3):\n    print(scores[\"blue\"][i])", "for i in range(2):\n    print(scores[\"red\"][i])"],
+      "followUp": ["選んだコードで、変数 i の値はどの順番で変わりますか。すべて書いてください。（1点）", "In the loop you chose, list every value of i in order. (1 point)"]
     },
     {
       "topic": ["関数の確認","Test a function"], "points": 3,
@@ -107,6 +116,6 @@
   ]
 }
   </script>
-  <script src="exam.js"></script>
+  <script src="exam.js?v=2"></script>
 </body>
 </html>

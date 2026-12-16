@@ -1,6 +1,7 @@
 """Build the offline form from a private paper. Never put the result on Pages."""
 from pathlib import Path
 import json
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,16 +19,22 @@ def package(source, destination):
     before, data = html.split(marker)
     example, after = data.split("</script>", 1)
     practice = json.loads(example)
-    required = [(q["kind"], q["points"], len(q.get("items", []))) for q in practice["questions"]]
-    actual = [(q["kind"], q["points"], len(q.get("items", []))) for q in paper["questions"]]
-    if paper["edition"] != "final" or actual != required:
+    def structure(data):
+        return [(q["kind"], q["points"], len(q.get("items", [])),
+                 len(q.get("options", [])), bool(q.get("followUp"))) for q in data["questions"]]
+
+    if paper["edition"] != "final" or structure(paper) != structure(practice):
         raise ValueError("The final paper must follow the practice form's question structure")
     payload = json.dumps(paper, ensure_ascii=False, indent=2).replace("<", r"\u003c")
     html = before + marker + payload + "</script>" + after
     css = (TEMPLATE / "exam.css").read_text(encoding="utf-8")
     js = (TEMPLATE / "exam.js").read_text(encoding="utf-8")
-    html = html.replace('<link rel="stylesheet" href="exam.css">', f"<style>{css}</style>")
-    html = html.replace('<script src="exam.js"></script>', f"<script>{js}</script>")
+    html, styles = re.subn(r'<link rel="stylesheet" href="exam\.css(?:\?[^"]*)?">',
+                           lambda _: f"<style>{css}</style>", html)
+    html, scripts = re.subn(r'<script src="exam\.js(?:\?[^"]*)?"></script>',
+                            lambda _: f"<script>{js}</script>", html)
+    if (styles, scripts) != (1, 1):
+        raise ValueError("Missing offline exam stylesheet or script")
     destination.write_text(html, encoding="utf-8")
 
 

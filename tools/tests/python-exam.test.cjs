@@ -40,3 +40,28 @@ test('Answers, blanks and indentation survive the notebook export in both langua
     assert.match(book.cells[10].source,/    0\n    1[\s\S]+    説明/);
   }
 });
+
+test('Single-choice items record the letter and code, with a separate answer for the loop trace', () => {
+  const rows = paper.questions.map(q => exam.fields(q).map(() => ''));
+  const choices = paper.questions.flatMap((q,i) => q.kind === 'choice' ? [i] : []);
+  assert.deepEqual(choices,[0,3,6]);
+  for (const i of choices) {
+    assert.equal(new Set(paper.questions[i].options).size,4);
+    rows[i][0]='A';
+  }
+  assert.equal(exam.complete(rows[0]),true);
+  assert.equal(exam.complete(rows[6]),false);
+  rows[6][1]='i values';
+  assert.equal(exam.complete(rows[6]),true);
+  for (const lang of ['ja','en']) {
+    const book = exam.notebook(paper,rows,'',lang);
+    for (const i of choices) {
+      const q=paper.questions[i];
+      const text=book.cells[i+1].source;
+      const prefix = q.options[0].includes('\n') ? 'A.\n    ' : 'A. ';
+      assert.ok(text.includes(prefix+q.options[0].replaceAll('\n','\n    ')));
+      if (q.target) assert.ok(text.includes(q.target.replaceAll('\n','\n    ')));
+    }
+    assert.ok(book.cells[7].source.includes('i values'));
+  }
+});

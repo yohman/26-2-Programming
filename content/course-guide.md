@@ -29,10 +29,11 @@ Submit the **executed `.ipynb` notebook** and any files it needs through **UNIPA
 JP: 短い講義 → 授業内Notebook → 最後の30分のチャレンジ。Week 01〜11には持ち帰り課題もあります。その週に学んだことを使い、小さな作品をつくるか意味のある改善をします。前の週の作品を育てても構いません。
 
 **実行済みの`.ipynb` Notebook**と必要なファイルを**UNIPA**へ提出してください。**一番上のMarkdown Cellに、作品タイトルと氏名を必ず記入してください。** 出力と自分の観察をNotebookに残します。締切は**次の授業の前日（水曜日）23:59 JST**。各週の正確な日付は授業予定に表示します。
-## 最終プロジェクトとチャレンジ / Project and final challenge
-EN: Start your final project in Week 11, build one working feature in Week 12, and test and revise in Week 13. Submit only the finished project by **January 13 at 11:59 PM JST**. Show what you made, how you checked any AI suggestions, and how you tested it. In **Week 14**, complete an individual in-class Python challenge. See the [Final Project Requirements](final-project.html) for deliverables.
+## 最終プロジェクトと期末試験 / Project and final exam
+EN: Build your first feature in Week 12. Submit a prototype to UNIPA by **January 7 at 13:10 JST**, test it with a peer in Week 13, and submit the finished project by **January 13 at 23:59 JST**. See the [final project guide](final-project.html). Week 14 includes a separate 30-minute Python basics exam. Work individually without AI.
 
-JP: Week 11に最終作品のテーマを決め、Week 12に機能を一つ動かし、Week 13にテストして改善します。**1月13日23:59 JSTまでに完成版のみ**提出します。つくったもの、AIの提案をどう確かめたか、テストした結果を示してください。**Week 14**は個人で取り組む授業内Pythonチャレンジです。提出物は[最終プロジェクト要項](final-project.html)を確認してください。
+JP: Week 12に制作を開始。**1月7日13:10まで**に試作版をUNIPAへ提出し、Week 13にペアでテスト。完成版は**1月13日23:59まで**に提出します。[最終プロジェクト要項](final-project.html)を確認してください。Week 14には別に30分のPython基礎試験を行います。生成AIを使わず、個人で解答します。
+
 ## 成績評価 / Grading
 EN: **Weekly assignments (Weeks 01–11): 0–3 points each**
 
@@ -41,7 +42,7 @@ EN: **Weekly assignments (Weeks 01–11): 0–3 points each**
 - **1** — Submitted, but an important part is missing, broken, or unexplained.
 - **0** — Not submitted.
 
-The **project** has three criteria: creativity/uniqueness/design (6 points), working Python and human understanding (7), and testing, documentation, and judgment about any AI suggestions (7). The **final in-class challenge** assesses individual code reading, modification, testing, and explanation.
+The **project** has three criteria: creativity/uniqueness/design (6 points), working Python and human understanding (7), and testing, documentation, and judgment about any AI suggestions (7). The **final exam** covers reading and writing short Python programs.
 
 JP: **毎週の課題（Week 01〜11）：各回0〜3点**
 
@@ -50,4 +51,4 @@ JP: **毎週の課題（Week 01〜11）：各回0〜3点**
 - **1点** — 提出はしたが、大切な部分が欠けている、動かない、または説明がない。
 - **0点** — 未提出。
 
-**プロジェクト**は、創造性・独自性・デザイン（6点）、動くPythonと人の理解（7点）、テスト・記録・AIの提案に対する判断（7点）の3項目で評価します。**授業内チャレンジ**では、一人でコードを読み、修正し、テストし、説明できるかを見ます。
+**プロジェクト**は、創造性・独自性・デザイン（6点）、動くPythonと人の理解（7点）、テスト・記録・AIの提案に対する判断（7点）の3項目で評価します。**期末試験**では短いPythonコードを読み書きできるかを見ます。

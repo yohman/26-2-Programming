@@ -16,8 +16,8 @@ homework_title: Submit during class
 homework_title_ja: 授業内に提出
 ---
 ## Lecture Flow
-EN: Check the form, then answer ten questions individually across Levels 1–5. Keep the last 10 minutes for review and submission.
-JP: 解答フォームの使い方を確認し、レベル1〜5の全10問に個人で解答する。最後の10分で見直して提出。
+EN: Check the form, then spend 30 minutes on ten individual questions across Levels 1–5. Review and submit to UNIPA in class.
+JP: 解答フォームを確認し、30分でレベル1〜5の全10問に個人で解答。見直して、授業中にUNIPAへ提出。
 ## In-Class Notebook
 EN: Grade your practice answers at the end for a score and feedback. No submission is needed. [Open practice test](weeks/week-14/exam.html)
 JP: 練習版では、最後に「採点する」を押すと点数と解説を確認できます。提出は不要です。[練習問題を開く](weeks/week-14/exam.html)

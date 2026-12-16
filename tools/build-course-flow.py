@@ -10,6 +10,7 @@ import bicycle_week
 import function_week
 import ascii_week
 import vision_week
+import kentei_week
 from urllib.parse import urljoin, urlencode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,54 +74,7 @@ W[10]=ascii_week.SPEC
 
 W[11]=vision_week.SPEC
 
-# Keep both versions of the Week 12 agenda on the same clock.
-WEEK12_SCHEDULE = [
-    ('13:10–13:20', '先週の画像認識作品をペアで見せ合い、希望者がクラスで紹介する。', 'Week 11 image recognition show-and-tell. Share in pairs, then a few volunteers present to the class.'),
-    ('13:20–13:25', '20秒のクリックゲームに挑戦。', 'Play the 20-second click game.'),
-    ('13:25–13:35', '得点と残り時間がどう変わるか、変数と関数を追う。', 'Trace how the functions change the score and time left.'),
-    ('13:35–13:50', 'クリックとタイマーで関数が動く仕組みを試す。', 'Try out click events and the timer in Tkinter.'),
-    ('13:50–14:20', 'ゲームのルールを一つ変えて、結果を比べる。', 'Change one game rule and compare the results.'),
-    ('14:20–14:40', '最終作品の機能を一つ動かす。', 'Get one feature of your final project working.'),
-    ('14:40–14:50', '冬休みに取り組むことを決める。', 'Plan what to work on over winter break.'),
-]
-
-def week12_flow():
-    return tuple(
-        header + '\n| --- | --- |\n' + '\n'.join(f'| {row[0]} | {row[col]} |' for row in WEEK12_SCHEDULE)
-        for col, header in [(1, '| 時間 | 今日の流れ |'), (2, '| Time | In class |')]
-    )
-
-W[12]=dict(title='One click, one function',title_ja='クリック一回、関数一回',date='2026-12-17',due=None,
- deck_version='20261216-showcase',
- aim=('先週の画像認識作品を見せ合ったあと、クリックで関数が呼び出され、ゲームの得点が変わる仕組みを探る。','Share last week’s image recognition projects, then trace how a click calls a function and changes the score.'),
- flow=week12_flow(),
- brief=('小さなクリックゲームを一つのルールだけ変え、変更前後を確認する。その経験を使い、最終作品の中心となる機能を一つ動かす。','Change one rule in a small click game and test before/after. Then make one core feature of your own final project work.'),
- requirements=[('入力→関数→状態→表示を、ゲームの一手で説明する。','Explain input → function → state → display for one game action.'),('一つのルールを変え、通常と境界の結果を確認する。','Change one rule and check normal/boundary behavior.'),('自分の最終作品の動く機能一つと、次に直すことを保存する。','Save one working feature of your project and the next repair needed.')],
- homework=('最終作品の機能を一つ動かす。普段の入力と普段とは違う入力で試し、次に直すことをメモしておく。提出は1月13日の完成版のみ。','Get one feature of your final project working. Test it with a typical input and an unusual one, and note what to improve next. Submit only the finished project on January 13.'),
- slides=[
- slide('何が見えた？',
-       '先週のNotebookを開いて、隣の人に元の画像と結果を見せよう。<br>予想と違ったところは？',
-       'Open last week’s notebook. Show a partner your original image and your result.<br>What surprised you?',
-       'showcase', kicker=bi('第11回の画像認識作品を紹介 · 10分','WEEK 11 · IMAGE RECOGNITION · 10 MIN'),
-       extra='<details class="photo-reveal"><summary>'
-             '<span class="photo-pair">'
-             '<img src="../week-11/reitaku.jpg" width="1200" height="800" alt="">'
-             '<img src="../week-11/remix-cat.jpg" width="1200" height="800" alt="">'
-             '</span>'
-             '<span class="photo-action">'+bi('授業の例 · 写真をクリックして結果を見る','Class example · Click the photo to see the result')+'</span>'
-             '<span class="photo-action">'+bi('検出した顔をネコに置き換えた · 元の写真を見る','Detected faces become cats · Show the original')+'</span>'
-             '</summary></details>'),
- slide('今度は、クリックで何が変わる？','Start を押そう。20秒間で的を何回クリックできる？','Press Start. How many times can you hit the target in 20 seconds?','interactive',demo='game'),
- C('ゲームにも、同じ変数','得点、残り時間、動作中か。文字や画像の前に、数値の変化を確かめる。','Score, time left and running state. Check the numbers before adding visuals.', 'score = 0\nseconds_left = 3\nwhile seconds_left > 0:\n    seconds_left -= 1\n    print(seconds_left)\nprint("Finished")'),
- C('クリック一回で、関数一回','hitは状態を受け取り、次の得点を返す。0秒なら増えない。','hit receives state and returns the next score; no points at zero seconds.', 'def hit(score, seconds_left):\n    if seconds_left > 0:\n        return score + 1\n    return score\n\nprint(hit(0, 3))\nprint(hit(1, 0))'),
- slide('command=hit と hit()','command=hitは「押されたら呼ぶ関数」を渡す。command=hit()は今呼んでしまう。配布GUIは引数なしのon_hitを使う。global scoreは外側の得点を書き換える宣言。中心のhitは値を返すだけ。','command=hit supplies a callback; command=hit() calls it immediately. The GUI uses the no-argument on_hit wrapper. global score lets that wrapper update module-level state; the core hit function only returns a value.','comparison'),
- slide('while Trueで画面を止めない','GUIには入力を待つイベントループがある。root.after(1000, tick)で、1秒後にtickを呼ぶよう予約する。','A GUI already has an event loop. root.after(1000, tick) schedules tick for one second later.','code',code='def tick():\n    global seconds_left\n    seconds_left -= 1\n    if seconds_left > 0:\n        root.after(1000, tick)',run=False),
- C('ループは、モデルの確認にも使える','画面を開かず、時間が0で得点が止まるか確かめる。','Verify the score stops at zero without opening a window.', 'score = 0\nfor seconds in [2, 1, 0]:\n    score = hit(score, seconds)\n    print(seconds, score)\nassert hit(5, 0) == 5'),
- slide('.pyでゲームを起動','click_game.pyを保存してTerminalから実行。macOSはpython3 click_game.py、Windowsはpy click_game.py。Notebookに入力・結果・変更点を残す。','Run click_game.py in a terminal: python3 on macOS, py on Windows. Keep inputs, results and changes in your notebook.','terminal',extra=p('Tkinterがない環境ではブラウザ版＋配布の画面なしPythonモデルで、同じルールを確認できる。','Without Tkinter, use the browser simulation and supplied headless Python model to test the same rules.')),
- Q('連打で、タイマーも速くなる？','クリック関数から毎回tickを呼んだら、どうなる？','What happens if every click starts another timer?',('複数のタイマーが重なり得る。タイマーはStartから一つだけ始め、再開時は前の予約を取り消す。','Multiple timers can overlap. Start one timer and cancel the old scheduled callback on restart.')),
- CH('得点・時間・的の大きさから一つだけ変える。変える前に予想し、結果を試す。','Change only scoring, duration or target size. Predict, then test.'),
- slide('作品の中心を、一つ動かす','ゲーム以外でもOK。データを読む、候補を返す、画像へ枠を描く。その一つが動く証拠を保存する。','Any project route is welcome: load data, return options or draw boxes. Save evidence of one working feature.','pair'),
- slide('冬休みの前に','今動くことと次に直すことをメモする。1月7日はクラスメイトに試してもらう。提出は完成版のみ。','Note what works and what to fix. A classmate will try it on January 7. Submit only the finished project.','exit')])
+W[12]=kentei_week.SPEC
 
 W[13]=dict(title='Let someone else run it',title_ja='自分が操作しなくても、動く？',date='2027-01-07',due='2027-01-13',
  aim=('最終作品を他の人に試してもらい、実行・説明・確認の穴を一つずつ直す。','Have a peer run the final project and repair gaps in running, explanation and verification.'),
@@ -144,19 +98,19 @@ W[13]=dict(title='Let someone else run it',title_ja='自分が操作しなくて
 
 W[14]=dict(title='Python basics exam',title_ja='Python 基礎試験',date='2027-01-14',due=None,
  aim=('print、計算、変数と型、if、for、while、関数、リスト。生成AIを使わず、一人で取り組む。','Work individually without AI on print, arithmetic, variables and types, if, for, while, functions and lists.'),
- flow=('解答フォームの使い方を確認し、レベル1〜5の全10問に個人で解答する。最後の10分で見直して提出。','Check the form, then answer ten questions individually across Levels 1–5. Keep the last 10 minutes for review and submission.'),
+ flow=('解答フォームを確認し、30分でレベル1〜5の全10問に個人で解答。見直して、授業中にUNIPAへ提出。','Check the form, then spend 30 minutes on ten individual questions across Levels 1–5. Review and submit to UNIPA in class.'),
  brief=('練習版は各レベル2問です。最後に「採点する」を押すと点数と解説が表示されます。本試験のフォームは授業中にUNIPAで配布します。','Practice two questions per level. Select Grade my answers at the end to see your score and explanations. The exam form will be distributed in class through UNIPA.'),
  requirements=[('表示される値を予想し、変数の型を選ぶ。','Predict output and identify variable types.'),('if、for、while の動きを追い、関数を定義する。','Trace conditions and loops and define a function.'),('リストの並べ替えや2次元リストを使ったコードを読み、出力を予想する。','Predict the output of code that sorts or indexes nested lists.')],
  homework=('本試験のフォームに氏名を入力し、解答を .ipynb で保存して授業中にUNIPAへ提出。最終作品とは別の20%です。','Enter your name on the exam form, save your answers as an .ipynb file and upload it to UNIPA in class. This exam is worth 20%, separate from your project.'),
  slides=[
- H('Python 基礎試験','全10問、20点。生成AIを使わず、一人で解答しよう。','10 questions, 20 points. Work individually without AI.'),
+ H('Python 基礎試験','30分、全10問、20点。生成AIを使わず、一人で解答しよう。','30 minutes, 10 questions, 20 points. Work individually without AI.'),
  slide('最終作品とは別の試験','print、計算、変数と型、if、for、while、関数、リスト。最終作品と基礎試験はそれぞれ成績の20%。','Print, arithmetic, variables and types, if, for, while, functions and lists. The project and exam each count for 20%.','statement'),
  slide('まずは練習版で確認','練習版では、最後に「採点する」を押すと点数と解説が表示されます。間違えた問題を直してもう一度試そう。','Select Grade my answers at the end of practice. Read the feedback, revise your answers and try again.','plain',extra=links([('exam.html','練習版を開く','Open practice form')],arrows=False)),
  slide('使えるもの','自分の授業ノート・授業教材・Python公式ドキュメント・通常の構文補完は可。生成AIと他者との相談は本番の個人チャレンジでは使わない。事前練習も同じ条件。','Course notes/materials, official Python docs and ordinary syntax completion are allowed. No generative AI or collaboration in the individual challenge; practice under the same rules.','plain'),
  Q('形式練習：出力を予想','prices = [150, 320, 550] を <= 320 で選ぶと？','Which values from [150, 320, 550] satisfy <= 320?',('150と320。境界を含む。','150 and 320; the boundary is included.')),
  C('形式練習：修正を確かめる','本番の解答ではない。予算と同じ値を含める、いつもの境界確認。','This is practice, not an exam answer. Check an exactly affordable value.', 'def keep_prices(prices, budget):\n    kept = []\n    for price in prices:\n        if price <= budget:\n            kept.append(price)\n    return kept\n\nprint(keep_prices([150, 320, 550], 320))'),
  slide('5レベル、合計20点','各レベル2問、4点。出力と計算から始め、条件・ループ、型・関数、リスト操作、2次元リストへ。','Two questions per level, four points each level. Start with output and arithmetic, then work up to loops, functions and nested lists.','comparison'),
- slide('見直しの時間を残す','番号を押すとその問題に戻れる。最後の10分は未解答の確認とファイルの提出に使おう。','Select a question number to revisit it. Use the last 10 minutes to check unanswered questions and submit your file.','path'),
+ slide('見直しの時間を残す','番号を押すとその問題に戻れる。30分のうち、最後の数分は見直しに使おう。','Select a question number to revisit it. Save a few minutes of the 30-minute exam to review your answers.','path'),
  slide('本試験を始めよう','UNIPAから本試験のHTMLファイルをダウンロードし、ブラウザで開く。「本試験」の表示を確認しよう。','Download the exam HTML file from UNIPA. Open it in a browser and check that it says Final exam.','challenge'),
  slide('保存して、UNIPAへ','氏名を入力し「解答を保存」を押す。保存した .ipynb をUNIPAに提出してから、タブを閉じよう。','Enter your name and save your answers. Upload the .ipynb to UNIPA before closing the tab.','exit')])
 
@@ -235,7 +189,6 @@ EN_TITLES={
 
 8:['“Can I use this?”','Whose budget?','Give the subtraction a name','Values in, result out','Explain an empty result','Two useful checks','Check it by hand','Alternative: bicycle theft','Counting uses the same for','30 MIN / CHALLENGE','Watch the tester','Show one repair'],
 9:['Three people, three budgets','The process you already know','def does not call the function','Pass the arguments','Slow down one call','print and return','What is stored in result?','A for inside a function','Count the work in one call','A for that calls a function','Trace the loop and function','How many comparisons?','Returning too early','An empty input still returns','A new local list each call','30 MIN / CHALLENGE','Explain three lines','Next: outside the cell'],
-12:['What did it see?','What changes when you click now?','Games have ordinary variables','One click calls one function','command=hit versus hit()','Do not freeze the event loop','Check rules without a window','Launch the game as a script','What if clicks start timers?','30 MIN / CHALLENGE','One working project feature','Before the winter break'],
 13:['Are all the files there?','Start with a fresh run','A small complete submission','One function, several entry points','Check a hit','Optional: the shooter','The tester uses only the README','What needs changing?','A small check you can explain','30 MIN / CHALLENGE','Final submission: January 13','Next week: individual understanding'],
 14:['Python basics exam','Separate from the final project','Try the form first','Permitted resources','Practice: predict the output','Practice: verify a repair','Five levels, 20 points','Use the time well','Begin the actual challenge','Save and submit']}
 
@@ -277,6 +230,8 @@ def build_week(week,spec):
         return ascii_week.build(ROOT,sys.modules[__name__])
     if week==11:
         return vision_week.build(ROOT,sys.modules[__name__])
+    if week==12:
+        return kentei_week.build(ROOT,sys.modules[__name__])
     dest=ROOT/f'weeks/week-{week:02}'
     date=spec['date']; release=date+'T12:00:00+09:00'
     small_menu=spec.get('small_menu',SMALL)
@@ -304,8 +259,7 @@ def build_week(week,spec):
         if s.get('image'):body+='<img class="lesson-image" src="'+s['image']+'" alt="'+html.escape(title)+'">'
         if layout=='challenge' and week!=14:body+=links([('challenge.html','チャレンジを開く','Open challenge'),('practice.ipynb','授業のNotebook','Lesson notebook')],week,'lecture.html')
         if layout=='exit':
-            body+=links([('challenge.html','制作の目安','Project milestone')] if week==12 else
-                        [('challenge.html','課題・提出方法','Assignment / submission')])
+            body+=links([('challenge.html','課題・提出方法','Assignment / submission')])
         body+=s.get('extra','')
         assert len(EN_TITLES[week])==len(spec['slides'])
         kicker=s.get('kicker') or f'WEEK {week:02} · {html.escape(spec["title"])}'
@@ -330,49 +284,40 @@ def build_week(week,spec):
     cells += [mdcell('## Your challenge / 自分で試す\n'+spec['brief'][0]+'\n\n'+'\n'.join('- '+r[0] for r in spec['requirements'])+'\n\nUse a Markdown cell to document your prediction, change, result and checks.'),codecell('# Write your own change here. / 自分の変更を書こう。\n'),mdcell('## Check / 確認\n通常：\n境界・失敗：\n手計算・元データとの照合：\n\n## Reflection / 気づき\n自分で説明できるコード：\n改善したこと：\n残る限界：')]
     notebook(dest/'practice.ipynb',cells)
     challenge=[mdcell(f'# Week {week:02} challenge · {spec["title_ja"]}\n\n作品タイトル：\n氏名：\n\n'+spec['brief'][0]+'\n\n'+'\n'.join('- '+r[0] for r in spec['requirements']))]
-    if week==12:challenge += [mdcell('## 画面なしのモデル / Headless model\nclick_model.pyを同じフォルダへ。GUIがなくても実際のPythonで確認できます。'),codecell('from click_model import hit, tick_state\nprint(hit(0, 3))\nprint(hit(1, 0))\nprint(tick_state(1))')]
     challenge += [mdcell('## Predict / 予想\n変更前に何が起きると思う？'),codecell('# Your program / 自分のプログラム\n'),mdcell('## Checks / 確認\n入力 → 期待値 → 実際の結果\n\n通常：\n境界・失敗：\n手計算・元データとの照合：\n\n## Explain / 説明\n何を変えた？ なぜ？ 何がまだできない？')]
     notebook(dest/'challenge-starter.ipynb',challenge)
     extras=[('starter-files.zip','必要ファイルをまとめてダウンロード','Download the starter pack'),('practice.ipynb','ミニ講義の実行例Notebook','Worked-example notebook'),('challenge-starter.ipynb','空欄つきチャレンジNotebook','Challenge notebook')]
-    if week==12:extras += [('click_game.py','クリックゲーム.py','Click game script'),('click_model.py','画面なしのルール.py','Headless game rules')]
     if week==13:extras += [('stretch-shooter.py','任意：発展シューティング','Optional shooter'),('workshop-tkinter.ipynb','任意：ボタンから関数を呼ぶ','Optional function behind a button')]
-    homework_heading = ('制作の目安','Project milestone') if week==12 else ('宿題・提出','Homework / submission')
-    challenge_kicker = ('授業内チャレンジ','In-class challenge') if week==12 else ('授業内チャレンジ＋宿題','In-class challenge + homework')
-    body=p(*spec['brief'])+'<h2>'+bi('まず、ここから','Start here')+'</h2>'+p('新しい空のNotebookを作り、タイトル・氏名・問いをMarkdownで書く。必要なデータを同じフォルダへ保存。コードを実行し、結果と自分の説明を交互に置く。前の週の提出がなくてもスターターから始められる。','Create a blank notebook; write title, name and question in Markdown. Save needed data beside it. Alternate code/results with your explanation. The starter works without a previous submission.')+'<h2>'+bi('30分のチャレンジ','30-minute challenge')+'</h2>'+list_html(spec['requirements'])+links(extras,week)+'<h2>'+bi('保存するもの','Save your evidence')+'</h2>'+p('予想→変更→結果→確認。各セルの役割をMarkdownで説明し、全セルを実行して出力を保存する。派手さより、自分で説明できる変更を大切に。','Prediction → change → result → check. Explain steps in Markdown, run all cells and save outputs. Choose a change you can explain.')+('<h2 id="project-milestone">' if week==12 else '<h2>')+bi(*homework_heading)+'</h2>'+p(*spec['homework'])
+    homework_heading = ('宿題・提出','Homework / submission')
+    challenge_kicker = ('授業内チャレンジ＋宿題','In-class challenge + homework')
+    body=p(*spec['brief'])+'<h2>'+bi('まず、ここから','Start here')+'</h2>'+p('新しい空のNotebookを作り、タイトル・氏名・問いをMarkdownで書く。必要なデータを同じフォルダへ保存。コードを実行し、結果と自分の説明を交互に置く。前の週の提出がなくてもスターターから始められる。','Create a blank notebook; write title, name and question in Markdown. Save needed data beside it. Alternate code/results with your explanation. The starter works without a previous submission.')+'<h2>'+bi('30分のチャレンジ','30-minute challenge')+'</h2>'+list_html(spec['requirements'])+links(extras,week)+'<h2>'+bi('保存するもの','Save your evidence')+'</h2>'+p('予想→変更→結果→確認。各セルの役割をMarkdownで説明し、全セルを実行して出力を保存する。派手さより、自分で説明できる変更を大切に。','Prediction → change → result → check. Explain steps in Markdown, run all cells and save outputs. Choose a change you can explain.')+'<h2>'+bi(*homework_heading)+'</h2>'+p(*spec['homework'])
     if spec['due']:
         body+=p(f'締切：{spec["due"]} 23:59 JST',f'Due: {spec["due"]}, 23:59 JST')
         body+=p('提出作品はクラスギャラリーへ。AIを使った場合は、一つの提案と、それを確かめて採用・修正・却下した理由を記す。','Submitted projects go to the class gallery. If using AI, record one suggestion and why you accepted, changed or rejected it after checking.')
     if week==14:
-        challenge_kicker=('授業内試験 · 全10問','In-class exam · 10 questions')
+        challenge_kicker=('授業内試験 · 30分 · 全10問','In-class exam · 30 minutes · 10 questions')
         body=(p(*spec['brief'])+links([('exam.html','練習版を開く','Open practice form')],arrows=False)
               +'<h2>'+bi('試験範囲','Topics')+'</h2>'+p(*spec['aim'])+list_html(spec['requirements'])
               +'<h2>'+bi('本試験','Exam day')+'</h2>'
               +p('UNIPAから本試験のHTMLファイルをダウンロードしてブラウザで開く。授業ノート・教材・Python公式文書・通常の構文補完は可。生成AI・他の人との相談は不可。','Download the exam HTML file from UNIPA and open it in a browser. Course notes, materials, official Python documentation and ordinary completion are allowed. No AI or collaboration.')
               +p(*spec['homework']))
-    refs={11:('https://docs.opencv.org/4.x/db/d28/tutorial_cascade_classifier.html','OpenCV公式：Cascade Classifier','OpenCV documentation: Cascade Classifier'),12:('https://docs.python.org/3/library/tkinter.html','Python公式：Tkinterとイベントループ','Python documentation: Tkinter and its event loop')}
-    if week in refs:
-        url,ja,en=refs[week];body+='<footer class="reference">'+p('参考：<a href="'+url+'">'+ja+'</a>','Reference: <a href="'+url+'">'+en+'</a>')+'</footer>'
     body=body.replace('href="starter-files.zip" download',f'href="starter-files.zip" download="week-{week:02}-starter.zip"')
     write(dest/'challenge.html',page_head(f'Week {week:02} challenge · {spec["title"]}','course-pages.css','course-page.js',spec.get('version',VERSION))+f'</head><body class="course-challenge" data-release="{release}"><header class="lecture-header"><a href="../../agenda.html?open={week:02}#week-{week:02}">← '+bi('授業予定','Agenda')+'</a><span class="lecture-mark">WEEK '+f'{week:02}'+'</span><button id="language-toggle" class="language-toggle" type="button">EN</button></header><main id="course-page" hidden><p class="slide-kicker">'+bi(*challenge_kicker)+'</p><h1>'+bi(spec['title_ja'],spec['title'])+'</h1>'+body+links([('lecture.html','講義スライド','Lecture slides')])+'</main></body></html>')
     # Update the agenda source while retaining the date and release gate.
     source=next((ROOT/'content/weeks').glob(f'{week:02}-*.md'))
     old=source.read_text(); front=old.split('---',2)[1]
-    if week==12:
-        front=re.sub(r'^homework_due:.*\n', '', front, flags=re.M)
     if week==14:
         front=re.sub(r'^practice_mix:.*$','practice_mix: Human 100% · AI 0%',front,flags=re.M)
         front=re.sub(r'^practice_mix_ja:.*$','practice_mix_ja: 人 100% · AI 0%',front,flags=re.M)
     for key,value in [('title',spec['title']),('title_ja',spec['title_ja']),('overview',spec['aim'][1]),('overview_ja',spec['aim'][0])]:
         front=re.sub(r'^'+key+r':.*$',key+': '+value,front,flags=re.M)
-    homework_titles={7:('天気の道具を改善する','Improve your weather tool'),8:('友だちが使える道具','A tool a friend can use'),9:('関数とループで繰り返す','Repeat with a function and loop'),11:('画像の確認と作品計画','Image checks and a project plan'),12:('制作の目安','Project milestone'),13:('最終プロジェクト提出','Final project submission'),14:('授業内に提出','Submit during class')}
+    homework_titles={7:('天気の道具を改善する','Improve your weather tool'),8:('友だちが使える道具','A tool a friend can use'),9:('関数とループで繰り返す','Repeat with a function and loop'),11:('画像の確認と作品計画','Image checks and a project plan'),13:('最終プロジェクト提出','Final project submission'),14:('授業内に提出','Submit during class')}
     for key,value in [('homework_title',homework_titles[week][1]),('homework_title_ja',homework_titles[week][0])]:
         if re.search(r'^'+key+':',front,re.M):front=re.sub(r'^'+key+':.*$',key+': '+value,front,flags=re.M)
         else:front+='\n'+key+': '+value
     front=front.rstrip()+'\n'
     resources=[f'- [Week {week:02} Lecture — {spec["title"]}](weeks/week-{week:02}/lecture.html) {{lecture}}',f'- [ミニ講義の実行例 / Worked Examples](weeks/week-{week:02}/practice.ipynb) {{fundamentals}}',f'- [チャレンジ・スターター / Challenge Starter](weeks/week-{week:02}/challenge-starter.ipynb) {{notebook}}',f'- [チャレンジの手順 / Challenge Instructions](weeks/week-{week:02}/challenge.html) {{challenge}}',f'- [宿題・提出方法 / Homework and Submission](weeks/week-{week:02}/challenge.html) {{homework}}']
-    if week==12:
-        resources[-1]='- [制作の目安 / Project milestone](weeks/week-12/challenge.html#project-milestone) {homework}'
-    if week in [10,11,12,13]:resources.append('- [Final Project Requirements](content/final-project.md) {support}')
+    if week in [10,11,13]:resources.append('- [Final Project Requirements](content/final-project.md) {support}')
     sections=[('Lecture Flow',spec['flow']),('In-Class Notebook',('スライドの短いコードを予想→実行→一つ修正。説明と結果が入った実行例Notebookを使う。','Predict, run and modify short slide examples using the worked-example notebook.')),('In-Class Challenge',(spec['brief'][0]+f' [手順とファイルを開く](weeks/week-{week:02}/challenge.html)。',spec['brief'][1]+f' [Open instructions and files](weeks/week-{week:02}/challenge.html).')),('Take-Home Assignment',spec['homework']),('Aha!',spec['aim']),('Takeaway',('自分で変え、結果を確かめ、理由を説明する。','Change it yourself, check the result and explain why.'))]
     if week==14:
         resources=[resources[0], '- [試験の手順 / Exam instructions](weeks/week-14/challenge.html) {homework}']

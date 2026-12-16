@@ -14,26 +14,29 @@ EN: Choose a **data investigation** or a **small tool/game** for one clear audie
 JP: 読み手を一つ決め、**データ調査**か**小さな道具・ゲーム**を選びます。自分の週課題を再利用・改善して構いません。異なる二つの入力や設定で使い、意味のあるループと条件分岐、引数と戻り値を持つ小さな関数を一つ以上示します。グラフ・GUI・ライブAPI・クラス・機械学習は任意。わかりやすい文字の結果でも課題を満たせます。自分で行った変更を説明してください。
 
 ## 進め方 / Milestones
-EN: Use these milestones to guide your work. **Submit only the finished project.**
+EN: Start building in Week 12. Submit both versions through **UNIPA**. All times are JST.
 
-| Week | What to work on |
+| Date | What to do |
 | --- | --- |
-| 11 · Dec 10 | Choose what you want to make or find out and who it is for. Identify one feature to build first. |
-| 12 · Dec 17 | Get that feature working. Try a typical input and an unusual one. |
-| 13 · Jan 7 | Have a classmate follow your run instructions. Fix one issue and prepare your final files. |
+| Dec 17 · Week 12 | Choose a user and get one feature working. Try two inputs. |
+| Jan 7 · 13:10 · Week 13 | **Submit your prototype by the start of class.** Upload a working .py or .ipynb and required files. Briefly explain who it helps, how to run it and one planned improvement. |
+| Jan 7 · In class | Let a classmate test it and fix one issue. |
+| Jan 13 · 23:59 | **Submit the finished project** with the evidence below. The final project is worth 20%. |
 
-The final project is due through **UNIPA on Wed, Jan 13, 2027 at 11:59 PM JST** and is worth **20%** of the course grade. The Week 14 in-class challenge is separate.
+The separate **30-minute Python basics exam** on January 14 is individual, without AI, and worth 20%.
 
-JP: 以下は制作の目安です。**提出するのは最終作品の完成版だけです。**
+JP: Week 12に制作を始めます。**試作版と完成版をUNIPAに提出**してください。時刻は日本時間です。
 
-| 週 | 取り組むこと |
+| 日時 | 取り組むこと |
 | --- | --- |
-| Week 11 · 12月10日 | 何を作るか、何を調べるか、誰に向けた作品かを決め、最初に作る機能を一つ選ぶ。 |
-| Week 12 · 12月17日 | その機能を動かし、よくある入力と、普段とは違う入力で試す。 |
-| Week 13 · 1月7日 | 実行手順をクラスメイトに渡して試してもらい、一か所直して提出ファイルをそろえる。 |
+| 12月17日 · Week 12 | 使う人を決めて、機能を一つ動かす。入力を変えて2回試す。 |
+| 1月7日 13:10 · Week 13 | **授業開始までに試作版を提出**。機能が一つ動く .py または .ipynb と必要なファイルに、使う人・実行方法・次に直す点を短く添える。 |
+| 1月7日 · 授業中 | クラスメイトに試してもらい、一か所改善する。 |
+| 1月13日 23:59 | 下記の提出物をそろえて**完成版を提出**。最終作品は成績の20%。 |
 
-最終プロジェクトは**2027年1月13日（水）23:59 JSTまでにUNIPAへ提出**します。成績の**20%**です。Week 14の授業内チャレンジは別に行います。
-## 提出物 / Required deliverables
+1月14日は別に**30分のPython基礎試験**を行います。個人で解答し、生成AIは使用不可。成績の20%です。
+
+## 完成版の提出物 / Final deliverables
 EN:
 
 1. **Runnable work** — A notebook or small program, plus the data and other files it needs. State one clear question or user need.

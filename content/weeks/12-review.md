@@ -5,54 +5,50 @@ preview: true
 phase: MAKE
 practice_mix: Human 50% · AI 50%
 practice_mix_ja: 人 50% · AI 50%
-title: One click, one function
-title_ja: クリック一回、関数一回
+title: Python exams and your final project
+title_ja: Python検定と最終プロジェクト
 course_date: 2026-12-17
 course_time: 13:10–14:50
-overview: Share last week’s image recognition projects, then trace how a click calls a function and changes the score.
-overview_ja: 先週の画像認識作品を見せ合ったあと、クリックで関数が呼び出され、ゲームの得点が変わる仕組みを探る。
-
-homework_title: Project milestone
-homework_title_ja: 制作の目安
+overview: Try certification-style Python questions, grade your answers and build the first working feature of your project.
+overview_ja: 検定形式の問題を体験し、自己採点。最終プロジェクトの制作を始め、機能を一つ動かす。
+notebook_title: 10-minute practice test
+notebook_title_ja: 10分の練習問題
+challenge_title: Project challenge
+challenge_title_ja: 最終作品チャレンジ
+homework_title: Submit your prototype
+homework_title_ja: 試作版の提出
+homework_due: 2027-01-07T13:10:00+09:00
 ---
 ## Lecture Flow
 EN: | Time | In class |
 | --- | --- |
-| 13:10–13:20 | Week 11 image recognition show-and-tell. Share in pairs, then a few volunteers present to the class. |
-| 13:20–13:25 | Play the 20-second click game. |
-| 13:25–13:35 | Trace how the functions change the score and time left. |
-| 13:35–13:50 | Try out click events and the timer in Tkinter. |
-| 13:50–14:20 | Change one game rule and compare the results. |
-| 14:20–14:40 | Get one feature of your final project working. |
-| 14:40–14:50 | Plan what to work on over winter break. |
+| 13:10–13:25 | Explore Python exams and work through three examples. |
+| 13:25–13:45 | Share last week’s work. Try app ideas and review project and exam expectations. |
+| 13:45–13:55 | Take a ten-minute practice test individually without AI. |
+| 13:55–14:00 | Check your answers and review mistakes. |
+| 14:00–14:30 | Build one feature of your own final project. |
+| 14:30–14:40 | Swap with a classmate and choose one improvement. |
+| 14:40–14:50 | Revise and check what to submit for the prototype. |
 JP: | 時間 | 今日の流れ |
 | --- | --- |
-| 13:10–13:20 | 先週の画像認識作品をペアで見せ合い、希望者がクラスで紹介する。 |
-| 13:20–13:25 | 20秒のクリックゲームに挑戦。 |
-| 13:25–13:35 | 得点と残り時間がどう変わるか、変数と関数を追う。 |
-| 13:35–13:50 | クリックとタイマーで関数が動く仕組みを試す。 |
-| 13:50–14:20 | ゲームのルールを一つ変えて、結果を比べる。 |
-| 14:20–14:40 | 最終作品の機能を一つ動かす。 |
-| 14:40–14:50 | 冬休みに取り組むことを決める。 |
+| 13:10–13:25 | Python検定を知る。例題を3問解く。 |
+| 13:25–13:45 | 先週の作品をペアで紹介。最終作品の実例・要件と期末試験を確認。 |
+| 13:45–13:55 | 10分の練習問題。個人で、生成AIなし。 |
+| 13:55–14:00 | 自己採点して、間違えた理由を確認。 |
+| 14:00–14:30 | 最終作品の試作。機能を一つ動かす。 |
+| 14:30–14:40 | ペアで試し、改善点を一つ決める。 |
+| 14:40–14:50 | 修正し、試作版の提出方法を確認。 |
 ## In-Class Notebook
-EN: Predict, run and modify short slide examples using the worked-example notebook.
-JP: スライドの短いコードを予想→実行→一つ修正。説明と結果が入った実行例Notebookを使う。
+EN: [Start the 10-minute practice test](weeks/week-12/practice.html) · Five questions, one per level. Work alone without AI. Select Grade for your score, answers and explanations. No submission.
+JP: [10分の練習問題を開く](weeks/week-12/practice.html)　各レベル1問、全5問。生成AIを使わず一人で解こう。「採点する」で点数と解説を確認。提出不要。
 ## In-Class Challenge
-EN: Change one rule in a small click game and test before/after. Then make one core feature of your own final project work. [Open instructions and files](weeks/week-12/challenge.html).
-JP: 小さなクリックゲームを一つのルールだけ変え、変更前後を確認する。その経験を使い、最終作品の中心となる機能を一つ動かす。 [手順とファイルを開く](weeks/week-12/challenge.html)。
+EN: Build one feature for someone who could use it. Try two inputs, let a classmate use it, then choose one change.
+JP: 使う人を決め、最終作品の機能を一つ動かす。入力を変えて2回試し、隣の人に使ってもらって改善点を一つ決めよう。
 ## Take-Home Assignment
-EN: Get one feature of your final project working. Test it with a typical input and an unusual one, and note what to improve next. Submit only the finished project on January 13.
-JP: 最終作品の機能を一つ動かす。普段の入力と普段とは違う入力で試し、次に直すことをメモしておく。提出は1月13日の完成版のみ。
-## Aha!
-EN: Share last week’s image recognition projects, then trace how a click calls a function and changes the score.
-JP: 先週の画像認識作品を見せ合ったあと、クリックで関数が呼び出され、ゲームの得点が変わる仕組みを探る。
-## Takeaway
-EN: Change it yourself, check the result and explain why.
-JP: 自分で変え、結果を確かめ、理由を説明する。
+EN: Submit a working prototype to UNIPA by the start of the next class. Include a .py or .ipynb, required files and a note about the user, how to run it and what you plan to improve. The finished project is due January 13 at 23:59 JST.
+JP: 次回の授業開始までに試作版をUNIPAへ。機能が一つ動く .py または .ipynb と必要なファイルに、使う人・実行方法・次に直す点を短く添える。完成版は1月13日23:59まで。
 ## Resources
-- [Week 12 Lecture — One click, one function](weeks/week-12/lecture.html) {lecture}
-- [ミニ講義の実行例 / Worked Examples](weeks/week-12/practice.ipynb) {fundamentals}
-- [チャレンジ・スターター / Challenge Starter](weeks/week-12/challenge-starter.ipynb) {notebook}
-- [チャレンジの手順 / Challenge Instructions](weeks/week-12/challenge.html) {challenge}
-- [制作の目安 / Project milestone](weeks/week-12/challenge.html#project-milestone) {homework}
+- [Week 12 Lecture — Python exams and your final project](weeks/week-12/lecture.html) {lecture}
+- [制作の手順と実例 / Build guide and examples](weeks/week-12/challenge.html) {challenge}
+- [試作版のチェック / Prototype checklist](weeks/week-12/challenge.html#prototype) {homework}
 - [Final Project Requirements](content/final-project.md) {support}

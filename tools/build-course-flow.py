@@ -73,15 +73,44 @@ W[10]=ascii_week.SPEC
 
 W[11]=vision_week.SPEC
 
+# Keep both versions of the Week 12 agenda on the same clock.
+WEEK12_SCHEDULE = [
+    ('13:10–13:20', '先週の画像認識作品をペアで見せ合い、希望者がクラスで紹介する。', 'Week 11 image recognition show-and-tell. Share in pairs, then a few volunteers present to the class.'),
+    ('13:20–13:25', '20秒のクリックゲームに挑戦。', 'Play the 20-second click game.'),
+    ('13:25–13:35', '得点と残り時間がどう変わるか、変数と関数を追う。', 'Trace how the functions change the score and time left.'),
+    ('13:35–13:50', 'クリックとタイマーで関数が動く仕組みを試す。', 'Try out click events and the timer in Tkinter.'),
+    ('13:50–14:20', 'ゲームのルールを一つ変えて、結果を比べる。', 'Change one game rule and compare the results.'),
+    ('14:20–14:40', '最終作品の機能を一つ動かす。', 'Get one feature of your final project working.'),
+    ('14:40–14:50', '冬休みに取り組むことを決める。', 'Plan what to work on over winter break.'),
+]
+
+def week12_flow():
+    return tuple(
+        header + '\n| --- | --- |\n' + '\n'.join(f'| {row[0]} | {row[col]} |' for row in WEEK12_SCHEDULE)
+        for col, header in [(1, '| 時間 | 今日の流れ |'), (2, '| Time | In class |')]
+    )
+
 W[12]=dict(title='One click, one function',title_ja='クリック一回、関数一回',date='2026-12-17',due=None,
- aim=('ゲームの入力・状態・更新を追い、イベントが関数を呼ぶことを理解する。','Trace game input, state and updates; understand that events call functions.'),
- flow=('0–10：ゲーム体験、10–25：状態と関数、25–40：イベントと繰り返し、40–70：ゲーム改造チャレンジ、70–90：自分の試作品、90–100：冬休みの作業を決める。','0–10 play; 10–25 state/functions; 25–40 events/repetition; 40–70 game modification challenge; 70–90 own prototype; 90–100 plan the break.'),
+ deck_version='20261216-showcase',
+ aim=('先週の画像認識作品を見せ合ったあと、クリックで関数が呼び出され、ゲームの得点が変わる仕組みを探る。','Share last week’s image recognition projects, then trace how a click calls a function and changes the score.'),
+ flow=week12_flow(),
  brief=('小さなクリックゲームを一つのルールだけ変え、変更前後を確認する。その経験を使い、最終作品の中心となる機能を一つ動かす。','Change one rule in a small click game and test before/after. Then make one core feature of your own final project work.'),
  requirements=[('入力→関数→状態→表示を、ゲームの一手で説明する。','Explain input → function → state → display for one game action.'),('一つのルールを変え、通常と境界の結果を確認する。','Change one rule and check normal/boundary behavior.'),('自分の最終作品の動く機能一つと、次に直すことを保存する。','Save one working feature of your project and the next repair needed.')],
  homework=('最終作品の機能を一つ動かす。普段の入力と普段とは違う入力で試し、次に直すことをメモしておく。提出は1月13日の完成版のみ。','Get one feature of your final project working. Test it with a typical input and an unusual one, and note what to improve next. Submit only the finished project on January 13.'),
  slides=[
- H('あと1回だけ。','そのクリックで、何が変わる？','What changes when you click?',stamp='SCORE 0'),
- slide('まず、遊ぶ','的を押すと得点、時間が0なら終了。ブラウザ版はPythonのルールをJavaScriptで再現。','Click the target to score; stop at zero time. JavaScript simulates the Python rules in this browser.','interactive',demo='game'),
+ slide('何が見えた？',
+       '先週のNotebookを開いて、隣の人に元の画像と結果を見せよう。<br>予想と違ったところは？',
+       'Open last week’s notebook. Show a partner your original image and your result.<br>What surprised you?',
+       'showcase', kicker=bi('第11回の画像認識作品を紹介 · 10分','WEEK 11 · IMAGE RECOGNITION · 10 MIN'),
+       extra='<details class="photo-reveal"><summary>'
+             '<span class="photo-pair">'
+             '<img src="../week-11/reitaku.jpg" width="1200" height="800" alt="">'
+             '<img src="../week-11/remix-cat.jpg" width="1200" height="800" alt="">'
+             '</span>'
+             '<span class="photo-action">'+bi('授業の例 · 写真をクリックして結果を見る','Class example · Click the photo to see the result')+'</span>'
+             '<span class="photo-action">'+bi('検出した顔をネコに置き換えた · 元の写真を見る','Detected faces become cats · Show the original')+'</span>'
+             '</summary></details>'),
+ slide('今度は、クリックで何が変わる？','Start を押そう。20秒間で的を何回クリックできる？','Press Start. How many times can you hit the target in 20 seconds?','interactive',demo='game'),
  C('ゲームにも、同じ変数','得点、残り時間、動作中か。文字や画像の前に、数値の変化を確かめる。','Score, time left and running state. Check the numbers before adding visuals.', 'score = 0\nseconds_left = 3\nwhile seconds_left > 0:\n    seconds_left -= 1\n    print(seconds_left)\nprint("Finished")'),
  C('クリック一回で、関数一回','hitは状態を受け取り、次の得点を返す。0秒なら増えない。','hit receives state and returns the next score; no points at zero seconds.', 'def hit(score, seconds_left):\n    if seconds_left > 0:\n        return score + 1\n    return score\n\nprint(hit(0, 3))\nprint(hit(1, 0))'),
  slide('command=hit と hit()','command=hitは「押されたら呼ぶ関数」を渡す。command=hit()は今呼んでしまう。配布GUIは引数なしのon_hitを使う。global scoreは外側の得点を書き換える宣言。中心のhitは値を返すだけ。','command=hit supplies a callback; command=hit() calls it immediately. The GUI uses the no-argument on_hit wrapper. global score lets that wrapper update module-level state; the core hit function only returns a value.','comparison'),
@@ -206,7 +235,7 @@ EN_TITLES={
 
 8:['“Can I use this?”','Whose budget?','Give the subtraction a name','Values in, result out','Explain an empty result','Two useful checks','Check it by hand','Alternative: bicycle theft','Counting uses the same for','30 MIN / CHALLENGE','Watch the tester','Show one repair'],
 9:['Three people, three budgets','The process you already know','def does not call the function','Pass the arguments','Slow down one call','print and return','What is stored in result?','A for inside a function','Count the work in one call','A for that calls a function','Trace the loop and function','How many comparisons?','Returning too early','An empty input still returns','A new local list each call','30 MIN / CHALLENGE','Explain three lines','Next: outside the cell'],
-12:['One more click','Play first','Games have ordinary variables','One click calls one function','command=hit versus hit()','Do not freeze the event loop','Check rules without a window','Launch the game as a script','What if clicks start timers?','30 MIN / CHALLENGE','One working project feature','Before the winter break'],
+12:['What did it see?','What changes when you click now?','Games have ordinary variables','One click calls one function','command=hit versus hit()','Do not freeze the event loop','Check rules without a window','Launch the game as a script','What if clicks start timers?','30 MIN / CHALLENGE','One working project feature','Before the winter break'],
 13:['Are all the files there?','Start with a fresh run','A small complete submission','One function, several entry points','Check a hit','Optional: the shooter','The tester uses only the README','What needs changing?','A small check you can explain','30 MIN / CHALLENGE','Final submission: January 13','Next week: individual understanding'],
 14:['Check it yourself','Separate from the final project','Check your environment','Permitted resources','Practice: predict the output','Practice: verify a repair','Four criteria, five points each','Use the time well','Begin the actual challenge','Save and submit']}
 
@@ -279,8 +308,10 @@ def build_week(week,spec):
                         [('challenge.html','課題・提出方法','Assignment / submission')])
         body+=s.get('extra','')
         assert len(EN_TITLES[week])==len(spec['slides'])
-        content.append(f'<section class="slide lesson-slide layout-{layout}" data-slide data-slide-number="{i}" data-ink-id="w{week}-{i}" hidden><p class="slide-kicker">WEEK {week:02} · {html.escape(spec["title"])}</p><h{1 if layout=="hero" else 2}>'+bi(html.escape(title),html.escape(EN_TITLES[week][i-1]))+f'</h{1 if layout=="hero" else 2}>'+('<div class="large-stamp">'+s['stamp']+'</div>' if s.get('stamp') else '')+body+'</section>')
-    head=page_head(f'Week {week:02} · {spec["title"]}','course-decks.css','course-decks.js',spec.get('version',VERSION))
+        kicker=s.get('kicker') or f'WEEK {week:02} · {html.escape(spec["title"])}'
+        heading='h1' if layout in ('hero','showcase') else 'h2'
+        content.append(f'<section class="slide lesson-slide layout-{layout}" data-slide data-slide-number="{i}" data-ink-id="w{week}-{i}" hidden><p class="slide-kicker">{kicker}</p><{heading}>'+bi(html.escape(title),html.escape(EN_TITLES[week][i-1]))+f'</{heading}>'+('<div class="large-stamp">'+s['stamp']+'</div>' if s.get('stamp') else '')+body+'</section>')
+    head=page_head(f'Week {week:02} · {spec["title"]}','course-decks.css','course-decks.js',spec.get('deck_version',spec.get('version',VERSION)))
     head+=f'<link rel="stylesheet" href="../../assets/slide-annotations.css"><script src="../../assets/slide-annotations.js" defer></script><script src="../../assets/slide-swipe.js" defer></script></head><body class="lecture-page course-deck" data-week="{week}" data-release="{release}"><header class="lecture-header"><a id="lecture-return" class="return-link" href="../../agenda.html?open={week:02}#week-{week:02}">← '+bi('授業予定','Agenda')+'</a><span class="lecture-mark">PRG / 26–2</span><button id="language-toggle" class="language-toggle" type="button" aria-label="Switch language">EN</button></header>'
     trace=[dict(phase='Ready / 予想',line=-1,state='menu: 4 items\nbudgets: [500, 700, 1000]',output='')]
     lines=[]

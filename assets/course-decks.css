@@ -44,3 +44,30 @@ html.course-slide-navigation{scrollbar-gutter:stable}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .lesson-links .lesson-file{display:flex;align-items:baseline;flex-wrap:wrap;gap:.5rem 1.2rem;width:100%;padding:.6rem 0;border-bottom:1px solid #dce2de}.lesson-file>span{flex:1 1 15rem}.lesson-links .lesson-file a{font-size:.9rem;border-bottom:1px solid #315876;white-space:nowrap;margin:0}
+
+/* Week 12 opens with a before/after from the image recognition lab. */
+.course-deck .layout-showcase {
+  display:grid;
+  grid-template-columns:minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows:1fr auto 1fr;
+  column-gap:4vw;
+  align-content:center;
+  align-items:start;
+}
+.layout-showcase .slide-kicker {align-self:end; margin:0 0 1.2rem}
+.course-deck .layout-showcase h1 {font-size:clamp(2rem,5vw,5.35rem); margin:0 0 1.3rem; text-wrap:balance}
+.layout-showcase .lesson-lead {margin:0; text-wrap:pretty}
+.layout-showcase .photo-reveal {grid-column:2; grid-row:1/4; align-self:center}
+.photo-reveal summary {display:block; cursor:pointer}
+.photo-reveal summary:focus-visible {outline:3px solid var(--blue); outline-offset:5px}
+.photo-reveal summary::-webkit-details-marker {display:none}
+.photo-pair {display:grid}
+.photo-pair img {grid-area:1/1; display:block; width:100%; height:auto}
+.photo-reveal:not([open]) img:last-child, .photo-reveal[open] img:first-child,
+.photo-reveal:not([open]) .photo-action:last-child, .photo-reveal[open] .photo-action:not(:last-child) {display:none}
+.photo-action {display:block; margin-top:.7rem; color:var(--blue); font-size:clamp(.8rem,1.1vw,1rem); text-decoration:underline; text-underline-offset:.26em; text-decoration-color:#afbfca}
+.photo-reveal summary:hover .photo-action {text-decoration-color:currentColor}
+@media(max-width:680px) {
+  .course-deck .layout-showcase {display:block}
+  .layout-showcase .photo-reveal {margin-top:1.3rem}
+}

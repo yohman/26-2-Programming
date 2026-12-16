@@ -23,7 +23,7 @@ homework_due: 2027-01-07T13:10:00+09:00
 EN: | Time | In class |
 | --- | --- |
 | 13:10–13:25 | Explore Python exams and work through three examples. |
-| 13:25–13:45 | Share last week’s work. Try app ideas and review project and exam expectations. |
+| 13:25–13:45 | Share last week’s work. Try three interactive projects and review project and exam expectations. |
 | 13:45–13:55 | Take a ten-minute practice test individually without AI. |
 | 13:55–14:00 | Check your answers and review mistakes. |
 | 14:00–14:30 | Build one feature of your own final project. |
@@ -32,7 +32,7 @@ EN: | Time | In class |
 JP: | 時間 | 今日の流れ |
 | --- | --- |
 | 13:10–13:25 | Python検定を知る。例題を3問解く。 |
-| 13:25–13:45 | 先週の作品をペアで紹介。最終作品の実例・要件と期末試験を確認。 |
+| 13:25–13:45 | 先週の作品をペアで紹介。図鑑・チャット・花火を試し、最終作品の要件と期末試験を確認。 |
 | 13:45–13:55 | 10分の練習問題。個人で、生成AIなし。 |
 | 13:55–14:00 | 自己採点して、間違えた理由を確認。 |
 | 14:00–14:30 | 最終作品の試作。機能を一つ動かす。 |

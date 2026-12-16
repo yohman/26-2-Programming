@@ -31,10 +31,12 @@ test('Week 12 uses one practice paper in the activity and lecture, separate from
 
 test('Lecture moves from samples to project, exam, practice and project work',()=>{
   const sections=[...lecture.matchAll(/data-ink-id="w12-([^"]+)"/g)].map(m=>m[1]);
-  assert.deepEqual(sections,['prompt','certifications','why','sample-1','sample-2','sample-4','project','apps','minimum','rain','explain','rubric','dates','exam','practice','make','build','pair','submit']);
+  assert.deepEqual(sections,['prompt','certifications','why','sample-1','sample-2','sample-4','project','apps','minimum','evolve','explain','rubric','dates','exam','practice','make','build','pair','submit']);
   assert.equal(JSON.parse(read('tools/course-flow-manifest.json')).find(w=>w.week===12).slides,sections.length);
   assert.equal((lecture.match(/data-reveal/g)||[]).length,3);
-  assert.ok(lecture.includes('data-limit="70"') && lecture.includes('id="tap-cat"'));
+  assert.equal((lecture.match(/data-pick=/g)||[]).length,3);
+  for(const id of ['app-life','app-chat','app-beats']) assert.ok(lecture.includes('id="'+id+'"'));
+  assert.doesNotMatch(lecture+challenge,/tap-cat|隣に座れる|傘を持つ|class="umbrella"/);
   assert.match(agenda,/homework_due: 2027-01-07T13:10:00\+09:00/);
   assert.match(challenge,/id="prototype"/);
   for(const file of ['content/final-project.md','content/course-guide.md','weeks/week-11/lecture.html']){
@@ -53,4 +55,16 @@ test('Agenda deadlines show the actual time in Tokyo for the prototype and final
   const final = deadline({homework_due:'2027-01-13T23:59:00+09:00'});
   assert.match(final,/23:59 JST/);
   assert.match(final,/11:59\sPM JST/);
+});
+
+test('The live project walkthrough, prototype guide and student notebook use the same Python',()=>{
+  const runs=JSON.parse(lecture.match(/id="form-traces">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(runs.map(r=>r.forms),[['GHOST','BROCCOLI','LEGEND'],['GHOST','GHOST','BROCCOLI']]);
+  const notebook=JSON.parse(read('weeks/week-12/practice.ipynb'));
+  const examples=notebook.cells.filter(c=>c.cell_type==='code').slice(-3);
+  assert.equal(examples[0].source.trim(),runs[0].code);
+  for (const cell of examples) {
+    const source=cell.source.trim().replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+    assert.ok(challenge.includes(source) || challenge.includes(source.replaceAll('&quot;','"')));
+  }
 });

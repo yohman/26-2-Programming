@@ -48,8 +48,8 @@ EN:
 
 **Examples for requirement 3**
 
-- **Loop** — My `for day in forecast_days` loop checks one day at a time. When the rain chance is at least 60%, it adds that date to the umbrella list.
-- **Function** — `needs_umbrella(rain_chance)` takes the rain chance for one day. It returns `True` for an input of 70. I call it inside the loop to decide whether to add that day to the list.
+- **Loop** — `for sleep in [2, 5, 8]` tries three amounts of sleep with three assignments left. Each time I call `form(sleep, 3)` and print the character it returns so I can compare the three results.
+- **Function** — `form(5, 3)` subtracts three assignments from five hours of sleep. That leaves 2 HP, so the function returns `BROCCOLI`. With five assignments I get 0 HP and the character changes to `GHOST`.
 
 AI may help generate, revise, or explain code, but you are responsible for understanding and testing it. AI access is not required for the project grade. Do not accept a large unexplained rewrite. Credit data, images, libraries, and outside code.
 
@@ -64,8 +64,8 @@ JP:
 
 **要件3の説明例**
 
-- **ループ** — `for day in forecast_days` で予報を1日ずつ確認します。降水確率が60%以上なら、その日付を「傘が必要な日」のリストに追加します。
-- **関数** — `needs_umbrella(rain_chance)` は1日分の降水確率を受け取ります。70を渡すと `True` を返します。ループの中でこの関数を呼び、その日をリストに追加するか判断します。
+- **ループ** — `for sleep in [2, 5, 8]` で睡眠時間を2時間、5時間、8時間と変えます。残りの課題は3つに固定し、毎回 `form(sleep, 3)` が返すキャラ名を表示して、結果を比べます。
+- **関数** — `form(5, 3)` は睡眠5時間から課題3つを引いて、体力を2と計算します。体力は0より大きく4未満なので、`BROCCOLI` を返します。課題が5つに増えると、体力は0になり `GHOST` に変わります。
 
 AIに生成・修正・説明を手伝わせてもかまいませんが、理解と検証は自分の責任です。AIへのアクセスの有無は評価に影響しません。説明できない大きな書き換えをそのまま使わないでください。データ、画像、ライブラリ、外部コードの出典も示します。
 ## 評価（20点） / Assessment (20 points)

@@ -23,7 +23,7 @@ body.kentei {--paper:#fff;--blue:#214fde;--ink:#121d30;--soft:#526377;--line:#d7
 .kentei .ks h3 {font-size:clamp(1.2rem,calc(2.1 * var(--u)),2.6rem)}
 .kentei .folio{font:500 clamp(.74rem,calc(1.12 * var(--u)),1.3rem)/1.5 var(--mono);color:var(--blue);letter-spacing:.055em;margin:0 0 2.8vh}
 .kentei .sub{color:var(--soft);font-size:clamp(1rem,calc(1.68 * var(--u)),2rem);line-height:1.65;text-wrap:pretty;word-break:auto-phrase}
-.kentei .ks .sub+.sub,.kentei .ks .sub+a,.ks .end-links,.ks .lines+a,.ks .apps+.sub{margin-top:2.3vh}
+.kentei .ks .sub+.sub,.kentei .ks .sub+a,.ks .end-links,.ks .lines+a{margin-top:2.3vh}
 .kentei .ks>a,.kentei .end-links {font-size:clamp(.95rem,calc(1.42 * var(--u)),1.7rem);align-self:flex-start}
 .kentei .end-links{display:flex;gap:1.4em;flex-wrap:wrap}
 .kentei .ks em,.cover h1>span{font-style:normal;color:var(--blue)}
@@ -53,7 +53,7 @@ body.kentei {--paper:#fff;--blue:#214fde;--ink:#121d30;--soft:#526377;--line:#d7
 .target{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--ink);color:white;min-height:32vh}
 .target code{font-size:clamp(3rem,calc(6 * var(--u)),8rem);color:#baf566}
 .target small{font:400 1rem var(--mono);color:#adc0d5}
-.ks :is(.picks,.riddle-foot,.apps,.settings,.timer) button,.test button,.timer button{color:inherit;border:none;background:transparent;padding:0}
+.ks :is(.picks,.riddle-foot,.settings,.timer) button,.test button,.timer button{color:inherit;border:none;background:transparent;padding:0}
 .picks{display:grid}
 .ks .picks button{display:flex;align-items:center;gap:2.1vw;padding:.5em .65em;text-align:left;font:clamp(1.1rem,calc(2.15 * var(--u)),2.8rem)/1.22 var(--mono);border-top:1px solid var(--line)}
 .picks code,.q-choices code,.q-result code{white-space:pre}
@@ -67,34 +67,9 @@ body.kentei {--paper:#fff;--blue:#214fde;--ink:#121d30;--soft:#526377;--line:#d7
 .reason strong{color:#087659;margin-right:.75em}
 .reason,.ks details[open] .sub,.q-result{animation:up .24s ease-out both}
 @keyframes up{from{opacity:0;transform:translateY(6px)}}
-.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 calc(-1 * var(--inset))}
-.apps>div{padding:3.4vh 3vw;display:grid;grid-template-rows:auto minmax(0,1fr) auto 1.5em;gap:1.3vh;min-height:39vh}
-.apps .meter{display:flex;align-items:baseline;justify-content:space-between;font-size:clamp(.95rem,calc(1.42 * var(--u)),1.8rem)}
-.apps output{font:500 1.65em var(--mono)}
-.apps small{font-size:clamp(.8rem,calc(1.1 * var(--u)),1.25rem)}
-.umbrella{background:#224edb;color:white}
-.umbrella svg{width:100%;height:21vh}
-.umbrella input{width:100%;accent-color:#ffd558;cursor:pointer}
-.umbrella:not(.dry) .sun,.umbrella.dry :is(.canopy,.drops){display:none}
-.drops{animation:rain .92s linear infinite}
-@keyframes rain{from{transform:translate(7px,-15px)}to{transform:translate(-7px,15px)}}
-.arcade{background:#11192e;color:#f4f8fe}
-.ks #tap-cat{font-size:clamp(2.4rem,calc(5 * var(--u)),6.4rem);line-height:1;color:#f6a6db;touch-action:manipulation;user-select:none;align-self:stretch}
-#tap-cat:active{transform:translateY(3px);color:#fff}
-.studio{background:#d8f6e9}
-.seats{display:grid;grid-template-columns:repeat(6,1fr);gap:.55vw;width:min(21vw,32vh);align-self:center;justify-self:center}
-.seats i{background:white;aspect-ratio:1.12;border-radius:20% 20% 5% 5%;box-shadow:inset 0 -.22em 0 #0001}
-.seats .taken{background:#93cbb8}.seats .found{background:#055846}
-.ks #group-size button{padding:.2em .5em;border-radius:2em}
-.ks #group-size button[aria-pressed=true]{background:#055846;color:white}
 .rule{grid-template-columns:minmax(0,1.34fr) minmax(0,1fr)}
 .settings {gap:.6em;font:clamp(1rem,calc(1.9 * var(--u)),2.4rem) var(--mono)}
 .ks .settings [aria-pressed=true],.ks .timer button[data-start]:hover{background:var(--blue);color:white;border-color:var(--blue)}
-.rain-bars{display:flex;align-items:end;gap:1vw;height:26vh;border-bottom:1px solid var(--line);margin:.7rem 0}
-.rain-bars div{height:var(--value);flex:1;background:#e1e9f6;color:var(--soft);font:clamp(.76rem,calc(1.4 * var(--u)),1.5rem) var(--mono);text-align:center;padding:.34em 0}
-.rain-bars .bring{background:var(--blue);color:white}
-.threshold-output{display:block;white-space:pre;font:500 clamp(1rem,calc(1.4 * var(--u)),1.8rem) var(--mono);color:var(--blue);margin:.6rem 0}
-.kentei .rule .sub{font-size:clamp(.93rem,calc(1.25 * var(--u)),1.55rem)}
 .passages{gap:2.3vw;align-items:start}
 .passages .source{min-height:7em}
 .kentei summary{color:#234fac;cursor:pointer;font-size:clamp(1.05rem,calc(1.68 * var(--u)),2rem);margin:2vh 0 .5em}
@@ -126,9 +101,6 @@ body.kentei {--paper:#fff;--blue:#214fde;--ink:#121d30;--soft:#526377;--line:#d7
   .kentei .cover,.kentei .routes,.kentei .rule,.kentei .riddle,.kentei .passages,.kentei .exam-grid{grid-template-columns:1fr;gap:1.4rem}
   .kentei .routes strong{font-size:2.7rem}
   .lines>div,.guide .lines>div,.k-why .lines>div,.k-rubric .lines>div{grid-template-columns:1fr;gap:.4em;padding:1.1rem 0;font-size:1.06rem}
-  .apps{grid-template-columns:1fr}
-  .apps>div{padding:1.6rem 7vw;min-height:280px}
-  .seats{width:185px;gap:5px}
   .cover svg{order:-1}
   .riddle-foot{flex-wrap:wrap;gap:.6em}
   .target{min-height:120px}

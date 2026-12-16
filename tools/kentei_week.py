@@ -3,21 +3,14 @@ from contextlib import redirect_stdout
 from io import StringIO
 from html import escape
 import json
+import project_demos as demos
 
 RELEASE = '2026-12-17T12:00:00+09:00'
-VERSION = '20261217-kentei'
+VERSION = '20261217-studio'
 PROJECT = '../../final-project.html'
 SAMPLES = 'https://programming-sc.com/sample/'
 PDF = 'https://programming-sc.com/wp-content/themes/programming_sc_theme/img/sample/pdf/python/sample_python_lv{}.pdf?ver=20251128'
 TITLE = ('Python検定と最終プロジェクト', 'Python exams and your final project')
-WEATHER = '''def bring(rain, limit):
-    return rain >= limit
-
-forecast = [20, 60, 80, 40, 70]
-for rain in forecast:
-    if bring(rain, 60):
-        print(rain)'''
-
 # Short, original exercises using the question formats in the linked samples.
 EXAMPLES = [
     (1, 1, 'この出力になるのは？', 'Which line makes this output?',
@@ -138,23 +131,21 @@ def deck():
         add('sample-'+str(example[0]),exercise(example))
     add('project',label('02 &nbsp; / &nbsp; FINAL PROJECT &nbsp; · &nbsp; 20%')+'<h2 class="huge">'+b('誰のために、<br><em>何をつくる？</em>','Who’s it for?<br><em>What will you build?</em>')+'</h2>'
         +note('先週の画像認識作品を隣の人に見せて、使い道を一つ考えよう。','Show a classmate last week’s image project. Find one way someone could use it.'))
-    add('apps',label('LIVE &nbsp; / &nbsp; '+b('3つとも触ってみよう','Try all three'))+title('あなたなら、どう変える？','What would you change?')+apps()
-        +note('データ分析、道具、ゲーム。過去の作品から発展させてもOK。','Investigate data, build a tool or invent a game. You can expand a previous assignment.'))
+    add('apps',demos.apps())
     add('minimum',label('PYTHON &nbsp; / &nbsp; CORE')+title('一つの機能に、これだけ。','One feature, three ingredients.')
         +rows([('× 2','異なる2つの入力や設定で、結果を見せる。','Show the results for two different inputs or settings.'),
                ('for / while + if','繰り返しの中で、条件に合うものを選ぶ。','Use a loop and a decision that matter to your idea.'),
                ('def → return','引数を受け取り、結果を返す関数を使う。','Use a function that takes a parameter and returns a value.')])
         +note('使う人や調べたい問いを一つ決めよう。文字だけの出力でもOK。','Pick a user or a question. Plain text output is fine.'))
-    add('rain',label('DEMO &nbsp; / &nbsp; SAMPLE FORECAST')+title('何％から傘を持つ？','When would you carry an umbrella?')
-        +'<div class="rule">'+py(WEATHER)+'<div><div class="settings"><button data-limit="60" aria-pressed="true">60%</button><button data-limit="70" aria-pressed="false">70%</button></div>'
-        +'<div class="rain-bars"></div><output class="threshold-output" aria-live="polite"></output>'+note('青い棒が傘を持つ日。数字は降水確率。','Blue bars mark umbrella days. Numbers show the chance of rain.')+'</div></div>')
+    add('evolve',label('DEMO &nbsp; / &nbsp; CAMPUS DEX')+title('限界を決めるのは、どの行？','Which line decides your evolution?')
+        +demos.walkthrough(py,result))
     add('explain',label('REQUIREMENT 03 &nbsp; / &nbsp; '+b('自分の言葉で2か所','EXPLAIN TWO PASSAGES'))+title('この2か所、説明できる？','Can you explain these two parts?')
         +'<div class="passages">'+''.join('<div>'+py(code)+'<details><summary>'+b(j,e)+'</summary>'+note(a,z)+'</details></div>'
            for code,j,e,a,z in [
-              (WEATHER.split('\n\n')[0],'① 60 と 60 を渡すと？','① What does bring(60, 60) return?',
-              '60 ≥ 60 なので True。>= を > にすると False に変わる。','60 ≥ 60 gives True. Changing >= to > would give False.'),
-              ('for rain in forecast:\n    if bring(rain, 60):\n        print(rain)','② その結果をどこで使う？','② Where does that value go?',
-              '予報を1日ずつ調べ、True の日の確率だけを表示する。','The loop checks each day. Only a True result sends the value to print.')
+              (demos.FORM.split('\n\n')[0],'① 睡眠5時間、課題5個なら？','① Five hours of sleep and five assignments?',
+               'hp は 0。最初の条件で GHOST を返す。&lt;= を &lt; に変えると BROCCOLI になる。','hp is 0. The first test returns GHOST. With &lt; instead of &lt;= it would return BROCCOLI.'),
+              (demos.FORM.split('\n\n')[1],'② 3人のうち、誰が神になる？','② Who becomes a legend?',
+               '課題は全員3個。睡眠が2、5、8時間なら hp は −1、2、5。最後の人だけ LEGEND と表示する。','All have three assignments. With 2, 5 and 8 hours of sleep, hp is −1, 2 and 5. Only the last prints LEGEND.')
            ])+'</div>'+note('自分の作品のセルやファイルを示し、入力・処理・結果の使い道を説明しよう。','Point to your own cells or files. Trace an input, the steps and how you use the result.'))
     add('rubric',label('FINAL PROJECT &nbsp; / &nbsp; 20 POINTS')+title('完成版で見るところ','How the final project is marked')
         +rows([('06','誰のための作品か。自分で工夫した点は？','Creativity and design. What did you change for your user?'),
@@ -190,28 +181,9 @@ def deck():
         +'<div class="end-links">'+link('challenge.html#prototype','試作版のチェック','Prototype checklist')+link(PROJECT,'1月13日の完成版の要項','January 13 final requirements')+'</div>')
     return slides
 
-def apps():
-    seats=''.join(f'<i class="{"taken" if c=="x" else "free"}"></i>' for c in 'oxoooxxoooxoxxxxoooxxoxo')
-    return f'''<div class="apps"><div class="umbrella">
-        <h3>{b("傘、いる？","Umbrella?")}</h3>
-        <svg viewBox="0 0 280 170" aria-hidden="true">
-        <g class="drops" stroke="white" stroke-width="3" stroke-linecap="round">
-        {''.join(f'<path d="M{x} {y}l-5 10"/>' for x in range(18,290,27) for y in range(x%32,148,37))}</g>
-        <g class="canopy"><path d="M141 14v121a14 14 0 1 1-28 0" stroke="#122147" fill="none" stroke-width="7" stroke-linecap="round"/>
-        <path fill="#ffe477" d="M46 104a95 85 0 0 1 190 0q-24-22-48 0q-47-22-94 0q-24-22-48 0"/>
-        <path fill="#ffae31" d="M94 104q3-73 47-85q44 12 47 85q-47-22-94 0"/></g>
-        <circle class="sun" cx="140" cy="87" r="53" fill="#ffdd58"/></svg>
-        <div class="meter"><output id="chance">70%</output><span id="advice"></span></div>
-        <label><span class="sr">{b("降水確率","Rain chance")}</span><input id="rain" type="range" min="0" max="100" step="10" value="70"></label></div>
-      <div class="arcade"><h3>{b("ネコ連打","Cat tap")}</h3><button type="button" id="tap-cat" aria-label="Tap the cat"><code>=^.^=</code></button>
-      <div class="meter"><output id="taps">00</output><span id="playtime">5.0 s</span></div><small id="cat-caption">{b("ネコをタップして開始","Tap the cat to start")}</small></div>
-      <div class="studio"><h3>{b("隣に座れる？","Sit together?")}</h3><div class="seats" aria-hidden="true">{seats}</div>
-      <div class="meter" id="group-size">{''.join(f'<button type="button" data-size="{n}" aria-pressed="{str(n==2).lower()}">{n}'+b('人',' seats')+'</button>' for n in (2,3,4))}</div>
-      <small id="seat-status" aria-live="polite"></small></div></div>'''
-
 SCHEDULE = [
     ('13:10–13:25','Python検定を知る。例題を3問解く。','Explore Python exams and work through three examples.'),
-    ('13:25–13:45','先週の作品をペアで紹介。最終作品の実例・要件と期末試験を確認。','Share last week’s work. Try app ideas and review project and exam expectations.'),
+    ('13:25–13:45','先週の作品をペアで紹介。図鑑・チャット・花火を試し、最終作品の要件と期末試験を確認。','Share last week’s work. Try three interactive projects and review project and exam expectations.'),
     ('13:45–13:55','10分の練習問題。個人で、生成AIなし。','Take a ten-minute practice test individually without AI.'),
     ('13:55–14:00','自己採点して、間違えた理由を確認。','Check your answers and review mistakes.'),
     ('14:00–14:30','最終作品の試作。機能を一つ動かす。','Build one feature of your own final project.'),
@@ -269,10 +241,11 @@ def challenge():
         +'<div class="end-links">'+link('lecture.html?slide=8','動く作例を試す','Try the live examples')+link(PROJECT,'最終作品の要項','Final project guide')+'</div>'
         +title('今日の30分','Your first 30 minutes')
         +rows([('05 min','「誰が、何を入力して、何がわかる？」を1行で書こう。','Write one line about the user, input and useful result.'),
-               ('20 min','小さなデータで動かそう。たとえば、降水確率から傘が必要な日を選ぶ。','Start with a small dataset. For example, choose umbrella days from a forecast.'),
+               ('20 min','キャラを決める、返事を選ぶ、花火の色を決める。自分の作品のルールを一つ動かそう。','Pick a creature, choose a reply or select a firework color. Get one rule of your own working.'),
                ('05 min','入力や設定を変えてもう一度。予想と合っている？','Change the input or setting. Does the result match your prediction?')])
-        +'<details><summary>'+b('例を見る　傘を持つ日を選ぶ','See an example · Umbrella days')+'</summary>'+py(WEATHER)
-        +'<pre class="out" data-no-copy>'+result(WEATHER)+'</pre>'+note('これはサンプルデータです。60 を 70 に変えると、何が消える？','These are sample data. Change 60 to 70. Which result disappears?')+'</details>'
+        +title('作例の中身をPythonで試そう','Try the Python behind the demos')
+        +note('自分のテーマは自由。下の例はスライドの仕組みを短くしたものです。','Choose any theme. These short programs illustrate the rules behind the slide demos.')
+        +demos.guide(py,result)
         +'<div class="end-links">'+link('../../viewer.html?file=weeks%2Fweek-12%2Fpractice.ipynb','実行例を見る','View worked examples')+link('../../viewer.html?file=weeks%2Fweek-12%2Fchallenge-starter.ipynb','任意のひな形を開く','Optional project notebook')+'</div>'
         +title('ペアで10分','Ten minutes in pairs')
         +note('操作は相手に任せる。迷ったところを聞いて交代。次に直す点を一つ記録しよう。','Give your classmate the controls. Ask what was confusing, swap roles, and note one change.')
@@ -294,7 +267,7 @@ def build(root,c):
         if quiz:
             head+=f'<link rel="stylesheet" href="quiz.css?v={VERSION}"><script src="quiz.js?v={VERSION}" defer></script>'
         if deck:
-            head+=f'<script src="kentei.js?v={VERSION}" defer></script>'
+            head+=f'<link rel="stylesheet" href="projects.css?v={VERSION}"><script src="kentei.js?v={VERSION}" defer></script><script src="projects.js?v={VERSION}" defer></script>'
         cls='lecture-page course-deck' if deck else 'work-page'
         return head+f'''</head><body class="kentei {cls}" data-week="12" data-release="{RELEASE}">
 <header class="lecture-header"><a id="lecture-return" class="return-link" href="../../agenda.html?open=12#week-12">← {b('授業予定','Agenda')}</a><span class="lecture-mark">PRG / 26–2</span><button id="language-toggle" class="language-toggle" type="button">EN</button></header>'''+content+(quiz_data() if quiz else '')+'</body></html>\n'
@@ -309,7 +282,8 @@ def build(root,c):
     cells=[c.mdcell('# Python · Week 12\n\nまず出力を予想してから実行。 / Predict, then run.')]
     for i,ex in enumerate(EXAMPLES,1):
         cells.extend([c.mdcell(f'## {i} · {ex[2]} / {ex[3]}'), c.codecell(ex[4],result(ex[4])+'\n',i)])
-    cells.extend([c.mdcell('## 4 · 傘が必要な日 / Umbrella days\n\n60 → 70 でどう変わる？ / Change 60 to 70.'),c.codecell(WEATHER,result(WEATHER)+'\n',4)])
+    for i,(ja,en,code,hint,tip) in enumerate(demos.EXAMPLES,4):
+        cells.extend([c.mdcell(f'## {i} · {ja} / {en}\n\n{hint}\n\n{tip}'), c.codecell(code,result(code)+'\n',i)])
     c.notebook(dest/'practice.ipynb',cells)
     c.notebook(dest/'challenge-starter.ipynb',[
         c.mdcell('# 作品名 / Project title\n\n誰が使う？ / Who will use it?\n\n入力 → 結果 / Input → result'),

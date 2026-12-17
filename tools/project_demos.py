@@ -3,7 +3,7 @@ import ast
 from contextlib import redirect_stdout
 from functools import lru_cache
 from html import escape
-from io import StringIO
+from io import BytesIO, StringIO
 from itertools import product
 import json
 from pathlib import Path
@@ -12,16 +12,16 @@ from unittest.mock import patch
 
 FOLDER = Path(__file__).resolve().parents[1] / 'weeks/week-12'
 EXAMPLES = {
-    'chat': ('同じ「次は？」に、違う返事。', 'Same question. A different reply.', '04 · 06 · 09',
-             '単語に反応するチャットに記憶を追加。課題をリストに残し、「完了」で先頭の1件を消す。',
-             'Give a keyword bot a memory. Keep a task list and remove the first task when you type 完了.',
-             '課題名を入力。次は？ → 完了 → 次は？ の順で試し、q で終了。あとで と言ったら、先頭の課題を最後に回せる？',
-             'Type a task, then 次は？ → 完了 → 次は？. Quit with q. Could あとで move a task to the back of the list?'),
-    'bike': ('件数も割合も、1位は同じ？', 'Does the same city rank first?', '05 · 08 · 09',
-             '第8週の自転車盗データから5市を比較。無施錠の盗難件数と、全盗難に占める無施錠の割合で並べ替える。',
-             'Rank five cities by unlocked bikes stolen, then by their share of all bike thefts in each city.',
-             '1 と 2 で順位を比較。松戸市は468台、我孫子市は110台。なぜ順位が逆転する？ この割合から自転車が盗まれる確率はわかる？',
-             'Try 1 and 2. Matsudo has 468 cases and Abiko 110. Why do they swap places? Could this tell you the risk of theft for any individual bike?'),
+    'chat': ('締切まで、あと何件？', 'How much is left?', '04 · 06 · 09',
+             'レポート、動画編集、英単語。終わった課題を別のリストに移し、2つのリストの長さで進み具合を描く。',
+             'Report, video, vocabulary. Move finished tasks to a second list and chart your progress using both list lengths.',
+             '課題名を1件ずつ入力し、完了 → 次は？ → 進捗 と試そう。青い部分は完了した割合。q で終了。1件ずつ数える代わりに所要時間で比べたら？',
+             'Type a task per line. Try 完了 (finish), 次は？ (next) and 進捗 (progress). Blue shows your completed share. Quit with q. Could you measure time instead of counting tasks?'),
+    'bike': ('件数も割合も、1位は同じ？', 'Does the same city rank first?', '06 · 08 · 09',
+             '盗まれた自転車のうち、無施錠だったのは何台？ 全体の何％？ 5市のグラフで青い棒を追ってみよう。',
+             'How many stolen bikes were unlocked? What share of all thefts is that? Follow the blue bars.',
+             '1 は件数、2 は割合で1位の市を青くする。松戸市は468台、我孫子市は110台。なぜ順位が逆転する？ この割合は「盗まれる確率」と同じ？',
+             'Choose 1 for the count leader or 2 for the share leader. Matsudo has 468 cases and Abiko 110. Why do they switch places? Can you infer theft risk from this chart?'),
     'wave': ('3手で全員の手を上げよう。', 'Get all seven cheering in three moves.', '05 · 09 · 10',
              '見るだけのウェーブをパズルに。席を選ぶと、本人と両隣がポーズを変える。もう一度選ぶと元に戻る。',
              'Turn an animation into a puzzle. Pick a seat to flip that fan and both neighbors. Pick it twice to undo the move.',
@@ -36,25 +36,44 @@ EXAMPLES = {
 FILES = [key+'.py' for key in EXAMPLES]
 # A dry run echoes inputs so students can reproduce the transcript in a terminal.
 INPUTS = {
-    'chat': (['レポート','完了','次は？','q'], ['レポート','動画編集','完了','次は？','q']),
+    'chat': tuple(['レポート','動画編集','英単語']+['完了']*n+['次は？','進捗','q'] for n in (1,2,3)),
     'bike': (['1'], ['2']),
     'wave': (['1','4','7'],),
     'weather': (['n','18'], ['n','20'])
 }
 OPTIONS = {
-    'chat': [('課題1つ','One task'), ('課題2つ','Two tasks')],
+    'chat': [('1件完了','1 done'), ('2件完了','2 done'), ('全て完了','All done')],
     'bike': [('1　件数','1　Count'), ('2　割合','2　Share')],
     'weather': [('18°C','18°C'), ('20°C','20°C')]
 }
+
+
+CHARTS = ('chat','bike')
+
+
+def plot_path(key,case):
+    return f'charts/{key}-{case+1}.png'
+
+
+def write_charts(dest):
+    for key in CHARTS:
+        for case in range(len(INPUTS[key])):
+            path=dest/plot_path(key,case)
+            image=run(key,case)[2]
+            if image:
+                path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_bytes(image)
+            elif not path.exists():
+                raise RuntimeError('Run the Week 12 build with matplotlib installed.')
 
 
 def source(key):
     return (FOLDER / (key+'.py')).read_text(encoding='utf-8').rstrip()
 
 
-def focus(key):
+def focus(key, index=0):
     script = source(key)
-    function = next(node for node in ast.parse(script).body if isinstance(node, ast.FunctionDef))
+    function = [node for node in ast.parse(script).body if isinstance(node, ast.FunctionDef)][index]
     return ast.get_source_segment(script, function)
 
 
@@ -67,10 +86,34 @@ def run(key, case=0):
         print(prompt+value)
         return value
     transcript=StringIO()
+    chart=BytesIO()
+    # Capture the actual plt.show() figure without opening windows during a build.
+    if key in CHARTS:
+        try:
+            import matplotlib
+            matplotlib.use('Agg')
+            import matplotlib.pyplot as plt
+        except ImportError:
+            plt=None
+    else:
+        plt=None
+
+    def snapshot():
+        fig=plt.gcf()
+        fig.savefig(chart,format='png',dpi=160,bbox_inches='tight',pad_inches=.06)
+        plt.close(fig)
+
     with redirect_stdout(transcript), patch('builtins.input', typed):
-        namespace=runpy.run_path(str(FOLDER/(key+'.py')), run_name='__main__')
+        script=str(FOLDER/(key+'.py'))
+        if plt is not None:
+            with patch.object(plt,'show',snapshot):
+                namespace=runpy.run_path(script, run_name='__main__')
+            assert chart.tell(), f'Missing chart for {key} / {case}'
+        else:
+            namespace=runpy.run_path(script, run_name='__main__')
     assert next(answers,None) is None
-    return transcript.getvalue(), namespace
+    text=transcript.getvalue().replace('グラフを使うには matplotlib を追加してください。\n','')
+    return text, namespace, chart.getvalue()
 
 
 def output(key, case=0):
@@ -85,8 +128,8 @@ def download(key):
     return f'<a href="{key}.py" download="{key}.py">{key}.py {b("を保存","· Download")}</a>'
 
 
-def commands(key):
-    return f'<div class="run-lines"><span>Mac</span><code>python3 {key}.py</code><span>Windows</span><code>py {key}.py</code></div>'
+def commands(key, extra=''):
+    return f'<div class="run-lines"><span>Mac</span><code>python3 {key}.py</code><span>Windows</span><code>py {key}.py</code>{extra}</div>'
 
 
 def payload(name, data):
@@ -96,7 +139,7 @@ def payload(name, data):
 def puzzle():
     # Build all 128 possible positions and their seven successors using wave.py.
     # The browser only follows the selected link and draws the returned text.
-    transcript, game=run('wave')
+    transcript, game, _=run('wave')
     states=list(product([False,True], repeat=len(game['row'])))
     ids={state:i for i,state in enumerate(states)}
     table=[dict(text=game['stage'](row),
@@ -111,6 +154,16 @@ def puzzle():
             +payload('wave-board',dict(states=table,solution=INPUTS['wave'][0],frames=frames)))
 
 
+def plot(key,case):
+    path=plot_path(key,case)
+    report=run(key,case)[1]
+    if key=='chat':
+        alt=f"{len(report['done'])} / {len(report['done'])+len(report['tasks'])} tasks complete"
+    else:
+        alt=', '.join(f"{report['names'][city]} {unlocked} ({100*unlocked/total:.1f}%)" for city,unlocked,total in report['data'])
+    return f'<a class="chart-img chart-{key}" href="{path}" target="_blank" rel="noopener"><img src="{path}" alt="{alt}"></a>'
+
+
 def demo(key):
     if key=='wave':
         return puzzle()
@@ -120,13 +173,16 @@ def demo(key):
         lines=output(key,i).splitlines()
         # The buttons supply the input prompts. Keep the real output of each run.
         if key=='chat':
-            lines=lines[1:-1]
+            lines=lines[-5:-1]
         elif key=='weather':
             lines=[lines[1]]+lines[3:]
         else:
-            lines=lines[1:]
+            lines=lines[1:2]
         rendered='\n'.join('<b>'+escape(line)+'</b>' if line.startswith('> ') else escape(line) for line in lines)
-        results.append(f'<pre class="terminal" data-no-copy data-result="{i}"{"" if i==0 else " hidden"}>{rendered}</pre>')
+        result=f'<pre class="terminal" data-no-copy>{rendered}</pre>'
+        if key in CHARTS:
+            result+=plot(key,i)
+        results.append(f'<div class="result-{key}" data-result="{i}"{"" if i==0 else " hidden"}>{result}</div>')
     return '<div class="settings">'+''.join(buttons)+'</div><div aria-live="polite">'+''.join(results)+'</div>'
 
 
@@ -134,17 +190,22 @@ def apps(py):
     tabs,panels=[],[]
     for key,(ja,en,weeks,guide,tip,_,_) in EXAMPLES.items():
         active=not tabs
+        graph_button=graph_code=help_link=''
+        if key in CHARTS:
+            graph_button='\n              <button type="button" data-part="plot" aria-pressed="false">'+b('グラフ','Plot code')+'</button>'
+            graph_code='\n            <div data-source="plot" hidden>'+py(focus(key,1))+'</div>'
+            help_link='<a class="plot-link" target="_blank" rel="noopener" href="challenge.html#matplotlib">'+b('Matplotlibの準備','Set up Matplotlib')+'</a>'
         tabs.append(f'<button type="button" data-pick="{key}" aria-controls="app-{key}" aria-pressed="{str(active).lower()}">{key}.py</button>')
         panels.append(f'''<div id="app-{key}" class="lab-panel"{"" if active else " hidden"}>
           <div class="script">
             <div class="script-nav settings">
-              <button type="button" data-part="focus" aria-pressed="true">{b('注目の関数','Key function')}</button>
+              <button type="button" data-part="focus" aria-pressed="true">{b('注目の関数','Key function')}</button>{graph_button}
               <button type="button" data-part="full" aria-pressed="false">{b('全コード','Full script')}</button>
               {download(key)}
             </div>
-            <div data-source="focus">{py(focus(key))}</div>
+            <div data-source="focus">{py(focus(key))}</div>{graph_code}
             <div data-source="full" hidden>{py(source(key))}</div>
-            {commands(key)}
+            {commands(key,help_link)}
           </div>
           <div class="sample-result"><div class="folio">WEEKS &nbsp; {weeks}</div>
             <h3>{b(ja,en)}</h3><p class="sub">{b(guide,tip)}</p>
@@ -178,7 +239,10 @@ def guide(py):
             lines=output(key,i).strip().split('\r')
             # The animation overwrites the same terminal line.
             screen=lines[0]+(lines[-1] if len(lines)>1 else '')
-            transcripts.append('<pre class="terminal" data-no-copy>'+escape(screen)+'</pre>')
+            transcript='<pre class="terminal" data-no-copy>'+escape(screen)+'</pre>'
+            if key in CHARTS:
+                transcript+=plot(key,i)
+            transcripts.append('<div class="output-'+key+'">'+transcript+'</div>')
         items.append(f'''<details class="script-example"><summary>{key}.py　{b(ja,en)}</summary>
         <div class="folio">WEEKS &nbsp; {weeks}</div><p class="sub">{b(guide,tip)}</p>
         {download(key)}{commands(key)}{py(source(key))}<p class="sub">{b(j,e)}</p>{''.join(transcripts)}</details>''')

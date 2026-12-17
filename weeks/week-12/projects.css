@@ -32,7 +32,28 @@
 .kentei .script .run-lines{display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap;margin:1.2vh 0 0;font:clamp(.8rem,1.17vw,1.6rem)/1.6 var(--mono)}
 .script .run-lines code{margin-right:1em}
 .kentei .k-apps .terminal{line-height:1.4;margin-bottom:0}
-.kentei #app-bike .terminal{line-height:1.65}
+.kentei #app-bike .terminal{line-height:1.35;background:none;padding:.15em 0;margin-bottom:1.6vh}
+.kentei #app-bike [data-source="plot"] .source{font-size:clamp(.9rem,calc(1.33 * var(--u)),1.85rem);line-height:1.25}
+.kentei .chart-img{display:block;cursor:zoom-in;text-decoration:none;border:0}
+.chart-img img{display:block;width:100%;height:auto}
+.result-chat,.output-chat{display:grid;grid-template-columns:minmax(0,1fr) 38%;align-items:center;gap:.6em;margin-top:1.8vh}
+.kentei .result-chat .terminal{margin:0;line-height:1.75;padding:.75em}
+.kentei .plot-link{font-size:.9em}
+@media(min-width:921px){
+  #app-bike{grid-template-columns:minmax(0,1.11fr) minmax(0,1fr)}
+  #app-bike .sample-result .settings{margin-top:1.9vh}
+  .kentei #app-bike .terminal{margin-top:1vh}
+}
+#matplotlib{scroll-margin-top:6rem;margin:2em 0}
+#matplotlib .run-lines{font-size:clamp(.8rem,2.3vw,1rem);row-gap:.35em;overflow-wrap:anywhere}
+.output-chat{grid-template-columns:minmax(0,1fr) min(34%,240px)}
+.output-bike{margin-bottom:2.7rem}
+@media(max-width:540px){
+  .output-chat{grid-template-columns:1fr}
+  .output-chat .chart-img{width:56%;margin:auto}
+  #matplotlib .run-lines{grid-template-columns:1fr}
+  .kentei .result-chat .terminal{white-space:pre-wrap}
+}
 .kentei #app-bike .terminal::first-line{color:#164bd2;font-weight:500}
 .kentei .audience{font:clamp(.78rem,1.65vw,2.1rem)/1.4 var(--mono);width:28ch;max-width:100%;margin:4vh auto 0;white-space:pre}
 .seats{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center}

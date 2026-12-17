@@ -1,8 +1,11 @@
 """Verify saved outputs, portable scripts, download bundles and timer behavior."""
 from pathlib import Path
+import os
 import ast, contextlib, csv, html, importlib.util, io, json, re, runpy, subprocess, sys, tempfile, time, types, zipfile
 from unittest.mock import patch
 
+os.environ['MPLBACKEND']='Agg'
+chart_notice='グラフを使うには matplotlib を追加してください。\n'
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
 from weather_hackathon import execute_cell
@@ -69,7 +72,7 @@ for week in range(9,15):
             if expected_html:assert rich[-1]==expected_html[-1]
 
             saved=''.join(''.join(o.get('text','')) for o in cell['outputs'])
-            if saved:assert stream.getvalue()==saved,(week,source)
+            if saved:assert stream.getvalue().replace(chart_notice,"")==saved,(week,source)
             cells_run+=1
         if week == 11 and has_opencv:
             assert (work/"result.jpg").stat().st_size > 0
@@ -94,7 +97,7 @@ for city,unlocked,total in report['data']:
     records=[row for row in thefts if row['市区町村（発生地）']==city]
     assert total==len(records) and unlocked==sum(row['施錠関係']=='施錠せず' for row in records)
 
-# All four Week 12 examples accept real terminal input and use only the standard library.
+# All four Week 12 examples accept terminal input. Matplotlib is optional.
 import project_demos as demos
 project_folder=ROOT/'weeks/week-12'
 def example(name,values):
@@ -108,8 +111,19 @@ for key,cases in demos.INPUTS.items():
         expected=demos.output(key,i)
         for answer in answers:
             expected=expected.replace('> '+answer+'\n','> ',1)
-        assert printed.decode().replace('\r\n','\n')==expected,key
-assert 'もうない' in demos.output('chat') and 'まずは 動画編集' in demos.output('chat',1)
+        assert printed.decode().replace('\r\n','\n').replace(chart_notice,'')==expected,key
+        if key in demos.CHARTS:
+            plain=subprocess.check_output([sys.executable,'-S','-X','utf8',str(project_folder/(key+'.py'))],
+                input=('\n'.join(answers)+'\n').encode(),cwd=tempfile.gettempdir(),timeout=5).decode().replace('\r\n','\n')
+            assert chart_notice in plain and plain.replace(chart_notice,'')==expected
+            if importlib.util.find_spec('matplotlib'):
+                assert demos.run(key,i)[2].startswith(b'\x89PNG')
+assert [demos.run('bike',i)[1]['focus'] for i in (0,1)]==['松戸市','我孫子市']
+for i in range(3):
+    state=demos.run('chat',i)[1]
+    assert len(state['done'])==i+1 and len(state['tasks'])==2-i
+assert '完了 0件　残り 0件' in example('chat',['進捗','q'])[1]
+assert 'もうない' in demos.output('chat',2) and 'まずは 動画編集' in demos.output('chat',0)
 assert '何を終えたの' in example('chat',['完了','q'])[1]
 assert report['ranking'](report['data'],'1')[0][1]=='松戸市'
 assert report['ranking'](report['data'],'2')[0][1]=='我孫子市'

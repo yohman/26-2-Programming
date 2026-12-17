@@ -89,6 +89,14 @@ test('The live project walkthrough, prototype guide and student notebook use the
     const source=cell.source.trim().replaceAll('&','&amp;').replaceAll("'",'&#x27;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
     for(const html of [lecture,challenge]) assert.ok(html.includes(source));
     assert.ok(cell.metadata.example_input.length);
+    if(index<2) {
+      const file='charts/'+scripts[index]+'-1.png';
+      assert.equal(cell.outputs[1].data['image/png'],fs.readFileSync(path.join(base,'weeks/week-12',file)).toString('base64'));
+      for(const html of [lecture,challenge]) assert.ok(html.includes('src="'+file+'"'));
+      assert.ok(lecture.includes('data-source="plot"'));
+      assert.ok(challenge.includes('id="matplotlib"'));
+      for(const command of ['python3 -m pip','py -m pip','%pip']) assert.ok(challenge.includes(command+' install matplotlib'));
+    }
     if(index===2) {
       const board=JSON.parse(lecture.match(/id="wave-board">([\s\S]*?)<\/script>/)[1]);
       assert.deepEqual(board.frames,cell.outputs[0].text.trimEnd().split('\r').slice(1));

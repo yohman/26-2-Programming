@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from io import StringIO
 from html import escape
+import base64
 import json
 import project_demos as demos
 
@@ -296,15 +297,20 @@ def challenge():
         +note('入力や設定を2通り試す。全体を説明できるようにし、うち2か所の説明を文章で残そう。提出物と配点は要項で確認。','Test two inputs or settings. Be ready to explain the whole program. Document two examples in writing. See the guide for the full submission checklist.')
         +link(PROJECT,'完成版の要件・配点','Final requirements and rubric')
         +title('授業の作例に、何を足す？','Optional inspiration')
-        +note('好きな例を開き、.py を保存。VS Codeで保存先のフォルダーを開き、「ターミナル」→「新しいターミナル」で自分のOSのコマンドを実行します。追加のインストールは不要です。','Choose any example and save its .py file. Open that folder in VS Code, choose Terminal → New Terminal and run the command for your OS. Only Python 3 is needed.')
+        +note('好きな例を開き、.py を保存。VS Codeで保存先のフォルダーを開き、「ターミナル」→「新しいターミナル」で自分のOSのコマンドを実行します。','Choose any example and save its .py file. Open that folder in VS Code, choose Terminal → New Terminal and run the command for your OS.')
         +note('実行結果は配布ファイルをPythonで動かしたものです。まず1行変えて、もう一度試してみよう。','The output below comes from running the downloadable scripts in Python. Edit a line and try again.')
         +'<div class="end-links"><a href="starter-files.zip" download="week-12-starter.zip">'+b('Pythonの作例4本とNotebookをまとめて保存（ZIP）','Download all four scripts and notebooks (ZIP)')+'</a></div>'
+        +'<section id="matplotlib"><h3>'+b('グラフを表示するには','Show the charts')+'</h3>'
+        +note('chat.py と bike.py は、文字だけでも動きます。グラフも表示したいときは、環境に合うコマンドを1つだけ選んで、初回に実行します。','Both scripts work in text mode. To add charts, run the one command for your setup once.')
+        +'<div class="run-lines"><span>Mac</span><code>python3 -m pip install matplotlib</code><span>Windows</span><code>py -m pip install matplotlib</code><span>Notebook</span><code>%pip install matplotlib</code></div>'
+        +note('chat.py では課題を入力し、完了 → 進捗 で円グラフを表示。グラフのウィンドウを閉じると会話を続けられます。bike.py では 1 と 2 で青い棒がどう変わるか比べよう。','In chat.py, enter a task, then type 完了 and 進捗 on separate lines. Close the chart window to keep chatting. In bike.py, try 1 and 2. Which bars turn blue?')+'</section>'
         +demos.guide(py)
         +'<div class="end-links">'+link('lecture.html?slide=15','授業の作例を見る','View the examples in class')+link('../week-07/weather-code.html','第7週の天気API','Week 7 weather API')+link('../week-08/challenge.html','自転車データの出典と集計方法','Bike data and how to count it')+link('../../viewer.html?file=weeks%2Fweek-12%2Fpractice.ipynb','実行例を見る','View worked examples')+'</div>')
 
 
 def build(root,c):
     dest=root/'weeks/week-12'
+    demos.write_charts(dest)
     def page(name,content,deck=False,quiz=False):
         head=c.page_head('Week 12 · '+name,'course-decks.css' if deck else 'course-pages.css',
                          'course-decks.js' if deck else 'course-page.js',VERSION)
@@ -314,7 +320,7 @@ def build(root,c):
         if quiz:
             head+=f'<link rel="stylesheet" href="quiz.css?v={VERSION}-10q"><script src="quiz.js?v={VERSION}-10q" defer></script>'
         if deck or not quiz:
-            head+=f'<link rel="stylesheet" href="projects.css?v={VERSION}-remix">'
+            head+=f'<link rel="stylesheet" href="projects.css?v={VERSION}-charts">'
         if deck:
             head+=f'<script src="kentei.js?v={VERSION}" defer></script><script src="projects.js?v={VERSION}-remix" defer></script>'
         cls='lecture-page course-deck' if deck else 'work-page'
@@ -331,10 +337,14 @@ def build(root,c):
     cells=[c.mdcell('# Python · Week 12\n\nまず出力を予想してから実行。 / Predict, then run.')]
     for i,ex in enumerate(EXAMPLES,1):
         cells.extend([c.mdcell(f'## {i} · {ex[2]} / {ex[3]}'), c.codecell(ex[4],result(ex[4])+'\n',i)])
+    cells.append(c.mdcell('### Matplotlib\n\nグラフを表示するには、新しいコードセルで `%pip install matplotlib` を一度実行。グラフがなくても文字で結果を確認できます。\n\nFor charts, run `%pip install matplotlib` once in a new code cell. Text results also work without it.'))
     for i,(key,(ja,en,weeks,guide,tip,j,e)) in enumerate(demos.EXAMPLES.items(),4):
         cells.append(c.mdcell(f'## {i} · {key}.py · {ja} / {en}\n\nWeeks {weeks}\n\n{guide} / {tip}\n\n{j} / {e}'))
         cell=c.codecell(demos.source(key),demos.output(key),i)
         cell['metadata']={'tags':['interactive'],'example_input':demos.INPUTS[key][0]}
+        if key in demos.CHARTS:
+            image=(dest/demos.plot_path(key,0)).read_bytes()
+            cell['outputs'].append({'output_type':'display_data','data':{'image/png':base64.b64encode(image).decode('ascii')},'metadata':{}})
         cells.append(cell)
     c.notebook(dest/'practice.ipynb',cells)
     c.notebook(dest/'challenge-starter.ipynb',[

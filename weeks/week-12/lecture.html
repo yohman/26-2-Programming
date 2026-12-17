@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja" data-language="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Week 12 · Python exams and your final project</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../week-02/lecture.css?v=20261217-studio"><link rel="stylesheet" href="../../assets/course-decks.css?v=20261217-studio"><link rel="stylesheet" href="../../assets/copy-blocks.css?v=20261217-studio"><script src="../../assets/course-models.js?v=20261217-studio" defer></script><script src="../../assets/course-decks.js?v=20261217-studio" defer></script><script src="../../assets/copy-blocks.js?v=20261217-studio" defer></script><link rel="stylesheet" href="../../assets/slide-annotations.css"><script src="../../assets/slide-annotations.js" defer></script><script src="../../assets/slide-swipe.js" defer></script><link rel="stylesheet" href="kentei.css?v=20261217-studio"><link rel="stylesheet" href="quiz.css?v=20261217-studio-10q"><script src="quiz.js?v=20261217-studio-10q" defer></script><link rel="stylesheet" href="projects.css?v=20261217-studio-remix"><script src="kentei.js?v=20261217-studio" defer></script><script src="projects.js?v=20261217-studio-remix" defer></script></head><body class="kentei lecture-page course-deck" data-week="12" data-release="2026-12-17T12:00:00+09:00">
+<!doctype html><html lang="ja" data-language="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Week 12 · Python exams and your final project</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../week-02/lecture.css?v=20261217-studio"><link rel="stylesheet" href="../../assets/course-decks.css?v=20261217-studio"><link rel="stylesheet" href="../../assets/copy-blocks.css?v=20261217-studio"><script src="../../assets/course-models.js?v=20261217-studio" defer></script><script src="../../assets/course-decks.js?v=20261217-studio" defer></script><script src="../../assets/copy-blocks.js?v=20261217-studio" defer></script><link rel="stylesheet" href="../../assets/slide-annotations.css"><script src="../../assets/slide-annotations.js" defer></script><script src="../../assets/slide-swipe.js" defer></script><link rel="stylesheet" href="kentei.css?v=20261217-studio"><link rel="stylesheet" href="quiz.css?v=20261217-studio-10q"><script src="quiz.js?v=20261217-studio-10q" defer></script><link rel="stylesheet" href="projects.css?v=20261217-studio-charts"><script src="kentei.js?v=20261217-studio" defer></script><script src="projects.js?v=20261217-studio-remix" defer></script></head><body class="kentei lecture-page course-deck" data-week="12" data-release="2026-12-17T12:00:00+09:00">
 <header class="lecture-header"><a id="lecture-return" class="return-link" href="../../agenda.html?open=12#week-12">← <span class="ja">授業予定</span><span class="en">Agenda</span></a><span class="lecture-mark">PRG / 26–2</span><button id="language-toggle" class="language-toggle" type="button">EN</button></header><main><div id="slides-view" class="view"><nav class="slide-controls" aria-label="Slide navigation"><div class="slide-nav-group"><button id="previous-slide" type="button">←</button><span id="slide-count" aria-live="polite"></span><button id="next-slide" type="button">→</button></div><button id="slide-fullscreen" type="button" class="slide-fullscreen" aria-pressed="false">⛶</button></nav><div class="slide-stage"><section class="slide ks k-showcase" data-slide data-slide-number="1" data-ink-id="w12-showcase" hidden><div class="recap-copy"><div class="folio">WEEK 11 &nbsp; / &nbsp; SHOW &amp; TELL</div><h2 class="huge"><span class="ja">みんなの<br><em>画像認識。</em></span><span class="en">Your work<br><em>in images.</em></span></h2><p class="sub"><span class="ja">何を検出した？ 予想と違ったところは？</span><span class="en">What did Python find? What surprised you?</span></p><a href="../../gallery.html?week=11" target="_blank" rel="noopener"><span class="ja">みんなの作品を開く</span><span class="en">Open the class gallery</span></a></div><div class="recap-images"><a href="../../gallery.html?week=11&amp;id=2ae54b156a5cc883626f" target="_blank" rel="noopener"><img src="../../submissions/thumbnails/2ae54b156a5cc883626f.jpg" alt="どこまでが人の顔なのか。"></a><a href="../../gallery.html?week=11&amp;id=9adcef8bf9f8ffaadd8d" target="_blank" rel="noopener"><img src="../../submissions/thumbnails/9adcef8bf9f8ffaadd8d.png" alt="Pythonを使った画像検出レポート"></a><a href="../../gallery.html?week=11&amp;id=9225897048a3c5bf066b" target="_blank" rel="noopener"><img src="../../submissions/thumbnails/9225897048a3c5bf066b.jpg" alt="第11週課題：画像検出レポート（YuNetを用いた顔検出）"></a><a href="../../gallery.html?week=11&amp;id=76b2fc28ad6db3df52d0" target="_blank" rel="noopener"><img src="../../submissions/thumbnails/76b2fc28ad6db3df52d0.png" alt="交通標識検出AI"></a></div></section>
 <section class="slide ks k-prompt" data-slide data-slide-number="2" data-ink-id="w12-prompt" hidden><div class="cover"><div><div class="folio">PROGRAMMING &nbsp; / &nbsp; 12.17</div>
         <h1>Python<span><span class="ja">検定</span><span class="en"> exams</span></span></h1>
@@ -31,64 +31,105 @@ while energy &gt; 0:
           <div class="script">
             <div class="script-nav settings">
               <button type="button" data-part="focus" aria-pressed="true"><span class="ja">注目の関数</span><span class="en">Key function</span></button>
+              <button type="button" data-part="plot" aria-pressed="false"><span class="ja">グラフ</span><span class="en">Plot code</span></button>
               <button type="button" data-part="full" aria-pressed="false"><span class="ja">全コード</span><span class="en">Full script</span></button>
               <a href="chat.py" download="chat.py">chat.py <span class="ja">を保存</span><span class="en">· Download</span></a>
             </div>
-            <div data-source="focus"><pre class="source" data-language="python"><code>def reply(msg, tasks):
+            <div data-source="focus"><pre class="source" data-language="python"><code>def reply(msg, tasks, done):
     if msg == &quot;次は？&quot;:
         if tasks:
             return &quot;まずは &quot; + tasks[0]
         return &quot;もうないよ。寝よう。&quot;
     if msg == &quot;完了&quot;:
-        if tasks:
-            return tasks.pop(0) + &quot;、おつかれ！&quot;
-        return &quot;何を終えたの？&quot;
+        if not tasks:
+            return &quot;何を終えたの？&quot;
+        done.append(tasks.pop(0))
+        return done[-1] + &quot;、おつかれ！&quot;
     tasks.append(msg)
     return f&quot;覚えた。残り{len(tasks)}件！&quot;</code></pre></div>
-            <div data-source="full" hidden><pre class="source" data-language="python"><code># 「次は？」と聞かれたら、まだ終わっていない課題を思い出す
-def reply(msg, tasks):
+            <div data-source="plot" hidden><pre class="source" data-language="python"><code>def progress(done, tasks):
+    sizes = [len(done), len(tasks)]
+    total = sum(sizes)
+    if total == 0:
+        return
+    plt.figure(figsize=(3, 3))
+    plt.pie(sizes, startangle=90, counterclock=False,
+            colors=[&quot;#2154ee&quot;, &quot;#e1e9fa&quot;],
+            wedgeprops={&quot;width&quot;: 0.22})
+    label = f&quot;{len(done)} / {total}&quot;
+    plt.text(0, 0, label, ha=&quot;center&quot;, va=&quot;center&quot;,
+             fontsize=25, color=&quot;#152543&quot;)
+    plt.show()</code></pre></div>
+            <div data-source="full" hidden><pre class="source" data-language="python"><code># 終わった課題は「残り」から「完了」に移す
+def reply(msg, tasks, done):
     if msg == &quot;次は？&quot;:
         if tasks:
             return &quot;まずは &quot; + tasks[0]
         return &quot;もうないよ。寝よう。&quot;
     if msg == &quot;完了&quot;:
-        if tasks:
-            return tasks.pop(0) + &quot;、おつかれ！&quot;
-        return &quot;何を終えたの？&quot;
+        if not tasks:
+            return &quot;何を終えたの？&quot;
+        done.append(tasks.pop(0))
+        return done[-1] + &quot;、おつかれ！&quot;
     tasks.append(msg)
     return f&quot;覚えた。残り{len(tasks)}件！&quot;
 
 
-# 会話中は同じリストを使い続ける
+# 2つのリストの長さが、そのまま円の大きさの比になる
+def progress(done, tasks):
+    sizes = [len(done), len(tasks)]
+    total = sum(sizes)
+    if total == 0:
+        return
+    plt.figure(figsize=(3, 3))
+    plt.pie(sizes, startangle=90, counterclock=False,
+            colors=[&quot;#2154ee&quot;, &quot;#e1e9fa&quot;],
+            wedgeprops={&quot;width&quot;: 0.22})
+    label = f&quot;{len(done)} / {total}&quot;
+    plt.text(0, 0, label, ha=&quot;center&quot;, va=&quot;center&quot;,
+             fontsize=25, color=&quot;#152543&quot;)
+    plt.show()
+
+
+# グラフがなくても、会話はできる
+try:
+    import matplotlib.pyplot as plt
+except ImportError:
+    plt = None
+    print(&quot;グラフを使うには matplotlib を追加してください。&quot;)
+
 tasks = []
-print(&quot;課題名 / 次は？ / 完了 / q で終了&quot;)
+done = []
+print(&quot;課題名 / 次は？ / 完了 / 進捗 / q で終了&quot;)
 while True:
     text = input(&quot;&gt; &quot;).strip().replace(&quot;?&quot;, &quot;？&quot;)
     if text == &quot;q&quot;:
         break
-    if text:
-        print(reply(text, tasks))</code></pre></div>
-            <div class="run-lines"><span>Mac</span><code>python3 chat.py</code><span>Windows</span><code>py chat.py</code></div>
+    if text == &quot;進捗&quot;:
+        print(f&quot;完了 {len(done)}件　残り {len(tasks)}件&quot;)
+        if plt is not None:
+            progress(done, tasks)
+    elif text:
+        print(reply(text, tasks, done))</code></pre></div>
+            <div class="run-lines"><span>Mac</span><code>python3 chat.py</code><span>Windows</span><code>py chat.py</code><a class="plot-link" target="_blank" rel="noopener" href="challenge.html#matplotlib"><span class="ja">Matplotlibの準備</span><span class="en">Set up Matplotlib</span></a></div>
           </div>
           <div class="sample-result"><div class="folio">WEEKS &nbsp; 04 · 06 · 09</div>
-            <h3><span class="ja">同じ「次は？」に、違う返事。</span><span class="en">Same question. A different reply.</span></h3><p class="sub"><span class="ja">単語に反応するチャットに記憶を追加。課題をリストに残し、「完了」で先頭の1件を消す。</span><span class="en">Give a keyword bot a memory. Keep a task list and remove the first task when you type 完了.</span></p>
-            <div class="settings"><button type="button" data-case="0" aria-pressed="true"><span class="ja">課題1つ</span><span class="en">One task</span></button><button type="button" data-case="1" aria-pressed="false"><span class="ja">課題2つ</span><span class="en">Two tasks</span></button></div><div aria-live="polite"><pre class="terminal" data-no-copy data-result="0"><b>&gt; レポート</b>
-覚えた。残り1件！
-<b>&gt; 完了</b>
-レポート、おつかれ！
-<b>&gt; 次は？</b>
-もうないよ。寝よう。</pre><pre class="terminal" data-no-copy data-result="1" hidden><b>&gt; レポート</b>
-覚えた。残り1件！
-<b>&gt; 動画編集</b>
-覚えた。残り2件！
-<b>&gt; 完了</b>
-レポート、おつかれ！
-<b>&gt; 次は？</b>
-まずは 動画編集</pre></div>
+            <h3><span class="ja">締切まで、あと何件？</span><span class="en">How much is left?</span></h3><p class="sub"><span class="ja">レポート、動画編集、英単語。終わった課題を別のリストに移し、2つのリストの長さで進み具合を描く。</span><span class="en">Report, video, vocabulary. Move finished tasks to a second list and chart your progress using both list lengths.</span></p>
+            <div class="settings"><button type="button" data-case="0" aria-pressed="true"><span class="ja">1件完了</span><span class="en">1 done</span></button><button type="button" data-case="1" aria-pressed="false"><span class="ja">2件完了</span><span class="en">2 done</span></button><button type="button" data-case="2" aria-pressed="false"><span class="ja">全て完了</span><span class="en">All done</span></button></div><div aria-live="polite"><div class="result-chat" data-result="0"><pre class="terminal" data-no-copy><b>&gt; 次は？</b>
+まずは 動画編集
+<b>&gt; 進捗</b>
+完了 1件　残り 2件</pre><a class="chart-img chart-chat" href="charts/chat-1.png" target="_blank" rel="noopener"><img src="charts/chat-1.png" alt="1 / 3 tasks complete"></a></div><div class="result-chat" data-result="1" hidden><pre class="terminal" data-no-copy><b>&gt; 次は？</b>
+まずは 英単語
+<b>&gt; 進捗</b>
+完了 2件　残り 1件</pre><a class="chart-img chart-chat" href="charts/chat-2.png" target="_blank" rel="noopener"><img src="charts/chat-2.png" alt="2 / 3 tasks complete"></a></div><div class="result-chat" data-result="2" hidden><pre class="terminal" data-no-copy><b>&gt; 次は？</b>
+もうないよ。寝よう。
+<b>&gt; 進捗</b>
+完了 3件　残り 0件</pre><a class="chart-img chart-chat" href="charts/chat-3.png" target="_blank" rel="noopener"><img src="charts/chat-3.png" alt="3 / 3 tasks complete"></a></div></div>
           </div></div><div id="app-bike" class="lab-panel" hidden>
           <div class="script">
             <div class="script-nav settings">
               <button type="button" data-part="focus" aria-pressed="true"><span class="ja">注目の関数</span><span class="en">Key function</span></button>
+              <button type="button" data-part="plot" aria-pressed="false"><span class="ja">グラフ</span><span class="en">Plot code</span></button>
               <button type="button" data-part="full" aria-pressed="false"><span class="ja">全コード</span><span class="en">Full script</span></button>
               <a href="bike.py" download="bike.py">bike.py <span class="ja">を保存</span><span class="en">· Download</span></a>
             </div>
@@ -102,12 +143,34 @@ while True:
         rows.append([value, city])
     rows.sort(reverse=True)
     return rows</code></pre></div>
+            <div data-source="plot" hidden><pre class="source" data-language="python"><code>def draw(ax, rows, focus, title):
+    labels, values, colors = [], [], []
+    for value, city in rows:
+        labels.append(names[city])
+        values.append(round(value, 1))
+        if city == focus:
+            colors.append(&quot;#2154ee&quot;)
+        else:
+            colors.append(&quot;#c3d3ec&quot;)
+    bars = ax.barh(labels, values, color=colors)
+    ax.bar_label(bars, padding=4, fontsize=15)
+    ax.invert_yaxis()
+    ax.set_title(title, fontsize=16, pad=10)
+    ax.margins(x=0.42)
+    ax.set_xticks([])
+    ax.tick_params(labelsize=15, length=0)
+    ax.set_frame_on(False)</code></pre></div>
             <div data-source="full" hidden><pre class="source" data-language="python"><code># 第8週 bike.csv の集計。市・無施錠の盗難件数・盗難総数
 data = [
     [&quot;柏市&quot;, 409, 564], [&quot;松戸市&quot;, 468, 725],
     [&quot;我孫子市&quot;, 110, 140], [&quot;流山市&quot;, 198, 284],
     [&quot;野田市&quot;, 157, 215]
 ]
+
+# 日本語フォントのない環境でもグラフが読めるようにする
+names = {&quot;柏市&quot;: &quot;Kashiwa&quot;, &quot;松戸市&quot;: &quot;Matsudo&quot;,
+         &quot;我孫子市&quot;: &quot;Abiko&quot;, &quot;流山市&quot;: &quot;Nagareyama&quot;,
+         &quot;野田市&quot;: &quot;Noda&quot;}
 
 
 # 盗まれた自転車のうち、無施錠だったのは？
@@ -123,26 +186,52 @@ def ranking(data, mode):
     return rows
 
 
+# 指定した市を青くする。左右のグラフで同じ関数を使う
+def draw(ax, rows, focus, title):
+    labels, values, colors = [], [], []
+    for value, city in rows:
+        labels.append(names[city])
+        values.append(round(value, 1))
+        if city == focus:
+            colors.append(&quot;#2154ee&quot;)
+        else:
+            colors.append(&quot;#c3d3ec&quot;)
+    bars = ax.barh(labels, values, color=colors)
+    ax.bar_label(bars, padding=4, fontsize=15)
+    ax.invert_yaxis()
+    ax.set_title(title, fontsize=16, pad=10)
+    ax.margins(x=0.42)
+    ax.set_xticks([])
+    ax.tick_params(labelsize=15, length=0)
+    ax.set_frame_on(False)
+
+
 mode = input(&quot;無施錠　1 件数 / 2 割合 &gt; &quot;).strip()
 while mode not in [&quot;1&quot;, &quot;2&quot;]:
     mode = input(&quot;1 または 2 &gt; &quot;).strip()
 
-for rank, (value, city) in enumerate(ranking(data, mode), 1):
+rows = ranking(data, mode)
+for rank, (value, city) in enumerate(rows, 1):
     label = f&quot;{value:.1f}%&quot; if mode == &quot;2&quot; else f&quot;{value}台&quot;
-    print(f&quot;{rank}. {city}  {label}&quot;)</code></pre></div>
-            <div class="run-lines"><span>Mac</span><code>python3 bike.py</code><span>Windows</span><code>py bike.py</code></div>
+    print(f&quot;{rank}. {city}  {label}&quot;)
+
+# 選んだランキングの1位を、もう一方のグラフで探す
+focus = rows[0][1]
+try:
+    import matplotlib.pyplot as plt
+except ImportError:
+    print(&quot;グラフを使うには matplotlib を追加してください。&quot;)
+else:
+    fig, (left, right) = plt.subplots(1, 2, figsize=(8.6, 4))
+    draw(left, ranking(data, &quot;1&quot;), focus, &quot;Stolen unlocked bikes&quot;)
+    draw(right, ranking(data, &quot;2&quot;), focus, &quot;Share of thefts (%)&quot;)
+    plt.tight_layout(pad=0.6)
+    plt.show()</code></pre></div>
+            <div class="run-lines"><span>Mac</span><code>python3 bike.py</code><span>Windows</span><code>py bike.py</code><a class="plot-link" target="_blank" rel="noopener" href="challenge.html#matplotlib"><span class="ja">Matplotlibの準備</span><span class="en">Set up Matplotlib</span></a></div>
           </div>
-          <div class="sample-result"><div class="folio">WEEKS &nbsp; 05 · 08 · 09</div>
-            <h3><span class="ja">件数も割合も、1位は同じ？</span><span class="en">Does the same city rank first?</span></h3><p class="sub"><span class="ja">第8週の自転車盗データから5市を比較。無施錠の盗難件数と、全盗難に占める無施錠の割合で並べ替える。</span><span class="en">Rank five cities by unlocked bikes stolen, then by their share of all bike thefts in each city.</span></p>
-            <div class="settings"><button type="button" data-case="0" aria-pressed="true"><span class="ja">1　件数</span><span class="en">1　Count</span></button><button type="button" data-case="1" aria-pressed="false"><span class="ja">2　割合</span><span class="en">2　Share</span></button></div><div aria-live="polite"><pre class="terminal" data-no-copy data-result="0">1. 松戸市  468台
-2. 柏市  409台
-3. 流山市  198台
-4. 野田市  157台
-5. 我孫子市  110台</pre><pre class="terminal" data-no-copy data-result="1" hidden>1. 我孫子市  78.6%
-2. 野田市  73.0%
-3. 柏市  72.5%
-4. 流山市  69.7%
-5. 松戸市  64.6%</pre></div>
+          <div class="sample-result"><div class="folio">WEEKS &nbsp; 06 · 08 · 09</div>
+            <h3><span class="ja">件数も割合も、1位は同じ？</span><span class="en">Does the same city rank first?</span></h3><p class="sub"><span class="ja">盗まれた自転車のうち、無施錠だったのは何台？ 全体の何％？ 5市のグラフで青い棒を追ってみよう。</span><span class="en">How many stolen bikes were unlocked? What share of all thefts is that? Follow the blue bars.</span></p>
+            <div class="settings"><button type="button" data-case="0" aria-pressed="true"><span class="ja">1　件数</span><span class="en">1　Count</span></button><button type="button" data-case="1" aria-pressed="false"><span class="ja">2　割合</span><span class="en">2　Share</span></button></div><div aria-live="polite"><div class="result-bike" data-result="0"><pre class="terminal" data-no-copy>1. 松戸市  468台</pre><a class="chart-img chart-bike" href="charts/bike-1.png" target="_blank" rel="noopener"><img src="charts/bike-1.png" alt="Kashiwa 409 (72.5%), Matsudo 468 (64.6%), Abiko 110 (78.6%), Nagareyama 198 (69.7%), Noda 157 (73.0%)"></a></div><div class="result-bike" data-result="1" hidden><pre class="terminal" data-no-copy>1. 我孫子市  78.6%</pre><a class="chart-img chart-bike" href="charts/bike-2.png" target="_blank" rel="noopener"><img src="charts/bike-2.png" alt="Kashiwa 409 (72.5%), Matsudo 468 (64.6%), Abiko 110 (78.6%), Nagareyama 198 (69.7%), Noda 157 (73.0%)"></a></div></div>
           </div></div><div id="app-wave" class="lab-panel" hidden>
           <div class="script">
             <div class="script-nav settings">
@@ -279,15 +368,15 @@ print(&quot;撮影のおすすめ&quot;, pick_day(days, target))</code></pre></d
           </div>
           <div class="sample-result"><div class="folio">WEEKS &nbsp; 07 · 09</div>
             <h3><span class="ja">「踊ってみた」いつ撮る？</span><span class="en">Which day for a dance video?</span></h3><p class="sub"><span class="ja">柏の3日間の予報から撮影日を提案。降水確率40%以上の日を外し、理想の最高気温に一番近い日を選ぶ。</span><span class="en">Turn a three-day Kashiwa forecast into a filming date. Exclude rain chances of 40% or more, then pick the high closest to your target.</span></p>
-            <div class="settings"><button type="button" data-case="0" aria-pressed="true"><span class="ja">18°C</span><span class="en">18°C</span></button><button type="button" data-case="1" aria-pressed="false"><span class="ja">20°C</span><span class="en">20°C</span></button></div><div aria-live="polite"><pre class="terminal" data-no-copy data-result="0">柏市 / 第7週の保存データ
+            <div class="settings"><button type="button" data-case="0" aria-pressed="true"><span class="ja">18°C</span><span class="en">18°C</span></button><button type="button" data-case="1" aria-pressed="false"><span class="ja">20°C</span><span class="en">20°C</span></button></div><div aria-live="polite"><div class="result-weather" data-result="0"><pre class="terminal" data-no-copy>柏市 / 第7週の保存データ
 2026-11-12  17.4°C  0%
 2026-11-13  19.4°C  0%
 2026-11-14  20.0°C  4%
-撮影のおすすめ 2026-11-12</pre><pre class="terminal" data-no-copy data-result="1" hidden>柏市 / 第7週の保存データ
+撮影のおすすめ 2026-11-12</pre></div><div class="result-weather" data-result="1" hidden><pre class="terminal" data-no-copy>柏市 / 第7週の保存データ
 2026-11-12  17.4°C  0%
 2026-11-13  19.4°C  0%
 2026-11-14  20.0°C  4%
-撮影のおすすめ 2026-11-14</pre></div>
+撮影のおすすめ 2026-11-14</pre></div></div>
           </div></div></section>
 <section class="slide ks k-evolve" data-slide data-slide-number="16" data-ink-id="w12-evolve" hidden><div class="folio">wave.py &nbsp; / &nbsp; REMIX</div><h2><span class="ja">1行変えると、ルールが変わる。</span><span class="en">One line changes the game.</span></h2><div class="rule"><pre class="source" data-language="python"><code>def flip(row, seat):
     new = []

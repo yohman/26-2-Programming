@@ -26,7 +26,11 @@ test('Week 12 uses one practice paper in the activity and lecture, separate from
     assert.match(html,/data-test><div class="test-bar"><div class="timer" data-seconds="900"><time>15:00<\/time>/);
     assert.ok(html.includes('src="quiz.js?'));
   }
-  assert.match(agenda,/13:40–13:55 \| 15分で10問/);
+  const flow=agenda.split('## Lecture Flow')[1].split('## In-Class Notebook')[0];
+  const lists=flow.trim().split(/^(?:EN|JP):\s*/m).filter(Boolean);
+  assert.equal(lists.length,2);
+  for(const list of lists)assert.match(list.trim(),/^1\. .+\n2\. .+\n3\. .+$/);
+  assert.doesNotMatch(flow,/\d{2}:\d{2}/);
   assert.match(agenda,/各レベル2問、全10問/);
   assert.match(lecture,/練習10問・AIなし・提出不要/);
   assert.match(agenda, /## In-Class Notebook[^#]+week-12\/practice.html/);

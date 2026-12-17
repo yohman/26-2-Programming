@@ -212,21 +212,10 @@ def deck():
         +'<div class="end-links">'+link('challenge.html#prototype','試作版のチェック','Prototype checklist')+link(PROJECT,'1月13日の完成版の要項','January 13 final requirements')+'</div>')
     return slides
 
-SCHEDULE = [
-    ('13:10–13:20','先週の画像認識作品を見せ合う。','Share last week’s image recognition projects.'),
-    ('13:20–13:30','Python検定を知る。例題を3問解く。','Explore Python certification and try three sample questions.'),
-    ('13:30–13:40','最終プロジェクトの要件と提出日、期末試験の案内。','Review final project requirements, milestones and the final exam.'),
-    ('13:40–13:55','15分で10問。個人で、生成AIなし。','Answer 10 practice questions in 15 minutes. Work alone without AI.'),
-    ('13:55–14:00','自己採点して、間違えた理由を確認。','Check your answers and review mistakes.'),
-    ('14:00–14:05','過去の作品に何を足せる？ 4つの .py 作例で試す。','Try four .py examples that extend earlier work.'),
-    ('14:05–14:35','最終作品の試作。機能を一つ動かす。','Build one feature of your own final project.'),
-    ('14:35–14:45','ペアで作品を試し、相手が選んだ行を説明する。','Try each other’s projects and explain a line your partner chooses.'),
-    ('14:45–14:50','修正し、試作版の提出方法を確認。','Revise and check what to submit for the prototype.'),
-]
 SPEC=dict(title=TITLE[1], title_ja=TITLE[0], date='2026-12-17', slides=deck())
 
 def agenda():
-    text='''---
+    return '''---
 week: 12
 publish_at: 2026-12-17T12:00:00+09:00
 preview: true
@@ -237,8 +226,8 @@ title: Python exams and your final project
 title_ja: Python検定と最終プロジェクト
 course_date: 2026-12-17
 course_time: 13:10–14:50
-overview: Share Week 11 projects, explore Python certification and review the project milestones and exam. Take a 15-minute practice test before starting your project.
-overview_ja: 先週の画像認識作品を紹介。Python検定、最終作品の要件と日程、期末試験の案内へ。15分の練習問題を解いてから制作を始める。
+overview: Review Python basics and start building your final project.
+overview_ja: Pythonの基礎を振り返り、最終プロジェクトに取りかかる。
 notebook_title: 15-minute practice test
 notebook_title_ja: 15分の練習問題
 challenge_title: Project challenge
@@ -251,10 +240,15 @@ homework_due: 2027-01-06T23:59:00+09:00
 EN: [Week 11 image recognition gallery](gallery.html?week=11) — What did the program spot? What did it miss?
 JP: [みんなの作品　Week 11 画像認識](gallery.html?week=11)　何を見つけた？ 何を見逃した？
 ## Lecture Flow
-'''
-    for col,head in [(2,'EN: | Time | In class |'),(1,'JP: | 時間 | 今日の流れ |')]:
-        text+=head+'\n| --- | --- |\n'+''.join(f'| {r[0]} | {r[col]} |\n' for r in SCHEDULE)
-    return text+'''## In-Class Notebook
+EN:
+1. Week 11 show and tell
+2. Python certification and exam practice
+3. Final project studio
+JP:
+1. 先週の作品紹介
+2. Python検定と期末試験の練習
+3. 最終プロジェクトの試作
+## In-Class Notebook
 EN: [Start the 15-minute practice test](weeks/week-12/practice.html) · 10 questions, two per level. Work alone without AI. Select Grade for your score, answers and explanations. No submission.
 JP: [15分の練習問題を開く](weeks/week-12/practice.html)　各レベル2問、全10問。生成AIを使わず一人で解こう。「採点する」で点数と解説を確認。提出不要。
 ## In-Class Challenge

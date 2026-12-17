@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja" data-language="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Week 12 · Python exams and your final project</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../week-02/lecture.css?v=20261217-studio"><link rel="stylesheet" href="../../assets/course-decks.css?v=20261217-studio"><link rel="stylesheet" href="../../assets/copy-blocks.css?v=20261217-studio"><script src="../../assets/course-models.js?v=20261217-studio" defer></script><script src="../../assets/course-decks.js?v=20261217-studio" defer></script><script src="../../assets/copy-blocks.js?v=20261217-studio" defer></script><link rel="stylesheet" href="../../assets/slide-annotations.css"><script src="../../assets/slide-annotations.js" defer></script><script src="../../assets/slide-swipe.js" defer></script><link rel="stylesheet" href="kentei.css?v=20261217-studio"><link rel="stylesheet" href="quiz.css?v=20261217-studio-10q"><script src="quiz.js?v=20261217-studio-10q" defer></script><link rel="stylesheet" href="projects.css?v=20261217-studio-py"><script src="kentei.js?v=20261217-studio" defer></script><script src="projects.js?v=20261217-studio-py" defer></script></head><body class="kentei lecture-page course-deck" data-week="12" data-release="2026-12-17T12:00:00+09:00">
+<!doctype html><html lang="ja" data-language="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Week 12 · Python exams and your final project</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../week-02/lecture.css?v=20261217-studio"><link rel="stylesheet" href="../../assets/course-decks.css?v=20261217-studio"><link rel="stylesheet" href="../../assets/copy-blocks.css?v=20261217-studio"><script src="../../assets/course-models.js?v=20261217-studio" defer></script><script src="../../assets/course-decks.js?v=20261217-studio" defer></script><script src="../../assets/copy-blocks.js?v=20261217-studio" defer></script><link rel="stylesheet" href="../../assets/slide-annotations.css"><script src="../../assets/slide-annotations.js" defer></script><script src="../../assets/slide-swipe.js" defer></script><link rel="stylesheet" href="kentei.css?v=20261217-studio"><link rel="stylesheet" href="quiz.css?v=20261217-studio-10q"><script src="quiz.js?v=20261217-studio-10q" defer></script><link rel="stylesheet" href="projects.css?v=20261217-studio-remix"><script src="kentei.js?v=20261217-studio" defer></script><script src="projects.js?v=20261217-studio-remix" defer></script></head><body class="kentei lecture-page course-deck" data-week="12" data-release="2026-12-17T12:00:00+09:00">
 <header class="lecture-header"><a id="lecture-return" class="return-link" href="../../agenda.html?open=12#week-12">← <span class="ja">授業予定</span><span class="en">Agenda</span></a><span class="lecture-mark">PRG / 26–2</span><button id="language-toggle" class="language-toggle" type="button">EN</button></header><main><div id="slides-view" class="view"><nav class="slide-controls" aria-label="Slide navigation"><div class="slide-nav-group"><button id="previous-slide" type="button">←</button><span id="slide-count" aria-live="polite"></span><button id="next-slide" type="button">→</button></div><button id="slide-fullscreen" type="button" class="slide-fullscreen" aria-pressed="false">⛶</button></nav><div class="slide-stage"><section class="slide ks k-showcase" data-slide data-slide-number="1" data-ink-id="w12-showcase" hidden><div class="recap-copy"><div class="folio">WEEK 11 &nbsp; / &nbsp; SHOW &amp; TELL</div><h2 class="huge"><span class="ja">みんなの<br><em>画像認識。</em></span><span class="en">Your work<br><em>in images.</em></span></h2><p class="sub"><span class="ja">何を検出した？ 予想と違ったところは？</span><span class="en">What did Python find? What surprised you?</span></p><a href="../../gallery.html?week=11" target="_blank" rel="noopener"><span class="ja">みんなの作品を開く</span><span class="en">Open the class gallery</span></a></div><div class="recap-images"><a href="../../gallery.html?week=11&amp;id=2ae54b156a5cc883626f" target="_blank" rel="noopener"><img src="../../submissions/thumbnails/2ae54b156a5cc883626f.jpg" alt="どこまでが人の顔なのか。"></a><a href="../../gallery.html?week=11&amp;id=9adcef8bf9f8ffaadd8d" target="_blank" rel="noopener"><img src="../../submissions/thumbnails/9adcef8bf9f8ffaadd8d.png" alt="Pythonを使った画像検出レポート"></a><a href="../../gallery.html?week=11&amp;id=9225897048a3c5bf066b" target="_blank" rel="noopener"><img src="../../submissions/thumbnails/9225897048a3c5bf066b.jpg" alt="第11週課題：画像検出レポート（YuNetを用いた顔検出）"></a><a href="../../gallery.html?week=11&amp;id=76b2fc28ad6db3df52d0" target="_blank" rel="noopener"><img src="../../submissions/thumbnails/76b2fc28ad6db3df52d0.png" alt="交通標識検出AI"></a></div></section>
 <section class="slide ks k-prompt" data-slide data-slide-number="2" data-ink-id="w12-prompt" hidden><div class="cover"><div><div class="folio">PROGRAMMING &nbsp; / &nbsp; 12.17</div>
         <h1>Python<span><span class="ja">検定</span><span class="en"> exams</span></span></h1>
@@ -19,90 +19,289 @@ while energy &gt; 0:
     print(energy)
     energy -= 3</code></pre></div><div class="picks"><button type="button" aria-pressed="false"><small>A</small><code>1</code></button><button type="button" aria-pressed="false"><small>B</small><code>0</code></button><button type="button" aria-pressed="false"><small>C</small><code>-2</code></button></div></div><div class="riddle-foot"><button class="reveal" data-reveal aria-expanded="false"><span class="ja">答えを見る</span><span class="en">Reveal</span></button><div class="reason" hidden><strong>A</strong><span class="ja">表示は 7 → 4 → 1。次は −2 なので、表示の前に止まります。</span><span class="en">The output is 7 → 4 → 1. The next value is −2, so the loop stops before printing it.</span></div></div></section>
 <section class="slide ks k-project" data-slide data-slide-number="8" data-ink-id="w12-project" hidden><div class="folio">02 &nbsp; / &nbsp; FINAL PROJECT &nbsp; · &nbsp; 20%</div><h2 class="huge"><span class="ja">最終プロジェクト。<br><em>テーマは自由。</em></span><span class="en">Final project.<br><em>Your choice.</em></span></h2><p class="sub"><span class="ja">これまでの作品を発展させても、新しいことに挑戦してもOK。Pythonで何を作りたい？</span><span class="en">Build on your past work or try something new. What would you like to make in Python?</span></p></section>
-<section class="slide ks k-minimum" data-slide data-slide-number="9" data-ink-id="w12-minimum" hidden><div class="folio">PYTHON &nbsp; / &nbsp; CORE</div><h2><span class="ja">どんな作品にも、授業で学んだ基本を。</span><span class="en">Four basics for any project.</span></h2><div class="lines"><div><strong><span class="ja">変数</span><span class="en">Variable</span></strong><div><span class="ja">変数に、作品で使う値を入れる。</span><span class="en">Store a value your project uses in a variable.</span></div></div><div><strong>if</strong><div><span class="ja">条件によって処理を変える。</span><span class="en">Make a decision that affects the result.</span></div></div><div><strong>for / while</strong><div><span class="ja">同じ処理を繰り返す。どちらか一つでOK。</span><span class="en">Repeat a step using either kind of loop.</span></div></div><div><strong>def → return</strong><div><span class="ja">引数を受け取り、結果を返す関数を作って使う。</span><span class="en">Write and call a function that takes an argument and returns a result.</span></div></div></div><p class="sub"><span class="ja">完成版でこの4つを使おう。AIを参考にした部分も含め、コード全体を説明できること。</span><span class="en">Use all four in your finished work. Explain the whole program, including anything you used AI to help write.</span></p></section>
+<section class="slide ks k-minimum" data-slide data-slide-number="9" data-ink-id="w12-minimum" hidden><div class="folio">PYTHON &nbsp; / &nbsp; CORE</div><h2><span class="ja">どんな作品にも、授業で学んだ基本を。</span><span class="en">Four basics for any project.</span></h2><div class="lines"><div><strong><span class="ja">変数</span><span class="en">Variable</span></strong><div><span class="ja">変数に、作品で使う値を入れる。</span><span class="en">Store a value your project uses in a variable.</span></div></div><div><strong>if</strong><div><span class="ja">条件によって処理を変える。</span><span class="en">Make a decision that affects the result.</span></div></div><div><strong>for / while</strong><div><span class="ja">同じ処理を繰り返す。どちらか一つでOK。</span><span class="en">Repeat a step using either kind of loop.</span></div></div><div><strong>def → return</strong><div><span class="ja">引数を受け取り、結果を返す関数を作って使う。</span><span class="en">Write and call a function that takes an argument and returns a result.</span></div></div></div><p class="sub"><span class="ja">完成版では4つの基本を組み合わせよう。自分で工夫した機能を2通りの入力で試し、AIを参考にした行も含めて説明できるように。</span><span class="en">Use all four. Try your own feature with two inputs. Explain every line, including any code you adapted from AI.</span></p></section>
 <section class="slide ks k-rubric" data-slide data-slide-number="10" data-ink-id="w12-rubric" hidden><div class="folio">FINAL PROJECT &nbsp; / &nbsp; 20 POINTS</div><h2><span class="ja">完成版で見るところ</span><span class="en">How the final project is marked</span></h2><div class="lines"><div><strong>06</strong><div><span class="ja">何を作りたいと思った？ 自分で工夫した点は？</span><span class="en">What did you want to make? Which choices made it yours?</span></div></div><div><strong>07</strong><div><span class="ja">他の人が動かせる。コード全体を説明できる。説明例を2か所書く。</span><span class="en">Others can run it. Explain any line and document two examples in writing.</span></div></div><div><strong>07</strong><div><span class="ja">通常・境界・人や資料との照合。修正理由とAI利用時の判断も記録。</span><span class="en">Check a normal input, an edge case and a result against a person or source. Log a revision and any AI decisions.</span></div></div></div><p class="sub"><span class="ja">実行済み .ipynb または .py と必要なデータ、README、記録、振り返り（200〜300字）。</span><span class="en">Include a run .ipynb or working .py, data, README, work log and reflection (120–180 English words).</span></p><a href="../../final-project.html" target="_blank" rel="noopener"><span class="ja">提出物・採点基準を開く</span><span class="en">Full requirements and rubric</span></a></section>
 <section class="slide ks k-dates" data-slide data-slide-number="11" data-ink-id="w12-dates" hidden><div class="folio">UNIPA &nbsp; / &nbsp; JST</div><h2><span class="ja">試作から完成まで</span><span class="en">Prototype to final.</span></h2><div class="lines"><div><strong>12 / 17</strong><div><span class="ja">今日の授業で、まず一つ動かす。</span><span class="en">Start today. Get one feature working.</span></div></div><div><strong>01 / 07</strong><div><span class="ja">次回の授業開始（13:10）までに試作版を提出。</span><span class="en">Prototype due by the start of next class at 13:10.</span></div></div><div><strong>01 / 13</strong><div><span class="ja">最終週の水曜 23:59 までに完成版を提出。</span><span class="en">Final week · Finished project due Wednesday at 23:59.</span></div></div></div></section>
 <section class="slide ks k-exam" data-slide data-slide-number="12" data-ink-id="w12-exam" hidden><div class="folio">03 &nbsp; / &nbsp; JAN 14 &nbsp; · &nbsp; 20%</div><div class="exam-grid"><div class="big-num">30<small>min</small></div><div><h2><span class="ja">もう一つ、期末試験。</span><span class="en">And a short final exam.</span></h2><p class="sub"><span class="ja">全10問・20点。個人で解答。生成AIは使いません。</span><span class="en">10 questions, 20 points. Work alone without AI.</span></p><p class="sub"><span class="ja">学期前半のPythonの基本から、検定形式の選択問題と短い記述問題。</span><span class="en">Certification-style questions and short answers on Python basics from the first half of the course.</span></p><div class="concepts">print &nbsp; + − × &nbsp; str &nbsp; int &nbsp; list<br>if &nbsp; for &nbsp; while &nbsp; def</div></div></div><p class="sub"><span class="ja">本番はUNIPAで配布・授業内に .ipynb で提出。今日は15分の練習から。</span><span class="en">Get the final on UNIPA and submit your .ipynb in class. Today we’ll practice for 15 minutes.</span></p></section>
 <section class="slide ks k-practice" data-slide data-slide-number="13" data-ink-id="w12-practice" hidden><div class="test-heading"><div class="folio">15 MIN &nbsp; / &nbsp; <span class="ja">練習10問・AIなし・提出不要</span><span class="en">10 QUESTIONS · NO AI · NO SUBMISSION</span></div><a href="practice.html" target="_blank" rel="noopener"><span class="ja">練習問題を開く</span><span class="en">Open practice test</span></a></div><div class="test" data-no-copy data-test><div class="test-bar"><div class="timer" data-seconds="900"><time>15:00</time>
     <button type="button" data-start><span class="ja">開始</span><span class="en">Start</span></button>
     <button type="button" data-reset title="Reset" aria-label="Reset">↺</button></div><div data-tabs></div></div><div data-paper></div><div data-report hidden></div></div></section>
-<section class="slide ks k-make" data-slide data-slide-number="14" data-ink-id="w12-make" hidden><div class="folio">04 &nbsp; / &nbsp; FINAL PROJECT STUDIO</div><h2 class="huge"><span class="ja">好きなことを、<br><em>Pythonで。</em></span><span class="en">Take something you love.<br><em>Try it in Python.</em></span></h2><p class="sub"><span class="ja">VS Codeで .py または .ipynb を開く。今日は自分のアイデアを一つ動かして、説明しよう。</span><span class="en">Open a .py or .ipynb in VS Code. Make one part of your idea work and explain it.</span></p><a href="challenge.html" target="_blank" rel="noopener"><span class="ja">制作の進め方と試作版の提出方法</span><span class="en">Project brief and prototype submission</span></a></section>
-<section class="slide ks k-apps" data-slide data-slide-number="15" data-ink-id="w12-apps" hidden><div class="showcase-tabs"><button type="button" data-pick="chat" aria-controls="app-chat" aria-pressed="true">chat.py</button><button type="button" data-pick="bike" aria-controls="app-bike" aria-pressed="false">bike.py</button><button type="button" data-pick="wave" aria-controls="app-wave" aria-pressed="false">wave.py</button><span><span class="ja">VS Code のターミナルで実行</span><span class="en">Run in the VS Code terminal</span></span></div><div id="app-chat" class="lab-panel">
-            <div><pre class="source" data-language="python"><code>def reply(text):
-    if &quot;誰か&quot; in text:
-        return &quot;誰かさん、既読ついてないよ。&quot;
-    if &quot;提出&quot; in text:
-        return &quot;もう出したよ。夢の中で。&quot;
-    return &quot;それな。&quot;
+<section class="slide ks k-make" data-slide data-slide-number="14" data-ink-id="w12-make" hidden><div class="folio">04 &nbsp; / &nbsp; FINAL PROJECT STUDIO</div><h2 class="huge"><span class="ja">好きなことを、<br><em>Pythonで。</em></span><span class="en">Take something you love.<br><em>Try it in Python.</em></span></h2><p class="sub"><span class="ja">「授業では＿＿ができた。自分の作品では、さらに＿＿ができる。」<br>VS Codeで .py か .ipynb を開き、その機能を一つ動かそう。</span><span class="en">“In class I could ____. My version also lets you ____.”<br>Open a .py or .ipynb in VS Code and get that feature working.</span></p><a href="challenge.html" target="_blank" rel="noopener"><span class="ja">制作の進め方と試作版の提出方法</span><span class="en">Project brief and prototype submission</span></a></section>
+<section class="slide ks k-apps" data-slide data-slide-number="15" data-ink-id="w12-apps" hidden><div class="showcase-tabs"><button type="button" data-pick="chat" aria-controls="app-chat" aria-pressed="true">chat.py</button><button type="button" data-pick="bike" aria-controls="app-bike" aria-pressed="false">bike.py</button><button type="button" data-pick="wave" aria-controls="app-wave" aria-pressed="false">wave.py</button><button type="button" data-pick="weather" aria-controls="app-weather" aria-pressed="false">weather.py</button><span><span class="ja">授業のコードに、何を足す？</span><span class="en">What will you add?</span></span></div><div id="app-chat" class="lab-panel">
+          <div class="script">
+            <div class="script-nav settings">
+              <button type="button" data-part="focus" aria-pressed="true"><span class="ja">注目の関数</span><span class="en">Key function</span></button>
+              <button type="button" data-part="full" aria-pressed="false"><span class="ja">全コード</span><span class="en">Full script</span></button>
+              <a href="chat.py" download="chat.py">chat.py <span class="ja">を保存</span><span class="en">· Download</span></a>
+            </div>
+            <div data-source="focus"><pre class="source" data-language="python"><code>def reply(msg, tasks):
+    if msg == &quot;次は？&quot;:
+        if tasks:
+            return &quot;まずは &quot; + tasks[0]
+        return &quot;もうないよ。寝よう。&quot;
+    if msg == &quot;完了&quot;:
+        if tasks:
+            return tasks.pop(0) + &quot;、おつかれ！&quot;
+        return &quot;何を終えたの？&quot;
+    tasks.append(msg)
+    return f&quot;覚えた。残り{len(tasks)}件！&quot;</code></pre></div>
+            <div data-source="full" hidden><pre class="source" data-language="python"><code># 「次は？」と聞かれたら、まだ終わっていない課題を思い出す
+def reply(msg, tasks):
+    if msg == &quot;次は？&quot;:
+        if tasks:
+            return &quot;まずは &quot; + tasks[0]
+        return &quot;もうないよ。寝よう。&quot;
+    if msg == &quot;完了&quot;:
+        if tasks:
+            return tasks.pop(0) + &quot;、おつかれ！&quot;
+        return &quot;何を終えたの？&quot;
+    tasks.append(msg)
+    return f&quot;覚えた。残り{len(tasks)}件！&quot;
 
-# q で終了
+
+# 会話中は同じリストを使い続ける
+tasks = []
+print(&quot;課題名 / 次は？ / 完了 / q で終了&quot;)
 while True:
-    msg = input(&quot;自分 &gt; &quot;)
-    if msg == &quot;q&quot;:
+    text = input(&quot;&gt; &quot;).strip().replace(&quot;?&quot;, &quot;？&quot;)
+    if text == &quot;q&quot;:
         break
-    print(&quot;相棒 &gt;&quot;, reply(msg))</code></pre></div>
-            <div class="sample-result"><div class="folio">WEEKS &nbsp; 04 · 06 · 09</div>
-            <h3><span class="ja">締切前の相棒</span><span class="en">Deadline buddy</span></h3><p class="sub"><span class="ja">単語で返事を変える。while で会話を続け、q で終了。</span><span class="en">Match a keyword. Keep chatting with while. Type q to quit.</span></p>
-            <div class="run-lines"><span>Mac</span><code>python3 chat.py</code><span>Windows</span><code>py chat.py</code></div><pre class="terminal" data-no-copy>自分 &gt; <b>誰か出して！</b>
-相棒 &gt; 誰かさん、既読ついてないよ。
-自分 &gt; <b>提出した？</b>
-相棒 &gt; もう出したよ。夢の中で。
-自分 &gt; <b>眠い</b>
-相棒 &gt; それな。
-自分 &gt; <b>q</b></pre><a href="chat.py" download="chat.py">chat.py <span class="ja">を保存</span><span class="en">· Download</span></a></div></div><div id="app-bike" class="lab-panel" hidden>
-            <div><pre class="source" data-language="python"><code># Week 8 の集計値 [市, 無施錠の件数, 盗難件数]
-data = [[&quot;柏市&quot;, 409, 564], [&quot;松戸市&quot;, 468, 725],
-        [&quot;我孫子市&quot;, 110, 140]]
+    if text:
+        print(reply(text, tasks))</code></pre></div>
+            <div class="run-lines"><span>Mac</span><code>python3 chat.py</code><span>Windows</span><code>py chat.py</code></div>
+          </div>
+          <div class="sample-result"><div class="folio">WEEKS &nbsp; 04 · 06 · 09</div>
+            <h3><span class="ja">同じ「次は？」に、違う返事。</span><span class="en">Same question. A different reply.</span></h3><p class="sub"><span class="ja">単語に反応するチャットに記憶を追加。課題をリストに残し、「完了」で先頭の1件を消す。</span><span class="en">Give a keyword bot a memory. Keep a task list and remove the first task when you type 完了.</span></p>
+            <div class="settings"><button type="button" data-case="0" aria-pressed="true"><span class="ja">課題1つ</span><span class="en">One task</span></button><button type="button" data-case="1" aria-pressed="false"><span class="ja">課題2つ</span><span class="en">Two tasks</span></button></div><div aria-live="polite"><pre class="terminal" data-no-copy data-result="0"><b>&gt; レポート</b>
+覚えた。残り1件！
+<b>&gt; 完了</b>
+レポート、おつかれ！
+<b>&gt; 次は？</b>
+もうないよ。寝よう。</pre><pre class="terminal" data-no-copy data-result="1" hidden><b>&gt; レポート</b>
+覚えた。残り1件！
+<b>&gt; 動画編集</b>
+覚えた。残り2件！
+<b>&gt; 完了</b>
+レポート、おつかれ！
+<b>&gt; 次は？</b>
+まずは 動画編集</pre></div>
+          </div></div><div id="app-bike" class="lab-panel" hidden>
+          <div class="script">
+            <div class="script-nav settings">
+              <button type="button" data-part="focus" aria-pressed="true"><span class="ja">注目の関数</span><span class="en">Key function</span></button>
+              <button type="button" data-part="full" aria-pressed="false"><span class="ja">全コード</span><span class="en">Full script</span></button>
+              <a href="bike.py" download="bike.py">bike.py <span class="ja">を保存</span><span class="en">· Download</span></a>
+            </div>
+            <div data-source="focus"><pre class="source" data-language="python"><code>def ranking(data, mode):
+    rows = []
+    for city, unlocked, total in data:
+        if mode == &quot;2&quot;:
+            value = 100 * unlocked / total
+        else:
+            value = unlocked
+        rows.append([value, city])
+    rows.sort(reverse=True)
+    return rows</code></pre></div>
+            <div data-source="full" hidden><pre class="source" data-language="python"><code># 第8週 bike.csv の集計。市・無施錠の盗難件数・盗難総数
+data = [
+    [&quot;柏市&quot;, 409, 564], [&quot;松戸市&quot;, 468, 725],
+    [&quot;我孫子市&quot;, 110, 140], [&quot;流山市&quot;, 198, 284],
+    [&quot;野田市&quot;, 157, 215]
+]
 
-def bar(p):
-    line = &quot;#&quot; * (p // 5)
-    if p &gt;= 70:
-        return line + &quot; !&quot;
-    return line
 
-for city, unlocked, total in data:
-    rate = round(unlocked / total * 100)
-    print(f&quot;{city}  {rate}%&quot;)
-    print(bar(rate))</code></pre></div>
-            <div class="sample-result"><div class="folio">WEEKS &nbsp; 05 · 08 · 09</div>
-            <h3><span class="ja">盗まれた自転車、何％が無施錠？</span><span class="en">What share of stolen bikes were unlocked?</span></h3><p class="sub"><span class="ja">第8週の bike.csv から3市を集計。# は5ポイント、! は70%以上。</span><span class="en">Three cities from Week 8’s bike.csv. Each # marks five percentage points. ! means 70% or more.</span></p>
-            <div class="run-lines"><span>Mac</span><code>python3 bike.py</code><span>Windows</span><code>py bike.py</code></div><pre class="terminal" data-no-copy>柏市  73%
-############## !
-松戸市  65%
-#############
-我孫子市  79%
-############### !</pre><a href="bike.py" download="bike.py">bike.py <span class="ja">を保存</span><span class="en">· Download</span></a></div></div><div id="app-wave" class="lab-panel" hidden>
-            <div><pre class="source" data-language="python"><code>from time import sleep
+# 盗まれた自転車のうち、無施錠だったのは？
+def ranking(data, mode):
+    rows = []
+    for city, unlocked, total in data:
+        if mode == &quot;2&quot;:
+            value = 100 * unlocked / total
+        else:
+            value = unlocked
+        rows.append([value, city])
+    rows.sort(reverse=True)
+    return rows
 
-def wave(pos):
-    if pos == 9:
-        return &quot;\\o/&quot; * 9
-    left = &quot;_o_&quot; * pos
-    right = &quot;_o_&quot; * (8 - pos)
-    return left + &quot;\\o/&quot; + right
 
-# 1人ずつ手を上げ、最後は全員で
-for n in range(10):
-    print(&quot;\r&quot; + wave(n), end=&quot;&quot;, flush=True)
-    sleep(0.2)
-print()</code></pre></div>
-            <div class="sample-result"><div class="folio">WEEKS &nbsp; 05 · 09 · 10</div>
-            <h3><span class="ja">ライブ会場でウェーブ</span><span class="en">A concert crowd wave</span></h3><p class="sub"><span class="ja">関数で1コマを作る。\r で同じ行に戻り、0.2秒ごとに描き直す。</span><span class="en">A function builds each frame. \r returns to the start of the line every 0.2 seconds.</span></p>
-            <div class="run-lines"><span>Mac</span><code>python3 wave.py</code><span>Windows</span><code>py wave.py</code></div><pre data-no-copy class="terminal" data-wave>\o/_o__o__o__o__o__o__o__o_</pre><button class="replay" data-delay="200" type="button">▶ <span class="ja">実行結果を再生</span><span class="en">Replay output</span></button><script type="application/json" id="wave-frames">["\\o/_o__o__o__o__o__o__o__o_", "_o_\\o/_o__o__o__o__o__o__o_", "_o__o_\\o/_o__o__o__o__o__o_", "_o__o__o_\\o/_o__o__o__o__o_", "_o__o__o__o_\\o/_o__o__o__o_", "_o__o__o__o__o_\\o/_o__o__o_", "_o__o__o__o__o__o_\\o/_o__o_", "_o__o__o__o__o__o__o_\\o/_o_", "_o__o__o__o__o__o__o__o_\\o/", "\\o/\\o/\\o/\\o/\\o/\\o/\\o/\\o/\\o/"]</script><a href="wave.py" download="wave.py">wave.py <span class="ja">を保存</span><span class="en">· Download</span></a></div></div></section>
-<section class="slide ks k-evolve" data-slide data-slide-number="16" data-ink-id="w12-evolve" hidden><div class="folio">life.py &nbsp; / &nbsp; WEEKS 04 · 05 · 09</div><h2><span class="ja">睡眠時間と課題の数で、何キャラになる？</span><span class="en">Sleep vs. deadlines. Who are you?</span></h2><div class="rule"><pre class="source" data-language="python"><code>def form(sleep, tasks):
-    hp = sleep - tasks
-    if hp &lt;= 0:
-        return &quot;GHOST&quot;
-    if hp &lt; 4:
-        return &quot;BROCCOLI&quot;
-    return &quot;LEGEND&quot;
+mode = input(&quot;無施錠　1 件数 / 2 割合 &gt; &quot;).strip()
+while mode not in [&quot;1&quot;, &quot;2&quot;]:
+    mode = input(&quot;1 または 2 &gt; &quot;).strip()
 
-for sleep in [2, 5, 8]:
-    print(form(sleep, 3))</code></pre><div class="form-test"><div class="run-lines"><span>Mac</span><code>python3 life.py</code><span>Windows</span><code>py life.py</code></div><div class="settings"><button data-tasks="3" aria-pressed="true">tasks = 3</button><button data-tasks="5" aria-pressed="false">tasks = 5</button></div><pre class="terminal" data-no-copy aria-live="polite" id="life-output">GHOST
-BROCCOLI
-LEGEND</pre><p><span class="ja">体力 ＝ 睡眠時間 − 残りの課題数。<br>課題を3つから5つに増やすと？</span><span class="en">HP = hours of sleep − tasks left.<br>What changes with five tasks instead of three?</span></p><a href="life.py" download="life.py">life.py <span class="ja">を保存</span><span class="en">· Download</span></a></div></div><script type="application/json" id="form-traces">[{"tasks": 3, "code": "def form(sleep, tasks):\n    hp = sleep - tasks\n    if hp \u003c= 0:\n        return \"GHOST\"\n    if hp \u003c 4:\n        return \"BROCCOLI\"\n    return \"LEGEND\"\n\nfor sleep in [2, 5, 8]:\n    print(form(sleep, 3))", "forms": ["GHOST", "BROCCOLI", "LEGEND"]}, {"tasks": 5, "code": "def form(sleep, tasks):\n    hp = sleep - tasks\n    if hp \u003c= 0:\n        return \"GHOST\"\n    if hp \u003c 4:\n        return \"BROCCOLI\"\n    return \"LEGEND\"\n\nfor sleep in [2, 5, 8]:\n    print(form(sleep, 5))", "forms": ["GHOST", "GHOST", "BROCCOLI"]}]</script></section>
-<section class="slide ks k-explain" data-slide data-slide-number="17" data-ink-id="w12-explain" hidden><div class="folio">CODE CHECK &nbsp; / &nbsp; <span class="ja">気になる行をクリック</span><span class="en">PICK ANY LINE</span></div><h2><span class="ja">この行、なぜ必要？</span><span class="en">Why is this line here?</span></h2><div class="line-lab"><div class="line-choices" data-no-copy><button type="button" data-line="1" aria-pressed="false"><small>01</small><code>def form(sleep, tasks):</code></button><button type="button" data-line="2" aria-pressed="false"><small>02</small><code>    hp = sleep - tasks</code></button><button type="button" data-line="3" aria-pressed="true"><small>03</small><code>    if hp &lt;= 0:</code></button><button type="button" data-line="4" aria-pressed="false"><small>04</small><code>        return &quot;GHOST&quot;</code></button><button type="button" data-line="5" aria-pressed="false"><small>05</small><code>    if hp &lt; 4:</code></button><button type="button" data-line="6" aria-pressed="false"><small>06</small><code>        return &quot;BROCCOLI&quot;</code></button><button type="button" data-line="7" aria-pressed="false"><small>07</small><code>    return &quot;LEGEND&quot;</code></button><div class="line-gap"></div><button type="button" data-line="9" aria-pressed="false"><small>09</small><code>for sleep in [2, 5, 8]:</code></button><button type="button" data-line="10" aria-pressed="false"><small>10</small><code>    print(form(sleep, 3))</code></button></div><div><div aria-live="polite"><div data-hint="1" hidden><div class="folio">LINE 01</div><h3><span class="ja">いつ動く？ 何を受け取る？</span><span class="en">When does this run? What goes in?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">ここで関数を定義する。form(5, 3) と呼ぶと、sleep に 5、tasks に 3 が入って処理が始まる。</span><span class="en">This defines the function. Calling form(5, 3) starts its body with sleep set to 5 and tasks set to 3.</span></p></details></div><div data-hint="2" hidden><div class="folio">LINE 02</div><h3><span class="ja">なぜ引き算？ 足したらどうなる？</span><span class="en">Why subtract? What if we add?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">課題が多いほど体力が減るルール。5 − 3 なら体力は 2。足すと 8 になり、LEGEND に変わる。</span><span class="en">More work drains energy. With 5 hours and 3 tasks, HP is 2. Adding gives 8 instead, so the result becomes LEGEND.</span></p></details></div><div data-hint="3"><div class="folio">LINE 03</div><h3><span class="ja">「=」を消すと、誰が変わる？</span><span class="en">Who changes if we remove the equals sign?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">体力がちょうど 0 の人。今は GHOST。条件を hp &lt; 0 にすると次の判定に進み、BROCCOLI になる。</span><span class="en">Anyone with exactly 0 HP. Today they get GHOST. With hp &lt; 0 they reach the next test and get BROCCOLI.</span></p></details></div><div data-hint="4" hidden><div class="folio">LINE 04</div><h3><span class="ja">次の if も実行される？</span><span class="en">Will Python check the next if too?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">ここで関数の処理は終わる。体力が 0 以下なら GHOST を呼び出し元に返し、次の if には進まない。</span><span class="en">The function ends here. At 0 HP or less it sends GHOST back to the caller and skips the next test.</span></p></details></div><div data-hint="5" hidden><div class="folio">LINE 05</div><h3><span class="ja">体力 4 はどちらに入る？</span><span class="en">What happens at exactly 4 HP?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">ここまで来るのは体力が正のとき。4 は 4 未満ではないので LEGEND。4 以下に変えると BROCCOLI になる。</span><span class="en">Only positive HP reaches this test. Exactly 4 falls through to LEGEND. Changing the test to ≤ 4 would give BROCCOLI.</span></p></details></div><div data-hint="6" hidden><div class="folio">LINE 06</div><h3><span class="ja">この行にたどり着くのは？</span><span class="en">Who reaches this line?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">体力が 0 より大きく 4 未満の人。例えば睡眠 5 時間で課題 3 つなら、体力は 2 なので BROCCOLI を返す。</span><span class="en">Anyone above 0 and below 4 HP. Five hours of sleep and three tasks give 2 HP, so the function returns BROCCOLI.</span></p></details></div><div data-hint="7" hidden><div class="folio">LINE 07</div><h3><span class="ja">ここに else がいらないのはなぜ？</span><span class="en">Why can we leave out else?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">前の二つの条件に当てはまると関数はすでに終了している。体力が 4 以上のときだけここに来る。</span><span class="en">Either earlier return ends the call. The only values left when we get here are 4 HP and above.</span></p></details></div><div data-hint="9" hidden><div class="folio">LINE 09</div><h3><span class="ja">順番を逆にしたら？</span><span class="en">What if we reverse the list?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">sleep に 2、5、8 を順番に入れて次の行を3回実行する。逆順なら表示は LEGEND、BROCCOLI、GHOST の順。</span><span class="en">The loop runs the next line once for each sleep value. Reversing the list prints LEGEND, BROCCOLI, then GHOST.</span></p></details></div><div data-hint="10" hidden><div class="folio">LINE 10</div><h3><span class="ja">どちらが先？ form と print</span><span class="en">Which runs first, form or print?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">まず form が睡眠時間と課題 3 つからキャラ名を返す。次に print がその名前を表示。先頭の 2 時間なら GHOST。</span><span class="en">First form returns a character name for this sleep value and three tasks. Then print displays it. The first value, 2 hours, gives GHOST.</span></p></details></div></div><button type="button" class="another-line"><span class="ja">別の行をランダムに選ぶ</span><span class="en">Pick another line at random</span></button></div></div><p class="sub"><span class="ja">自分のコードは、どの行を聞かれても、何をしているか、なぜ必要かを自分の言葉で説明できるようにしよう。</span><span class="en">Be ready to explain what any line of your code does and why you need it.</span></p></section>
-<section class="slide ks k-build" data-slide data-slide-number="18" data-ink-id="w12-build" hidden><div class="folio">BUILD &nbsp; / &nbsp; 30 MIN</div><h2><span class="ja">まず、面白いところから。</span><span class="en">Start with the interesting part.</span></h2><div class="lines"><div><strong>05 min</strong><div><span class="ja">自分の興味から、作りたいものや試したいことを決める。</span><span class="en">Pick something you want to make or explore.</span></div></div><div><strong>20 min</strong><div><span class="ja">一番面白い部分を小さく作り、Pythonで動かす。</span><span class="en">Build and run a small version of the part you find most interesting.</span></div></div><div><strong>05 min</strong><div><span class="ja">コードを1行変えて、結果を予想してから実行する。</span><span class="en">Edit one line. Predict what will change, then run it.</span></div></div></div><div class="timer" data-seconds="1800"><time>30:00</time>
+for rank, (value, city) in enumerate(ranking(data, mode), 1):
+    label = f&quot;{value:.1f}%&quot; if mode == &quot;2&quot; else f&quot;{value}台&quot;
+    print(f&quot;{rank}. {city}  {label}&quot;)</code></pre></div>
+            <div class="run-lines"><span>Mac</span><code>python3 bike.py</code><span>Windows</span><code>py bike.py</code></div>
+          </div>
+          <div class="sample-result"><div class="folio">WEEKS &nbsp; 05 · 08 · 09</div>
+            <h3><span class="ja">件数も割合も、1位は同じ？</span><span class="en">Does the same city rank first?</span></h3><p class="sub"><span class="ja">第8週の自転車盗データから5市を比較。無施錠の盗難件数と、全盗難に占める無施錠の割合で並べ替える。</span><span class="en">Rank five cities by unlocked bikes stolen, then by their share of all bike thefts in each city.</span></p>
+            <div class="settings"><button type="button" data-case="0" aria-pressed="true"><span class="ja">1　件数</span><span class="en">1　Count</span></button><button type="button" data-case="1" aria-pressed="false"><span class="ja">2　割合</span><span class="en">2　Share</span></button></div><div aria-live="polite"><pre class="terminal" data-no-copy data-result="0">1. 松戸市  468台
+2. 柏市  409台
+3. 流山市  198台
+4. 野田市  157台
+5. 我孫子市  110台</pre><pre class="terminal" data-no-copy data-result="1" hidden>1. 我孫子市  78.6%
+2. 野田市  73.0%
+3. 柏市  72.5%
+4. 流山市  69.7%
+5. 松戸市  64.6%</pre></div>
+          </div></div><div id="app-wave" class="lab-panel" hidden>
+          <div class="script">
+            <div class="script-nav settings">
+              <button type="button" data-part="focus" aria-pressed="true"><span class="ja">注目の関数</span><span class="en">Key function</span></button>
+              <button type="button" data-part="full" aria-pressed="false"><span class="ja">全コード</span><span class="en">Full script</span></button>
+              <a href="wave.py" download="wave.py">wave.py <span class="ja">を保存</span><span class="en">· Download</span></a>
+            </div>
+            <div data-source="focus"><pre class="source" data-language="python"><code>def flip(row, seat):
+    new = []
+    for i, up in enumerate(row, 1):
+        if abs(i - seat) &lt;= 1:
+            up = not up
+        new.append(up)
+    return new</code></pre></div>
+            <div data-source="full" hidden><pre class="source" data-language="python"><code>from time import sleep
+
+
+# 指定した席からの距離で、ポーズを変える人を決める
+def flip(row, seat):
+    new = []
+    for i, up in enumerate(row, 1):
+        if abs(i - seat) &lt;= 1:
+            up = not up
+        new.append(up)
+    return new
+
+
+def stage(row):
+    fans = []
+    for up in row:
+        fans.append(&quot;\\o/&quot; if up else &quot;_o_&quot;)
+    return &quot; &quot;.join(fans)
+
+
+# 7人全員の手が上がればクリア
+row = [False] * 7
+print(&quot; 1   2   3   4   5   6   7&quot;)
+print(stage(row))
+while not all(row):
+    key = input(&quot;席番号 1〜7 / q &gt; &quot;).strip()
+    if key == &quot;q&quot;:
+        break
+    if key not in [&quot;1&quot;, &quot;2&quot;, &quot;3&quot;, &quot;4&quot;, &quot;5&quot;, &quot;6&quot;, &quot;7&quot;]:
+        continue
+    row = flip(row, int(key))
+    print(stage(row))
+
+# クリアしたら端からウェーブ！
+if all(row):
+    for n in range(8):
+        frame = [True] * n + [False] * (7 - n)
+        print(&quot;\r&quot; + stage(frame), end=&quot;&quot;, flush=True)
+        sleep(0.12)
+    print(&quot;\nENCORE!&quot;)</code></pre></div>
+            <div class="run-lines"><span>Mac</span><code>python3 wave.py</code><span>Windows</span><code>py wave.py</code></div>
+          </div>
+          <div class="sample-result"><div class="folio">WEEKS &nbsp; 05 · 09 · 10</div>
+            <h3><span class="ja">3手で全員の手を上げよう。</span><span class="en">Get all seven cheering in three moves.</span></h3><p class="sub"><span class="ja">見るだけのウェーブをパズルに。席を選ぶと、本人と両隣がポーズを変える。もう一度選ぶと元に戻る。</span><span class="en">Turn an animation into a puzzle. Pick a seat to flip that fan and both neighbors. Pick it twice to undo the move.</span></p>
+            <div class="audience"><div class="seats"><button type="button" data-seat="1">1</button><button type="button" data-seat="2">2</button><button type="button" data-seat="3">3</button><button type="button" data-seat="4">4</button><button type="button" data-seat="5">5</button><button type="button" data-seat="6">6</button><button type="button" data-seat="7">7</button></div><pre class="terminal" data-no-copy data-wave aria-live="polite">_o_ _o_ _o_ _o_ _o_ _o_ _o_</pre></div><div class="wave-tools"><button data-again type="button">↺ <span class="ja">やり直す</span><span class="en">Reset</span></button><button data-solve type="button">▶ <span class="ja">解き方を見る</span><span class="en">Show one solution</span></button></div><script type="application/json" id="wave-board">{"states":[{"text":"_o_ _o_ _o_ _o_ _o_ _o_ _o_","moves":[96,112,56,28,14,7,3]},{"text":"_o_ _o_ _o_ _o_ _o_ _o_ \\o/","moves":[97,113,57,29,15,6,2]},{"text":"_o_ _o_ _o_ _o_ _o_ \\o/ _o_","moves":[98,114,58,30,12,5,1]},{"text":"_o_ _o_ _o_ _o_ _o_ \\o/ \\o/","moves":[99,115,59,31,13,4,0]},{"text":"_o_ _o_ _o_ _o_ \\o/ _o_ _o_","moves":[100,116,60,24,10,3,7]},{"text":"_o_ _o_ _o_ _o_ \\o/ _o_ \\o/","moves":[101,117,61,25,11,2,6]},{"text":"_o_ _o_ _o_ _o_ \\o/ \\o/ _o_","moves":[102,118,62,26,8,1,5]},{"text":"_o_ _o_ _o_ _o_ \\o/ \\o/ \\o/","moves":[103,119,63,27,9,0,4]},{"text":"_o_ _o_ _o_ \\o/ _o_ _o_ _o_","moves":[104,120,48,20,6,15,11]},{"text":"_o_ _o_ _o_ \\o/ _o_ _o_ \\o/","moves":[105,121,49,21,7,14,10]},{"text":"_o_ _o_ _o_ \\o/ _o_ \\o/ _o_","moves":[106,122,50,22,4,13,9]},{"text":"_o_ _o_ _o_ \\o/ _o_ \\o/ \\o/","moves":[107,123,51,23,5,12,8]},{"text":"_o_ _o_ _o_ \\o/ \\o/ _o_ _o_","moves":[108,124,52,16,2,11,15]},{"text":"_o_ _o_ _o_ \\o/ \\o/ _o_ \\o/","moves":[109,125,53,17,3,10,14]},{"text":"_o_ _o_ _o_ \\o/ \\o/ \\o/ _o_","moves":[110,126,54,18,0,9,13]},{"text":"_o_ _o_ _o_ \\o/ \\o/ \\o/ \\o/","moves":[111,127,55,19,1,8,12]},{"text":"_o_ _o_ \\o/ _o_ _o_ _o_ _o_","moves":[112,96,40,12,30,23,19]},{"text":"_o_ _o_ \\o/ _o_ _o_ _o_ \\o/","moves":[113,97,41,13,31,22,18]},{"text":"_o_ _o_ \\o/ _o_ _o_ \\o/ _o_","moves":[114,98,42,14,28,21,17]},{"text":"_o_ _o_ \\o/ _o_ _o_ \\o/ \\o/","moves":[115,99,43,15,29,20,16]},{"text":"_o_ _o_ \\o/ _o_ \\o/ _o_ _o_","moves":[116,100,44,8,26,19,23]},{"text":"_o_ _o_ \\o/ _o_ \\o/ _o_ \\o/","moves":[117,101,45,9,27,18,22]},{"text":"_o_ _o_ \\o/ _o_ \\o/ \\o/ _o_","moves":[118,102,46,10,24,17,21]},{"text":"_o_ _o_ \\o/ _o_ \\o/ \\o/ \\o/","moves":[119,103,47,11,25,16,20]},{"text":"_o_ _o_ \\o/ \\o/ _o_ _o_ _o_","moves":[120,104,32,4,22,31,27]},{"text":"_o_ _o_ \\o/ \\o/ _o_ _o_ \\o/","moves":[121,105,33,5,23,30,26]},{"text":"_o_ _o_ \\o/ \\o/ _o_ \\o/ _o_","moves":[122,106,34,6,20,29,25]},{"text":"_o_ _o_ \\o/ \\o/ _o_ \\o/ \\o/","moves":[123,107,35,7,21,28,24]},{"text":"_o_ _o_ \\o/ \\o/ \\o/ _o_ _o_","moves":[124,108,36,0,18,27,31]},{"text":"_o_ _o_ \\o/ \\o/ \\o/ _o_ \\o/","moves":[125,109,37,1,19,26,30]},{"text":"_o_ _o_ \\o/ \\o/ \\o/ \\o/ _o_","moves":[126,110,38,2,16,25,29]},{"text":"_o_ _o_ \\o/ \\o/ \\o/ \\o/ \\o/","moves":[127,111,39,3,17,24,28]},{"text":"_o_ \\o/ _o_ _o_ _o_ _o_ _o_","moves":[64,80,24,60,46,39,35]},{"text":"_o_ \\o/ _o_ _o_ _o_ _o_ \\o/","moves":[65,81,25,61,47,38,34]},{"text":"_o_ \\o/ _o_ _o_ _o_ \\o/ _o_","moves":[66,82,26,62,44,37,33]},{"text":"_o_ \\o/ _o_ _o_ _o_ \\o/ \\o/","moves":[67,83,27,63,45,36,32]},{"text":"_o_ \\o/ _o_ _o_ \\o/ _o_ _o_","moves":[68,84,28,56,42,35,39]},{"text":"_o_ \\o/ _o_ _o_ \\o/ _o_ \\o/","moves":[69,85,29,57,43,34,38]},{"text":"_o_ \\o/ _o_ _o_ \\o/ \\o/ _o_","moves":[70,86,30,58,40,33,37]},{"text":"_o_ \\o/ _o_ _o_ \\o/ \\o/ \\o/","moves":[71,87,31,59,41,32,36]},{"text":"_o_ \\o/ _o_ \\o/ _o_ _o_ _o_","moves":[72,88,16,52,38,47,43]},{"text":"_o_ \\o/ _o_ \\o/ _o_ _o_ \\o/","moves":[73,89,17,53,39,46,42]},{"text":"_o_ \\o/ _o_ \\o/ _o_ \\o/ _o_","moves":[74,90,18,54,36,45,41]},{"text":"_o_ \\o/ _o_ \\o/ _o_ \\o/ \\o/","moves":[75,91,19,55,37,44,40]},{"text":"_o_ \\o/ _o_ \\o/ \\o/ _o_ _o_","moves":[76,92,20,48,34,43,47]},{"text":"_o_ \\o/ _o_ \\o/ \\o/ _o_ \\o/","moves":[77,93,21,49,35,42,46]},{"text":"_o_ \\o/ _o_ \\o/ \\o/ \\o/ _o_","moves":[78,94,22,50,32,41,45]},{"text":"_o_ \\o/ _o_ \\o/ \\o/ \\o/ \\o/","moves":[79,95,23,51,33,40,44]},{"text":"_o_ \\o/ \\o/ _o_ _o_ _o_ _o_","moves":[80,64,8,44,62,55,51]},{"text":"_o_ \\o/ \\o/ _o_ _o_ _o_ \\o/","moves":[81,65,9,45,63,54,50]},{"text":"_o_ \\o/ \\o/ _o_ _o_ \\o/ _o_","moves":[82,66,10,46,60,53,49]},{"text":"_o_ \\o/ \\o/ _o_ _o_ \\o/ \\o/","moves":[83,67,11,47,61,52,48]},{"text":"_o_ \\o/ \\o/ _o_ \\o/ _o_ _o_","moves":[84,68,12,40,58,51,55]},{"text":"_o_ \\o/ \\o/ _o_ \\o/ _o_ \\o/","moves":[85,69,13,41,59,50,54]},{"text":"_o_ \\o/ \\o/ _o_ \\o/ \\o/ _o_","moves":[86,70,14,42,56,49,53]},{"text":"_o_ \\o/ \\o/ _o_ \\o/ \\o/ \\o/","moves":[87,71,15,43,57,48,52]},{"text":"_o_ \\o/ \\o/ \\o/ _o_ _o_ _o_","moves":[88,72,0,36,54,63,59]},{"text":"_o_ \\o/ \\o/ \\o/ _o_ _o_ \\o/","moves":[89,73,1,37,55,62,58]},{"text":"_o_ \\o/ \\o/ \\o/ _o_ \\o/ _o_","moves":[90,74,2,38,52,61,57]},{"text":"_o_ \\o/ \\o/ \\o/ _o_ \\o/ \\o/","moves":[91,75,3,39,53,60,56]},{"text":"_o_ \\o/ \\o/ \\o/ \\o/ _o_ _o_","moves":[92,76,4,32,50,59,63]},{"text":"_o_ \\o/ \\o/ \\o/ \\o/ _o_ \\o/","moves":[93,77,5,33,51,58,62]},{"text":"_o_ \\o/ \\o/ \\o/ \\o/ \\o/ _o_","moves":[94,78,6,34,48,57,61]},{"text":"_o_ \\o/ \\o/ \\o/ \\o/ \\o/ \\o/","moves":[95,79,7,35,49,56,60]},{"text":"\\o/ _o_ _o_ _o_ _o_ _o_ _o_","moves":[32,48,120,92,78,71,67]},{"text":"\\o/ _o_ _o_ _o_ _o_ _o_ \\o/","moves":[33,49,121,93,79,70,66]},{"text":"\\o/ _o_ _o_ _o_ _o_ \\o/ _o_","moves":[34,50,122,94,76,69,65]},{"text":"\\o/ _o_ _o_ _o_ _o_ \\o/ \\o/","moves":[35,51,123,95,77,68,64]},{"text":"\\o/ _o_ _o_ _o_ \\o/ _o_ _o_","moves":[36,52,124,88,74,67,71]},{"text":"\\o/ _o_ _o_ _o_ \\o/ _o_ \\o/","moves":[37,53,125,89,75,66,70]},{"text":"\\o/ _o_ _o_ _o_ \\o/ \\o/ _o_","moves":[38,54,126,90,72,65,69]},{"text":"\\o/ _o_ _o_ _o_ \\o/ \\o/ \\o/","moves":[39,55,127,91,73,64,68]},{"text":"\\o/ _o_ _o_ \\o/ _o_ _o_ _o_","moves":[40,56,112,84,70,79,75]},{"text":"\\o/ _o_ _o_ \\o/ _o_ _o_ \\o/","moves":[41,57,113,85,71,78,74]},{"text":"\\o/ _o_ _o_ \\o/ _o_ \\o/ _o_","moves":[42,58,114,86,68,77,73]},{"text":"\\o/ _o_ _o_ \\o/ _o_ \\o/ \\o/","moves":[43,59,115,87,69,76,72]},{"text":"\\o/ _o_ _o_ \\o/ \\o/ _o_ _o_","moves":[44,60,116,80,66,75,79]},{"text":"\\o/ _o_ _o_ \\o/ \\o/ _o_ \\o/","moves":[45,61,117,81,67,74,78]},{"text":"\\o/ _o_ _o_ \\o/ \\o/ \\o/ _o_","moves":[46,62,118,82,64,73,77]},{"text":"\\o/ _o_ _o_ \\o/ \\o/ \\o/ \\o/","moves":[47,63,119,83,65,72,76]},{"text":"\\o/ _o_ \\o/ _o_ _o_ _o_ _o_","moves":[48,32,104,76,94,87,83]},{"text":"\\o/ _o_ \\o/ _o_ _o_ _o_ \\o/","moves":[49,33,105,77,95,86,82]},{"text":"\\o/ _o_ \\o/ _o_ _o_ \\o/ _o_","moves":[50,34,106,78,92,85,81]},{"text":"\\o/ _o_ \\o/ _o_ _o_ \\o/ \\o/","moves":[51,35,107,79,93,84,80]},{"text":"\\o/ _o_ \\o/ _o_ \\o/ _o_ _o_","moves":[52,36,108,72,90,83,87]},{"text":"\\o/ _o_ \\o/ _o_ \\o/ _o_ \\o/","moves":[53,37,109,73,91,82,86]},{"text":"\\o/ _o_ \\o/ _o_ \\o/ \\o/ _o_","moves":[54,38,110,74,88,81,85]},{"text":"\\o/ _o_ \\o/ _o_ \\o/ \\o/ \\o/","moves":[55,39,111,75,89,80,84]},{"text":"\\o/ _o_ \\o/ \\o/ _o_ _o_ _o_","moves":[56,40,96,68,86,95,91]},{"text":"\\o/ _o_ \\o/ \\o/ _o_ _o_ \\o/","moves":[57,41,97,69,87,94,90]},{"text":"\\o/ _o_ \\o/ \\o/ _o_ \\o/ _o_","moves":[58,42,98,70,84,93,89]},{"text":"\\o/ _o_ \\o/ \\o/ _o_ \\o/ \\o/","moves":[59,43,99,71,85,92,88]},{"text":"\\o/ _o_ \\o/ \\o/ \\o/ _o_ _o_","moves":[60,44,100,64,82,91,95]},{"text":"\\o/ _o_ \\o/ \\o/ \\o/ _o_ \\o/","moves":[61,45,101,65,83,90,94]},{"text":"\\o/ _o_ \\o/ \\o/ \\o/ \\o/ _o_","moves":[62,46,102,66,80,89,93]},{"text":"\\o/ _o_ \\o/ \\o/ \\o/ \\o/ \\o/","moves":[63,47,103,67,81,88,92]},{"text":"\\o/ \\o/ _o_ _o_ _o_ _o_ _o_","moves":[0,16,88,124,110,103,99]},{"text":"\\o/ \\o/ _o_ _o_ _o_ _o_ \\o/","moves":[1,17,89,125,111,102,98]},{"text":"\\o/ \\o/ _o_ _o_ _o_ \\o/ _o_","moves":[2,18,90,126,108,101,97]},{"text":"\\o/ \\o/ _o_ _o_ _o_ \\o/ \\o/","moves":[3,19,91,127,109,100,96]},{"text":"\\o/ \\o/ _o_ _o_ \\o/ _o_ _o_","moves":[4,20,92,120,106,99,103]},{"text":"\\o/ \\o/ _o_ _o_ \\o/ _o_ \\o/","moves":[5,21,93,121,107,98,102]},{"text":"\\o/ \\o/ _o_ _o_ \\o/ \\o/ _o_","moves":[6,22,94,122,104,97,101]},{"text":"\\o/ \\o/ _o_ _o_ \\o/ \\o/ \\o/","moves":[7,23,95,123,105,96,100]},{"text":"\\o/ \\o/ _o_ \\o/ _o_ _o_ _o_","moves":[8,24,80,116,102,111,107]},{"text":"\\o/ \\o/ _o_ \\o/ _o_ _o_ \\o/","moves":[9,25,81,117,103,110,106]},{"text":"\\o/ \\o/ _o_ \\o/ _o_ \\o/ _o_","moves":[10,26,82,118,100,109,105]},{"text":"\\o/ \\o/ _o_ \\o/ _o_ \\o/ \\o/","moves":[11,27,83,119,101,108,104]},{"text":"\\o/ \\o/ _o_ \\o/ \\o/ _o_ _o_","moves":[12,28,84,112,98,107,111]},{"text":"\\o/ \\o/ _o_ \\o/ \\o/ _o_ \\o/","moves":[13,29,85,113,99,106,110]},{"text":"\\o/ \\o/ _o_ \\o/ \\o/ \\o/ _o_","moves":[14,30,86,114,96,105,109]},{"text":"\\o/ \\o/ _o_ \\o/ \\o/ \\o/ \\o/","moves":[15,31,87,115,97,104,108]},{"text":"\\o/ \\o/ \\o/ _o_ _o_ _o_ _o_","moves":[16,0,72,108,126,119,115]},{"text":"\\o/ \\o/ \\o/ _o_ _o_ _o_ \\o/","moves":[17,1,73,109,127,118,114]},{"text":"\\o/ \\o/ \\o/ _o_ _o_ \\o/ _o_","moves":[18,2,74,110,124,117,113]},{"text":"\\o/ \\o/ \\o/ _o_ _o_ \\o/ \\o/","moves":[19,3,75,111,125,116,112]},{"text":"\\o/ \\o/ \\o/ _o_ \\o/ _o_ _o_","moves":[20,4,76,104,122,115,119]},{"text":"\\o/ \\o/ \\o/ _o_ \\o/ _o_ \\o/","moves":[21,5,77,105,123,114,118]},{"text":"\\o/ \\o/ \\o/ _o_ \\o/ \\o/ _o_","moves":[22,6,78,106,120,113,117]},{"text":"\\o/ \\o/ \\o/ _o_ \\o/ \\o/ \\o/","moves":[23,7,79,107,121,112,116]},{"text":"\\o/ \\o/ \\o/ \\o/ _o_ _o_ _o_","moves":[24,8,64,100,118,127,123]},{"text":"\\o/ \\o/ \\o/ \\o/ _o_ _o_ \\o/","moves":[25,9,65,101,119,126,122]},{"text":"\\o/ \\o/ \\o/ \\o/ _o_ \\o/ _o_","moves":[26,10,66,102,116,125,121]},{"text":"\\o/ \\o/ \\o/ \\o/ _o_ \\o/ \\o/","moves":[27,11,67,103,117,124,120]},{"text":"\\o/ \\o/ \\o/ \\o/ \\o/ _o_ _o_","moves":[28,12,68,96,114,123,127]},{"text":"\\o/ \\o/ \\o/ \\o/ \\o/ _o_ \\o/","moves":[29,13,69,97,115,122,126]},{"text":"\\o/ \\o/ \\o/ \\o/ \\o/ \\o/ _o_","moves":[30,14,70,98,112,121,125]},{"text":"\\o/ \\o/ \\o/ \\o/ \\o/ \\o/ \\o/","moves":[]}],"solution":["1","4","7"],"frames":["_o_ _o_ _o_ _o_ _o_ _o_ _o_","\\o/ _o_ _o_ _o_ _o_ _o_ _o_","\\o/ \\o/ _o_ _o_ _o_ _o_ _o_","\\o/ \\o/ \\o/ _o_ _o_ _o_ _o_","\\o/ \\o/ \\o/ \\o/ _o_ _o_ _o_","\\o/ \\o/ \\o/ \\o/ \\o/ _o_ _o_","\\o/ \\o/ \\o/ \\o/ \\o/ \\o/ _o_","\\o/ \\o/ \\o/ \\o/ \\o/ \\o/ \\o/\nENCORE!"]}</script>
+          </div></div><div id="app-weather" class="lab-panel" hidden>
+          <div class="script">
+            <div class="script-nav settings">
+              <button type="button" data-part="focus" aria-pressed="true"><span class="ja">注目の関数</span><span class="en">Key function</span></button>
+              <button type="button" data-part="full" aria-pressed="false"><span class="ja">全コード</span><span class="en">Full script</span></button>
+              <a href="weather.py" download="weather.py">weather.py <span class="ja">を保存</span><span class="en">· Download</span></a>
+            </div>
+            <div data-source="focus"><pre class="source" data-language="python"><code>def pick_day(days, target):
+    best = None
+    for date, high, rain in days:
+        if high is None or rain is None or rain &gt;= 40:
+            continue
+        gap = abs(high - target)
+        if best is None or gap &lt; best:
+            best = gap
+            choice = date
+    if best is None:
+        return &quot;屋内スタジオへ&quot;
+    return choice</code></pre></div>
+            <div data-source="full" hidden><pre class="source" data-language="python"><code>import json
+from urllib.request import urlopen
+
+
+# 屋外で踊ってみたを撮影。雨の確率が低く、理想の気温に近い日は？
+def pick_day(days, target):
+    best = None
+    for date, high, rain in days:
+        if high is None or rain is None or rain &gt;= 40:
+            continue
+        gap = abs(high - target)
+        if best is None or gap &lt; best:
+            best = gap
+            choice = date
+    if best is None:
+        return &quot;屋内スタジオへ&quot;
+    return choice
+
+
+# 第7週のOpen-Meteoの保存値（柏市、最高気温、最大降水確率）
+days = [(&quot;2026-11-12&quot;, 17.4, 0),
+        (&quot;2026-11-13&quot;, 19.4, 0),
+        (&quot;2026-11-14&quot;, 20.0, 4)]
+
+# y なら同じ場所の最新予報を使う
+if input(&quot;柏の最新予報を使う？ [y/N] &gt; &quot;).lower() == &quot;y&quot;:
+    lat, lon = 35.86224, 139.97733
+    url = (&quot;https://api.open-meteo.com/v1/forecast&quot;
+           f&quot;?latitude={lat}&amp;longitude={lon}&quot;
+           &quot;&amp;daily=temperature_2m_max,&quot;
+           &quot;precipitation_probability_max&quot;
+           &quot;&amp;forecast_days=3&amp;timezone=Asia%2FTokyo&quot;)
+    try:
+        with urlopen(url, timeout=8) as response:
+            daily = json.load(response)[&quot;daily&quot;]
+        dates = daily[&quot;time&quot;]
+        temps = daily[&quot;temperature_2m_max&quot;]
+        chances = daily[&quot;precipitation_probability_max&quot;]
+        days = list(zip(dates, temps, chances))
+        print(&quot;柏市 / Open-Meteo 最新予報&quot;)
+    except (OSError, ValueError, KeyError, TypeError):
+        print(&quot;取得できません。第7週の保存データを使います。&quot;)
+else:
+    print(&quot;柏市 / 第7週の保存データ&quot;)
+
+while True:
+    try:
+        target = float(input(&quot;理想の最高気温（°C）&gt; &quot;))
+        break
+    except ValueError:
+        print(&quot;18 や 20.5 のように数字で入力してね。&quot;)
+for date, high, rain in days:
+    print(f&quot;{date}  {high}°C  {rain}%&quot;)
+print(&quot;撮影のおすすめ&quot;, pick_day(days, target))</code></pre></div>
+            <div class="run-lines"><span>Mac</span><code>python3 weather.py</code><span>Windows</span><code>py weather.py</code></div>
+          </div>
+          <div class="sample-result"><div class="folio">WEEKS &nbsp; 07 · 09</div>
+            <h3><span class="ja">「踊ってみた」いつ撮る？</span><span class="en">Which day for a dance video?</span></h3><p class="sub"><span class="ja">柏の3日間の予報から撮影日を提案。降水確率40%以上の日を外し、理想の最高気温に一番近い日を選ぶ。</span><span class="en">Turn a three-day Kashiwa forecast into a filming date. Exclude rain chances of 40% or more, then pick the high closest to your target.</span></p>
+            <div class="settings"><button type="button" data-case="0" aria-pressed="true"><span class="ja">18°C</span><span class="en">18°C</span></button><button type="button" data-case="1" aria-pressed="false"><span class="ja">20°C</span><span class="en">20°C</span></button></div><div aria-live="polite"><pre class="terminal" data-no-copy data-result="0">柏市 / 第7週の保存データ
+2026-11-12  17.4°C  0%
+2026-11-13  19.4°C  0%
+2026-11-14  20.0°C  4%
+撮影のおすすめ 2026-11-12</pre><pre class="terminal" data-no-copy data-result="1" hidden>柏市 / 第7週の保存データ
+2026-11-12  17.4°C  0%
+2026-11-13  19.4°C  0%
+2026-11-14  20.0°C  4%
+撮影のおすすめ 2026-11-14</pre></div>
+          </div></div></section>
+<section class="slide ks k-evolve" data-slide data-slide-number="16" data-ink-id="w12-evolve" hidden><div class="folio">wave.py &nbsp; / &nbsp; REMIX</div><h2><span class="ja">1行変えると、ルールが変わる。</span><span class="en">One line changes the game.</span></h2><div class="rule"><pre class="source" data-language="python"><code>def flip(row, seat):
+    new = []
+    for i, up in enumerate(row, 1):
+        if abs(i - seat) &lt;= 1:
+            up = not up
+        new.append(up)
+    return new</code></pre><div class="form-test"><div class="settings"><button data-reach="1" aria-pressed="true">&lt;= 1</button><button data-reach="2" aria-pressed="false">&lt;= 2</button></div><pre class="terminal" data-no-copy aria-live="polite"><span>_o_ _o_ _o_ _o_ _o_ _o_ _o_</span>
+
+flip(row, 4)
+
+<b id="wave-after">_o_ _o_ \o/ \o/ \o/ _o_ _o_</b></pre><p><span class="ja">4番を押すと、どこまで動く？ 今度は何手でクリアできそう？</span><span class="en">How far does seat 4 reach? How many moves would you need now?</span></p><a href="wave.py" download="wave.py">wave.py <span class="ja">を保存</span><span class="en">· Download</span></a></div></div><script type="application/json" id="rule-traces">[{"reach":1,"code":"def flip(row, seat):\n    new = []\n    for i, up in enumerate(row, 1):\n        if abs(i - seat) \u003c= 1:\n            up = not up\n        new.append(up)\n    return new","before":"_o_ _o_ _o_ _o_ _o_ _o_ _o_","after":"_o_ _o_ \\o/ \\o/ \\o/ _o_ _o_"},{"reach":2,"code":"def flip(row, seat):\n    new = []\n    for i, up in enumerate(row, 1):\n        if abs(i - seat) \u003c= 2:\n            up = not up\n        new.append(up)\n    return new","before":"_o_ _o_ _o_ _o_ _o_ _o_ _o_","after":"_o_ \\o/ \\o/ \\o/ \\o/ \\o/ _o_"}]</script></section>
+<section class="slide ks k-explain" data-slide data-slide-number="17" data-ink-id="w12-explain" hidden><div class="folio">CODE CHECK &nbsp; / &nbsp; <span class="ja">気になる行をクリック</span><span class="en">PICK ANY LINE</span></div><h2><span class="ja">この行、なぜ必要？</span><span class="en">Why is this line here?</span></h2><div class="line-lab"><div class="line-choices" data-no-copy><button type="button" data-line="1" aria-pressed="false"><small>01</small><code>def flip(row, seat):</code></button><button type="button" data-line="2" aria-pressed="false"><small>02</small><code>    new = []</code></button><button type="button" data-line="3" aria-pressed="false"><small>03</small><code>    for i, up in enumerate(row, 1):</code></button><button type="button" data-line="4" aria-pressed="true"><small>04</small><code>        if abs(i - seat) &lt;= 1:</code></button><button type="button" data-line="5" aria-pressed="false"><small>05</small><code>            up = not up</code></button><button type="button" data-line="6" aria-pressed="false"><small>06</small><code>        new.append(up)</code></button><button type="button" data-line="7" aria-pressed="false"><small>07</small><code>    return new</code></button></div><div><div aria-live="polite"><div data-hint="1" hidden><div class="folio">LINE 01</div><h3><span class="ja">入力は？</span><span class="en">What goes in?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">row は7人のポーズのリスト。seat は押した席の番号。flip(row, 4) なら4番が中心になる。</span><span class="en">row holds seven poses. seat is the chosen number. Calling flip(row, 4) centers the move on seat 4.</span></p></details></div><div data-hint="2" hidden><div class="folio">LINE 02</div><h3><span class="ja">元のリストはどうなる？</span><span class="en">What happens to the original?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">次の状態を入れる空のリストを作る。元の row は書き換えない。</span><span class="en">Start an empty list for the next poses. The original row stays intact.</span></p></details></div><div data-hint="3" hidden><div class="folio">LINE 03</div><h3><span class="ja">なぜ 1 から数える？</span><span class="en">Why start at 1?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">enumerate で席番号 i とポーズ up を一緒に取り出す。表示の1〜7番に番号を合わせている。</span><span class="en">enumerate pairs seat number i with pose up. Starting at 1 matches the seats on screen.</span></p></details></div><div data-hint="4"><div class="folio">LINE 04</div><h3><span class="ja">abs を消すと？</span><span class="en">What if we remove abs?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">4番から1番までの距離は abs(1 − 4) で3。abs を消すと −3 ≤ 1 になり、左端まで動いてしまう。</span><span class="en">Seat 1 is three places from 4. Without abs, −3 ≤ 1 is true, so even the far left seat flips.</span></p></details></div><div data-hint="5" hidden><div class="folio">LINE 05</div><h3><span class="ja">同じ席を2回押したら？</span><span class="en">Press the same seat twice?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">not で True と False を入れ替える。2回で元のポーズに戻る。</span><span class="en">not swaps True and False. Two moves on the same seat undo each other.</span></p></details></div><div data-hint="6" hidden><div class="folio">LINE 06</div><h3><span class="ja">なぜ if の外？</span><span class="en">Why outside the if?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">動かなかった人のポーズも必要。if の中に入れると座席の数が減ってしまう。</span><span class="en">Unchanged seats must be kept too. Moving this inside the if would drop them.</span></p></details></div><div data-hint="7" hidden><div class="folio">LINE 07</div><h3><span class="ja">なぜループの後？</span><span class="en">Why after the loop?</span></h3><details><summary><span class="ja">説明例を見る</span><span class="en">Show an explanation</span></summary><p class="sub"><span class="ja">全員分の結果を返す。ループ内で return すると1人目で関数が終わる。</span><span class="en">Return all seven poses. A return inside the loop would stop after the first seat.</span></p></details></div></div><button type="button" class="another-line"><span class="ja">別の行をランダムに選ぶ</span><span class="en">Pick another line at random</span></button></div></div><p class="sub"><span class="ja">自分のコードは、どの行を聞かれても、何をしているか、なぜ必要かを自分の言葉で説明できるようにしよう。</span><span class="en">Be ready to explain what any line of your code does and why you need it.</span></p></section>
+<section class="slide ks k-build" data-slide data-slide-number="18" data-ink-id="w12-build" hidden><div class="folio">BUILD &nbsp; / &nbsp; 30 MIN</div><h2><span class="ja">まず、面白いところから。</span><span class="en">Start with the interesting part.</span></h2><div class="lines"><div><strong>05 min</strong><div><span class="ja">授業で作ったものに、自分ならどんな機能を足す？ 新作もOK。</span><span class="en">What would you add to a past project? You can also start fresh.</span></div></div><div><strong>20 min</strong><div><span class="ja">一番面白い部分を小さく作り、Pythonで動かす。</span><span class="en">Build and run a small version of the part you find most interesting.</span></div></div><div><strong>05 min</strong><div><span class="ja">コードを1行変えて、結果を予想してから実行する。</span><span class="en">Edit one line. Predict what will change, then run it.</span></div></div></div><div class="timer" data-seconds="1800"><time>30:00</time>
     <button type="button" data-start><span class="ja">開始</span><span class="en">Start</span></button>
     <button type="button" data-reset title="Reset" aria-label="Reset">↺</button></div></section>
 <section class="slide ks k-pair" data-slide data-slide-number="19" data-ink-id="w12-pair" hidden><div class="folio">PAIR TEST &nbsp; / &nbsp; 10 MIN</div><h2><span class="ja">相手に1行、選んでもらおう。</span><span class="en">Let your partner pick a line.</span></h2><div class="quote"><span class="ja">「ここを変えると？」</span><span class="en">“What if we change this?”</span></div><p class="sub"><span class="ja">作品を見せて、その行の役割を説明。予想してから変更し、実行して確かめよう。5分で交代。</span><span class="en">Demo your work and explain the line. Predict the effect of an edit, then try it. Swap after five minutes.</span></p><div class="timer" data-seconds="600"><time>10:00</time>

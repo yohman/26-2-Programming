@@ -130,7 +130,7 @@ CORE = [
     ('def → return', '引数を受け取り、結果を返す関数を作って使う。', 'Write and call a function that takes an argument and returns a result.')
 ]
 STUDIO = [
-    ('05 min','自分の興味から、作りたいものや試したいことを決める。','Pick something you want to make or explore.'),
+    ('05 min','授業で作ったものに、自分ならどんな機能を足す？ 新作もOK。','What would you add to a past project? You can also start fresh.'),
     ('20 min','一番面白い部分を小さく作り、Pythonで動かす。','Build and run a small version of the part you find most interesting.'),
     ('05 min','コードを1行変えて、結果を予想してから実行する。','Edit one line. Predict what will change, then run it.')
 ]
@@ -168,7 +168,7 @@ def deck():
     add('project',label('02 &nbsp; / &nbsp; FINAL PROJECT &nbsp; · &nbsp; 20%')+'<h2 class="huge">'+b('最終プロジェクト。<br><em>テーマは自由。</em>','Final project.<br><em>Your choice.</em>')+'</h2>'
         +note('これまでの作品を発展させても、新しいことに挑戦してもOK。Pythonで何を作りたい？','Build on your past work or try something new. What would you like to make in Python?'))
     add('minimum',label('PYTHON &nbsp; / &nbsp; CORE')+title('どんな作品にも、授業で学んだ基本を。','Four basics for any project.')
-        +rows(CORE)+note('完成版でこの4つを使おう。AIを参考にした部分も含め、コード全体を説明できること。','Use all four in your finished work. Explain the whole program, including anything you used AI to help write.'))
+        +rows(CORE)+note('完成版では4つの基本を組み合わせよう。自分で工夫した機能を2通りの入力で試し、AIを参考にした行も含めて説明できるように。','Use all four. Try your own feature with two inputs. Explain every line, including any code you adapted from AI.'))
     add('rubric',label('FINAL PROJECT &nbsp; / &nbsp; 20 POINTS')+title('完成版で見るところ','How the final project is marked')
         +rows([('06','何を作りたいと思った？ 自分で工夫した点は？','What did you want to make? Which choices made it yours?'),
                ('07','他の人が動かせる。コード全体を説明できる。説明例を2か所書く。','Others can run it. Explain any line and document two examples in writing.'),
@@ -187,11 +187,11 @@ def deck():
     add('practice', '<div class="test-heading">'+label(f'{PRACTICE_MINUTES} MIN &nbsp; / &nbsp; '+b(f'練習{len(PRACTICE)}問・AIなし・提出不要',f'{len(PRACTICE)} QUESTIONS · NO AI · NO SUBMISSION'))
         +link('practice.html','練習問題を開く','Open practice test')+'</div>'+workbench())
     add('make',label('04 &nbsp; / &nbsp; FINAL PROJECT STUDIO')+'<h2 class="huge">'+b('好きなことを、<br><em>Pythonで。</em>','Take something you love.<br><em>Try it in Python.</em>')+'</h2>'
-        +note('VS Codeで .py または .ipynb を開く。今日は自分のアイデアを一つ動かして、説明しよう。','Open a .py or .ipynb in VS Code. Make one part of your idea work and explain it.')
+        +note('「授業では＿＿ができた。自分の作品では、さらに＿＿ができる。」<br>VS Codeで .py か .ipynb を開き、その機能を一つ動かそう。','“In class I could ____. My version also lets you ____.”<br>Open a .py or .ipynb in VS Code and get that feature working.')
         +link('challenge.html','制作の進め方と試作版の提出方法','Project brief and prototype submission'))
     add('apps',demos.apps(py))
-    add('evolve',label('life.py &nbsp; / &nbsp; WEEKS 04 · 05 · 09')+title('睡眠時間と課題の数で、何キャラになる？','Sleep vs. deadlines. Who are you?')
-        +demos.walkthrough(py,result))
+    add('evolve',label('wave.py &nbsp; / &nbsp; REMIX')+title('1行変えると、ルールが変わる。','One line changes the game.')
+        +demos.walkthrough(py))
     add('explain',label('CODE CHECK &nbsp; / &nbsp; '+b('気になる行をクリック','PICK ANY LINE'))+title('この行、なぜ必要？','Why is this line here?')
         +demos.explain()+note(*EXPLAIN))
     add('build',label('BUILD &nbsp; / &nbsp; 30 MIN')+title('まず、面白いところから。','Start with the interesting part.')
@@ -211,7 +211,7 @@ SCHEDULE = [
     ('13:30–13:40','最終プロジェクトの要件と提出日、期末試験の案内。','Review final project requirements, milestones and the final exam.'),
     ('13:40–13:55','15分で10問。個人で、生成AIなし。','Answer 10 practice questions in 15 minutes. Work alone without AI.'),
     ('13:55–14:00','自己採点して、間違えた理由を確認。','Check your answers and review mistakes.'),
-    ('14:00–14:05','これまでの授業を使った .py の実行例を確認。','Run sample .py projects built from earlier lessons.'),
+    ('14:00–14:05','過去の作品に何を足せる？ 4つの .py 作例で試す。','Try four .py examples that extend earlier work.'),
     ('14:05–14:35','最終作品の試作。機能を一つ動かす。','Build one feature of your own final project.'),
     ('14:35–14:45','ペアで作品を試し、相手が選んだ行を説明する。','Try each other’s projects and explain a line your partner chooses.'),
     ('14:45–14:50','修正し、試作版の提出方法を確認。','Revise and check what to submit for the prototype.'),
@@ -251,8 +251,8 @@ JP: [みんなの作品　Week 11 画像認識](gallery.html?week=11)　何を�
 EN: [Start the 15-minute practice test](weeks/week-12/practice.html) · 10 questions, two per level. Work alone without AI. Select Grade for your score, answers and explanations. No submission.
 JP: [15分の練習問題を開く](weeks/week-12/practice.html)　各レベル2問、全10問。生成AIを使わず一人で解こう。「採点する」で点数と解説を確認。提出不要。
 ## In-Class Challenge
-EN: Choose any topic or format. Get one part working in Python. Use variables, if, a loop and your own function in the finished project. Be ready to explain any line to a classmate.
-JP: テーマも形式も自由。今日は自分のアイデアを一つ動かそう。完成版には変数・if・繰り返し・自作関数を使う。どの行も自分の言葉で説明できるようにしよう。
+EN: Choose any topic or format. Extend a class technique with an idea of your own. Get one part working in Python. Use variables, if, a loop and your own function in the finished project. Be ready to explain any line to a classmate.
+JP: テーマも形式も自由。授業で学んだことに自分の工夫を加え、機能を一つ動かそう。完成版には変数・if・繰り返し・自作関数を使う。どの行も自分の言葉で説明できるようにしよう。
 ## Take-Home Assignment
 EN: Submit a working prototype to UNIPA by the start of the next class. Include a .py or .ipynb, required files and a note about your idea, how to run it and what you plan to improve. Be ready to explain every part of your code. The finished project is due January 13 at 23:59 JST.
 JP: 次回の授業開始までに試作版をUNIPAへ。機能が一つ動く .py または .ipynb と必要なファイルに、作品のねらい・実行方法・次に直す点を短く添える。どの行も説明できるようにする。完成版は1月13日23:59まで。
@@ -267,6 +267,7 @@ def challenge():
     return (label('WEEK 12 &nbsp; / &nbsp; PROJECT CHALLENGE')
         +'<h1>'+b('テーマも、作り方も自由。','Make something of your own.')+'</h1>'
         +note('作りたいもの、調べたいこと、笑ってほしいネタ。どこから始めてもOK。これまでの課題を発展させても、新しく始めてもかまいません。','Start with a curiosity, a joke or something you want to make. You can develop an earlier assignment or start fresh.')
+        +note('授業の作例を出発点に、「自分の作品だからこそできること」を一つ考えよう。たとえば、予報を表示するプログラムに、撮影日を提案する機能を足す。使う人が何をできるようになった？','What can someone do with your version that the class example couldn’t do? For instance, a forecast could help a dance crew pick a filming day. Choose a change that matters to your audience.')
         +title('完成版で使うPythonの基本','Python basics for the finished project')
         +rows(CORE)
         +title('どの行を聞かれても、説明できる？','Can you explain any line?')
@@ -280,14 +281,14 @@ def challenge():
         +note('試作版は一部が動けばOKです。実行できる .ipynb または .py と必要なファイルをUNIPAへ。複数の場合はZIPにまとめよう。','One working part is enough for the prototype. Upload a .py or .ipynb and any required files to UNIPA. Zip multiple files.')
         +note('作品のねらい・実行方法・次に直す点を、Markdownやコメントなどで短く説明。','Briefly describe your idea, how to run it and what to improve next in Markdown or comments.')+'</section>'
         +title('完成版は1月13日 23:59','Finished project · January 13, 23:59 JST')
-        +note('全体を説明できるようにし、うち2か所の説明を文章で残そう。提出物と配点は要項で確認。','Be ready to explain the whole program. Document two examples in writing. See the guide for the full submission checklist.')
+        +note('入力や設定を2通り試す。全体を説明できるようにし、うち2か所の説明を文章で残そう。提出物と配点は要項で確認。','Test two inputs or settings. Be ready to explain the whole program. Document two examples in writing. See the guide for the full submission checklist.')
         +link(PROJECT,'完成版の要件・配点','Final requirements and rubric')
-        +title('参考にしたい人へ','Optional inspiration')
+        +title('授業の作例に、何を足す？','Optional inspiration')
         +note('好きな例を開き、.py を保存。VS Codeで保存先のフォルダーを開き、「ターミナル」→「新しいターミナル」で自分のOSのコマンドを実行します。追加のインストールは不要です。','Choose any example and save its .py file. Open that folder in VS Code, choose Terminal → New Terminal and run the command for your OS. Only Python 3 is needed.')
         +note('実行結果は配布ファイルをPythonで動かしたものです。まず1行変えて、もう一度試してみよう。','The output below comes from running the downloadable scripts in Python. Edit a line and try again.')
         +'<div class="end-links"><a href="starter-files.zip" download="week-12-starter.zip">'+b('Pythonの作例4本とNotebookをまとめて保存（ZIP）','Download all four scripts and notebooks (ZIP)')+'</a></div>'
         +demos.guide(py)
-        +'<div class="end-links">'+link('lecture.html?slide=15','授業の作例を見る','View the examples in class')+link('../week-08/challenge.html','自転車データの出典と集計方法','Bike data and how to count it')+link('../../viewer.html?file=weeks%2Fweek-12%2Fpractice.ipynb','実行例を見る','View worked examples')+'</div>')
+        +'<div class="end-links">'+link('lecture.html?slide=15','授業の作例を見る','View the examples in class')+link('../week-07/weather-code.html','第7週の天気API','Week 7 weather API')+link('../week-08/challenge.html','自転車データの出典と集計方法','Bike data and how to count it')+link('../../viewer.html?file=weeks%2Fweek-12%2Fpractice.ipynb','実行例を見る','View worked examples')+'</div>')
 
 
 def build(root,c):
@@ -301,9 +302,9 @@ def build(root,c):
         if quiz:
             head+=f'<link rel="stylesheet" href="quiz.css?v={VERSION}-10q"><script src="quiz.js?v={VERSION}-10q" defer></script>'
         if deck or not quiz:
-            head+=f'<link rel="stylesheet" href="projects.css?v={VERSION}-py">'
+            head+=f'<link rel="stylesheet" href="projects.css?v={VERSION}-remix">'
         if deck:
-            head+=f'<script src="kentei.js?v={VERSION}" defer></script><script src="projects.js?v={VERSION}-py" defer></script>'
+            head+=f'<script src="kentei.js?v={VERSION}" defer></script><script src="projects.js?v={VERSION}-remix" defer></script>'
         cls='lecture-page course-deck' if deck else 'work-page'
         return head+f'''</head><body class="kentei {cls}" data-week="12" data-release="{RELEASE}">
 <header class="lecture-header"><a id="lecture-return" class="return-link" href="../../agenda.html?open=12#week-12">← {b('授業予定','Agenda')}</a><span class="lecture-mark">PRG / 26–2</span><button id="language-toggle" class="language-toggle" type="button">EN</button></header>'''+content+(quiz_data() if quiz else '')+'</body></html>\n'
@@ -321,12 +322,11 @@ def build(root,c):
     for i,(key,(ja,en,weeks,guide,tip,j,e)) in enumerate(demos.EXAMPLES.items(),4):
         cells.append(c.mdcell(f'## {i} · {key}.py · {ja} / {en}\n\nWeeks {weeks}\n\n{guide} / {tip}\n\n{j} / {e}'))
         cell=c.codecell(demos.source(key),demos.output(key),i)
-        if key=='chat':
-            cell['metadata']={'tags':['interactive'],'example_input':demos.INPUTS}
+        cell['metadata']={'tags':['interactive'],'example_input':demos.INPUTS[key][0]}
         cells.append(cell)
     c.notebook(dest/'practice.ipynb',cells)
     c.notebook(dest/'challenge-starter.ipynb',[
-        c.mdcell('# 作品名 / Project title\n\n作りたいもの・試したいこと / What I want to make or explore'),
+        c.mdcell('# 作品名 / Project title\n\n授業で学んだことと、自分で加える工夫 / What I learned in class and what I want to add'),
         c.codecell('# まず機能を一つ動かす / Make one feature work\n'),
         c.mdcell('## 試す / Test\n\n1行変えるとどうなる？ 予想してから実行。 / Change one line. Predict, then run.'),
         c.codecell('# 2回目 / Second run\n'),

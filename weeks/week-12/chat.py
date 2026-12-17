@@ -1,13 +1,23 @@
-def reply(text):
-    if "誰か" in text:
-        return "誰かさん、既読ついてないよ。"
-    if "提出" in text:
-        return "もう出したよ。夢の中で。"
-    return "それな。"
+# 「次は？」と聞かれたら、まだ終わっていない課題を思い出す
+def reply(msg, tasks):
+    if msg == "次は？":
+        if tasks:
+            return "まずは " + tasks[0]
+        return "もうないよ。寝よう。"
+    if msg == "完了":
+        if tasks:
+            return tasks.pop(0) + "、おつかれ！"
+        return "何を終えたの？"
+    tasks.append(msg)
+    return f"覚えた。残り{len(tasks)}件！"
 
-# q で終了
+
+# 会話中は同じリストを使い続ける
+tasks = []
+print("課題名 / 次は？ / 完了 / q で終了")
 while True:
-    msg = input("自分 > ")
-    if msg == "q":
+    text = input("> ").strip().replace("?", "？")
+    if text == "q":
         break
-    print("相棒 >", reply(msg))
+    if text:
+        print(reply(text, tasks))

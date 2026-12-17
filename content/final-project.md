@@ -5,9 +5,9 @@ bilingual: true
 due_at: 2027-01-13T23:59:00+09:00
 ---
 ## 何をつくる？ / What will you make?
-EN: Choose your own subject and format. Create something you want to share, explore a question or try an idea just for fun. You can start fresh or develop one of your earlier assignments.
+EN: Choose your own subject and format. Create something you want to share, explore a question or try an idea just for fun. Start fresh or develop an earlier assignment. Show what your version adds to a technique from class. For example, a weather app could suggest the best day to shoot a video outdoors.
 
-JP: テーマも表現方法も自由です。人に見せたいもの、調べたいこと、ちょっと笑えるアイデアなど、何から始めてもかまいません。これまでの作品を発展させてもOKです。
+JP: テーマも表現方法も自由です。人に見せたいもの、調べたいこと、ちょっと笑えるアイデアなど、何から始めてもかまいません。新しいテーマでも、これまでの作品の続きでもOKです。授業で学んだことに、自分なりの機能や工夫を加えましょう。例えば、天気予報を使って屋外での撮影日を提案するアプリが考えられます。
 ## 授業で学んだPythonの基本 / Python basics
 EN: Use **variables**, an **`if` statement**, a **`for` or `while` loop** and **a function you write and call** with a parameter and return value. Each should do something for your project. Try two different inputs or settings. A printed result is fine. Be ready to explain **every part of your code**, including library calls and any code you adapted from AI or other sources.
 
@@ -48,8 +48,8 @@ EN:
 
 **Examples for requirement 3**
 
-- **Loop** — `for sleep in [2, 5, 8]` tries three amounts of sleep with three assignments left. Each time I call `form(sleep, 3)` and print the character it returns so I can compare the three results.
-- **Function** — `form(5, 3)` subtracts three assignments from five hours of sleep. That leaves 2 HP, so the function returns `BROCCOLI`. With five assignments I get 0 HP and the character changes to `GHOST`.
+- **Loop** — In `wave.py`, `enumerate(row, 1)` pairs each pose with a seat number from 1 to 7. I append every pose to the new list, including the ones that stay the same, so the audience keeps all seven seats.
+- **Function** — With everyone’s hands down, `flip(row, 4)` raises hands in seats 3, 4 and 5. The condition `abs(i - seat) <= 1` includes anyone within one seat. Changing 1 to 2 also reaches seats 2 and 6.
 
 AI may help generate, revise, or explain code, but you are responsible for understanding and testing it. AI access is not required for the project grade. Do not accept a large unexplained rewrite. Credit data, images, libraries, and outside code.
 
@@ -64,8 +64,8 @@ JP:
 
 **要件3の説明例**
 
-- **ループ** — `for sleep in [2, 5, 8]` で睡眠時間を2時間、5時間、8時間と変えます。残りの課題は3つに固定し、毎回 `form(sleep, 3)` が返すキャラ名を表示して、結果を比べます。
-- **関数** — `form(5, 3)` は睡眠5時間から課題3つを引いて、体力を2と計算します。体力は0より大きく4未満なので、`BROCCOLI` を返します。課題が5つに増えると、体力は0になり `GHOST` に変わります。
+- **ループ** — `wave.py` の `enumerate(row, 1)` で、1〜7番の席番号とそれぞれのポーズを順に取り出します。ポーズが変わらない人も新しいリストに追加するので、観客は7人のままです。
+- **関数** — 全員が手を下げた状態で `flip(row, 4)` を呼ぶと、3、4、5番の人が手を上げます。`abs(i - seat) <= 1` で4番からの距離が1以内か調べるからです。1を2に変えると、2番と6番の人も手を上げます。
 
 AIに生成・修正・説明を手伝わせてもかまいませんが、理解と検証は自分の責任です。AIへのアクセスの有無は評価に影響しません。説明できない大きな書き換えをそのまま使わないでください。データ、画像、ライブラリ、外部コードの出典も示します。
 ## 評価（20点） / Assessment (20 points)

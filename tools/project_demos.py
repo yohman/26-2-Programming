@@ -1,66 +1,80 @@
 """Week 12. The slides and notebook use the same scripts students download."""
+import ast
+from contextlib import redirect_stdout
 from functools import lru_cache
 from html import escape
+from io import StringIO
+from itertools import product
 import json
 from pathlib import Path
-import re
-import subprocess
-import sys
+import runpy
+from unittest.mock import patch
 
 FOLDER = Path(__file__).resolve().parents[1] / 'weeks/week-12'
-# The last example is the separate line-by-line walkthrough.
 EXAMPLES = {
-    'chat': ('締切前の相棒', 'Deadline buddy', '04 · 06 · 09',
-             '単語で返事を変える。while で会話を続け、q で終了。',
-             'Match a keyword. Keep chatting with while. Type q to quit.',
-             '「誰か提出した？」はどちらの条件に入る？ if の順番を逆にしてみよう。',
-             'Try 誰か提出した？. What happens if you swap the two conditions?'),
-    'bike': ('盗まれた自転車、何％が無施錠？', 'What share of stolen bikes were unlocked?', '05 · 08 · 09',
-             '第8週の bike.csv から3市を集計。# は5ポイント、! は70%以上。',
-             'Three cities from Week 8’s bike.csv. Each # marks five percentage points. ! means 70% or more.',
-             '盗難に遭った自転車のうち、無施錠だった割合を比べる。基準を75%にすると、どの市に ! が残る？',
-             'Compare unlocked bikes as a share of reported thefts. Raise the cutoff to 75%. Which city keeps its !?'),
-    'wave': ('ライブ会場でウェーブ', 'A concert crowd wave', '05 · 09 · 10',
-             r'関数で1コマを作る。\r で同じ行に戻り、0.2秒ごとに描き直す。',
-             r'A function builds each frame. \r returns to the start of the line every 0.2 seconds.',
-             'sleep(0.2) を sleep(0.1) にすると？ 最後の全員のポーズも変えてみよう。',
-             'Try sleep(0.1). Can you give the whole crowd a different final pose?'),
-    'life': ('限界学生図鑑', 'Campus creatures', '04 · 05 · 09',
-             'リストの睡眠時間を一つずつ関数に渡し、残りの課題数でキャラを決める。',
-             'Loop over sleep hours. Use a function to pick a character based on unfinished work.',
-             '課題を3個から5個にすると、どのキャラが変わる？',
-             'Change three assignments to five. Which characters change?')
+    'chat': ('同じ「次は？」に、違う返事。', 'Same question. A different reply.', '04 · 06 · 09',
+             '単語に反応するチャットに記憶を追加。課題をリストに残し、「完了」で先頭の1件を消す。',
+             'Give a keyword bot a memory. Keep a task list and remove the first task when you type 完了.',
+             '課題名を入力。次は？ → 完了 → 次は？ の順で試し、q で終了。あとで と言ったら、先頭の課題を最後に回せる？',
+             'Type a task, then 次は？ → 完了 → 次は？. Quit with q. Could あとで move a task to the back of the list?'),
+    'bike': ('件数も割合も、1位は同じ？', 'Does the same city rank first?', '05 · 08 · 09',
+             '第8週の自転車盗データから5市を比較。無施錠の盗難件数と、全盗難に占める無施錠の割合で並べ替える。',
+             'Rank five cities by unlocked bikes stolen, then by their share of all bike thefts in each city.',
+             '1 と 2 で順位を比較。松戸市は468台、我孫子市は110台。なぜ順位が逆転する？ この割合から自転車が盗まれる確率はわかる？',
+             'Try 1 and 2. Matsudo has 468 cases and Abiko 110. Why do they swap places? Could this tell you the risk of theft for any individual bike?'),
+    'wave': ('3手で全員の手を上げよう。', 'Get all seven cheering in three moves.', '05 · 09 · 10',
+             '見るだけのウェーブをパズルに。席を選ぶと、本人と両隣がポーズを変える。もう一度選ぶと元に戻る。',
+             'Turn an animation into a puzzle. Pick a seat to flip that fan and both neighbors. Pick it twice to undo the move.',
+             '1〜7の席番号を1つずつ入力。全員の手が上がるとアンコール！ q で終了。両隣だけでなく、2席先まで動かすと？',
+             'Enter one seat from 1 to 7 per turn. Raise all hands for an encore. Type q to quit. What if each move reached two seats away?'),
+    'weather': ('「踊ってみた」いつ撮る？', 'Which day for a dance video?', '07 · 09',
+                '柏の3日間の予報から撮影日を提案。降水確率40%以上の日を外し、理想の最高気温に一番近い日を選ぶ。',
+                'Turn a three-day Kashiwa forecast into a filming date. Exclude rain chances of 40% or more, then pick the high closest to your target.',
+                'n で第7週の保存データ、y でOpen-Meteoの最新予報。18 と 20 で比べよう。3日とも雨ならどうする？',
+                'Use n for Week 7 data or y for the latest Open-Meteo forecast. Compare 18 and 20. What happens if all three days are rainy?')
 }
 FILES = [key+'.py' for key in EXAMPLES]
-INPUTS = ['誰か出して！','提出した？','眠い','q']
+# A dry run echoes inputs so students can reproduce the transcript in a terminal.
+INPUTS = {
+    'chat': (['レポート','完了','次は？','q'], ['レポート','動画編集','完了','次は？','q']),
+    'bike': (['1'], ['2']),
+    'wave': (['1','4','7'],),
+    'weather': (['n','18'], ['n','20'])
+}
+OPTIONS = {
+    'chat': [('課題1つ','One task'), ('課題2つ','Two tasks')],
+    'bike': [('1　件数','1　Count'), ('2　割合','2　Share')],
+    'weather': [('18°C','18°C'), ('20°C','20°C')]
+}
 
 
 def source(key):
     return (FOLDER / (key+'.py')).read_text(encoding='utf-8').rstrip()
 
 
-FORM = source('life')
+def focus(key):
+    script = source(key)
+    function = next(node for node in ast.parse(script).body if isinstance(node, ast.FunctionDef))
+    return ast.get_source_segment(script, function)
 
 
 @lru_cache(None)
-def output(key):
-    """Capture Python stdout, including carriage returns for the terminal replay."""
-    messages = INPUTS if key == 'chat' else []
-    raw = subprocess.run([sys.executable,'-X','utf8',str(FOLDER / (key+'.py'))],
-                         input=''.join(m+'\n' for m in messages).encode(),
-                         capture_output=True, check=True, timeout=10).stdout
-    text = raw.decode().replace('\r\n','\n')
-    if messages:
-        # Piped stdin doesn't echo typed lines. Include them as a terminal would.
-        prompt='自分 > '
-        parts=text.split(prompt)
-        assert len(parts)==len(messages)+1
-        text=''.join(prompt+m+'\n'+reply for m,reply in zip(messages,parts[1:]))
-    return text
+def run(key, case=0):
+    """Run only these four instructor examples. The default weather case works offline."""
+    answers=iter(INPUTS[key][case])
+    def typed(prompt):
+        value=next(answers)
+        print(prompt+value)
+        return value
+    transcript=StringIO()
+    with redirect_stdout(transcript), patch('builtins.input', typed):
+        namespace=runpy.run_path(str(FOLDER/(key+'.py')), run_name='__main__')
+    assert next(answers,None) is None
+    return transcript.getvalue(), namespace
 
 
-def frames():
-    return output('wave').rstrip('\n').split('\r')[1:]
+def output(key, case=0):
+    return run(key,case)[0]
 
 
 def b(ja, en):
@@ -75,107 +89,131 @@ def commands(key):
     return f'<div class="run-lines"><span>Mac</span><code>python3 {key}.py</code><span>Windows</span><code>py {key}.py</code></div>'
 
 
-def console(key, slide=False):
+def payload(name, data):
+    return f'<script type="application/json" id="{name}">'+json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+'</script>'
+
+
+def puzzle():
+    # Build all 128 possible positions and their seven successors using wave.py.
+    # The browser only follows the selected link and draws the returned text.
+    transcript, game=run('wave')
+    states=list(product([False,True], repeat=len(game['row'])))
+    ids={state:i for i,state in enumerate(states)}
+    table=[dict(text=game['stage'](row),
+                moves=[] if all(row) else [ids[tuple(game['flip'](row,i))] for i in range(1,len(row)+1)])
+           for row in states]
+    frames=transcript.rstrip('\n').split('\r')[1:]
+    keys=''.join(f'<button type="button" data-seat="{i}">{i}</button>' for i in range(1,len(game['row'])+1))
+    return ('<div class="audience"><div class="seats">'+keys+'</div>'
+            +f'<pre class="terminal" data-no-copy data-wave aria-live="polite">{table[0]["text"]}</pre></div>'
+            +'<div class="wave-tools"><button data-again type="button">↺ '+b('やり直す','Reset')+'</button>'
+            +'<button data-solve type="button">▶ '+b('解き方を見る','Show one solution')+'</button></div>'
+            +payload('wave-board',dict(states=table,solution=INPUTS['wave'][0],frames=frames)))
+
+
+def demo(key):
     if key=='wave':
-        if slide:
-            delay=int(float(re.search(r'sleep\(([\d.]+)\)',source('wave'))[1])*1000)
-            return (f'<pre data-no-copy class="terminal" data-wave>{escape(frames()[0])}</pre>'
-                    +f'<button class="replay" data-delay="{delay}" type="button">▶ {b("実行結果を再生","Replay output")}</button>'
-                    +'<script type="application/json" id="wave-frames">'+json.dumps(frames())+'</script>')
-        return ('<p class="sub">'+b('同じ行に順番に表示される全10コマ','All ten frames, shown on one line in the terminal')+'</p>'
-                +'<pre class="terminal" data-no-copy>'+escape('\n'.join(frames()))+'</pre>')
-    lines=escape(output(key).rstrip())
-    if key=='chat':
-        for m in INPUTS:
-            lines=lines.replace('自分 &gt; '+m,'自分 &gt; <b>'+m+'</b>')
-    return '<pre class="terminal" data-no-copy>'+lines+'</pre>'
+        return puzzle()
+    buttons,results=[],[]
+    for i,(ja,en) in enumerate(OPTIONS[key]):
+        buttons.append(f'<button type="button" data-case="{i}" aria-pressed="{str(i==0).lower()}">{b(ja,en)}</button>')
+        lines=output(key,i).splitlines()
+        # The buttons supply the input prompts. Keep the real output of each run.
+        if key=='chat':
+            lines=lines[1:-1]
+        elif key=='weather':
+            lines=[lines[1]]+lines[3:]
+        else:
+            lines=lines[1:]
+        rendered='\n'.join('<b>'+escape(line)+'</b>' if line.startswith('> ') else escape(line) for line in lines)
+        results.append(f'<pre class="terminal" data-no-copy data-result="{i}"{"" if i==0 else " hidden"}>{rendered}</pre>')
+    return '<div class="settings">'+''.join(buttons)+'</div><div aria-live="polite">'+''.join(results)+'</div>'
 
 
 def apps(py):
-    tabs=[]
-    panels=[]
-    for key in ('chat','bike','wave'):
-        ja,en,weeks,guide,tip,_,_=EXAMPLES[key]
+    tabs,panels=[],[]
+    for key,(ja,en,weeks,guide,tip,_,_) in EXAMPLES.items():
         active=not tabs
         tabs.append(f'<button type="button" data-pick="{key}" aria-controls="app-{key}" aria-pressed="{str(active).lower()}">{key}.py</button>')
         panels.append(f'''<div id="app-{key}" class="lab-panel"{"" if active else " hidden"}>
-            <div>{py(source(key))}</div>
-            <div class="sample-result"><div class="folio">WEEKS &nbsp; {weeks}</div>
+          <div class="script">
+            <div class="script-nav settings">
+              <button type="button" data-part="focus" aria-pressed="true">{b('注目の関数','Key function')}</button>
+              <button type="button" data-part="full" aria-pressed="false">{b('全コード','Full script')}</button>
+              {download(key)}
+            </div>
+            <div data-source="focus">{py(focus(key))}</div>
+            <div data-source="full" hidden>{py(source(key))}</div>
+            {commands(key)}
+          </div>
+          <div class="sample-result"><div class="folio">WEEKS &nbsp; {weeks}</div>
             <h3>{b(ja,en)}</h3><p class="sub">{b(guide,tip)}</p>
-            {commands(key)}{console(key,True)}{download(key)}</div></div>''')
-    return ('<div class="showcase-tabs">'+''.join(tabs)+'<span>'+b('VS Code のターミナルで実行','Run in the VS Code terminal')+'</span></div>'+''.join(panels))
+            {demo(key)}
+          </div></div>''')
+    return ('<div class="showcase-tabs">'+''.join(tabs)+'<span>'+b('授業のコードに、何を足す？','What will you add?')+'</span></div>'+''.join(panels))
 
 
-def walkthrough(py, result):
+def walkthrough(py):
+    """Run the same starting board and move with two different game rules."""
     runs=[]
-    for tasks in (3,5):
-        code=FORM.replace('form(sleep, 3)',f'form(sleep, {tasks})')
-        runs.append(dict(tasks=tasks,code=code,forms=result(code).splitlines()))
-    assert runs[0]['forms']==output('life').splitlines()
-    return ('<div class="rule">'+py(FORM)+'<div class="form-test">'+commands('life')
-        +'<div class="settings"><button data-tasks="3" aria-pressed="true">tasks = 3</button><button data-tasks="5" aria-pressed="false">tasks = 5</button></div>'
-        +'<pre class="terminal" data-no-copy aria-live="polite" id="life-output">'+escape(output('life').strip())+'</pre>'
-        +'<p>'+b('体力 ＝ 睡眠時間 − 残りの課題数。<br>課題を3つから5つに増やすと？','HP = hours of sleep − tasks left.<br>What changes with five tasks instead of three?')+'</p>'
-        +download('life')+'</div></div><script type="application/json" id="form-traces">'+json.dumps(runs).replace('<',r'\u003c')+'</script>')
+    for reach in [1,2]:
+        section=focus('wave').replace('<= 1',f'<= {reach}')
+        ns={}
+        exec(section,ns)
+        row=[False]*7
+        stage=run('wave')[1]['stage']
+        runs.append(dict(reach=reach,code=section,before=stage(row),after=stage(ns['flip'](row,4))))
+    return ('<div class="rule">'+py(runs[0]['code'])+'<div class="form-test">'
+        +'<div class="settings"><button data-reach="1" aria-pressed="true">&lt;= 1</button><button data-reach="2" aria-pressed="false">&lt;= 2</button></div>'
+        +'<pre class="terminal" data-no-copy aria-live="polite"><span>'+runs[0]['before']+'</span>\n\nflip(row, 4)\n\n<b id="wave-after">'+runs[0]['after']+'</b></pre>'
+        +'<p>'+b('4番を押すと、どこまで動く？ 今度は何手でクリアできそう？','How far does seat 4 reach? How many moves would you need now?')+'</p>'
+        +download('wave')+'</div></div>'+payload('rule-traces',runs))
 
 
 def guide(py):
     items=[]
     for key,(ja,en,weeks,guide,tip,j,e) in EXAMPLES.items():
+        transcripts=[]
+        for i in range(len(INPUTS[key])):
+            lines=output(key,i).strip().split('\r')
+            # The animation overwrites the same terminal line.
+            screen=lines[0]+(lines[-1] if len(lines)>1 else '')
+            transcripts.append('<pre class="terminal" data-no-copy>'+escape(screen)+'</pre>')
         items.append(f'''<details class="script-example"><summary>{key}.py　{b(ja,en)}</summary>
         <div class="folio">WEEKS &nbsp; {weeks}</div><p class="sub">{b(guide,tip)}</p>
-        {download(key)}{py(source(key))}{commands(key)}{console(key)}<p class="sub">{b(j,e)}</p></details>''')
+        {download(key)}{commands(key)}{py(source(key))}<p class="sub">{b(j,e)}</p>{''.join(transcripts)}</details>''')
     return ''.join(items)
 
 
 def explain():
-    """Pick any executable line from the same program as the live walkthrough."""
-    prompts = {
-        'def form(sleep, tasks):': (
-            'いつ動く？ 何を受け取る？', 'When does this run? What goes in?',
-            'ここで関数を定義する。form(5, 3) と呼ぶと、sleep に 5、tasks に 3 が入って処理が始まる。',
-            'This defines the function. Calling form(5, 3) starts its body with sleep set to 5 and tasks set to 3.'),
-        'hp = sleep - tasks': (
-            'なぜ引き算？ 足したらどうなる？', 'Why subtract? What if we add?',
-            '課題が多いほど体力が減るルール。5 − 3 なら体力は 2。足すと 8 になり、LEGEND に変わる。',
-            'More work drains energy. With 5 hours and 3 tasks, HP is 2. Adding gives 8 instead, so the result becomes LEGEND.'),
-        'if hp <= 0:': (
-            '「=」を消すと、誰が変わる？', 'Who changes if we remove the equals sign?',
-            '体力がちょうど 0 の人。今は GHOST。条件を hp &lt; 0 にすると次の判定に進み、BROCCOLI になる。',
-            'Anyone with exactly 0 HP. Today they get GHOST. With hp &lt; 0 they reach the next test and get BROCCOLI.'),
-        'return "GHOST"': (
-            '次の if も実行される？', 'Will Python check the next if too?',
-            'ここで関数の処理は終わる。体力が 0 以下なら GHOST を呼び出し元に返し、次の if には進まない。',
-            'The function ends here. At 0 HP or less it sends GHOST back to the caller and skips the next test.'),
-        'if hp < 4:': (
-            '体力 4 はどちらに入る？', 'What happens at exactly 4 HP?',
-            'ここまで来るのは体力が正のとき。4 は 4 未満ではないので LEGEND。4 以下に変えると BROCCOLI になる。',
-            'Only positive HP reaches this test. Exactly 4 falls through to LEGEND. Changing the test to ≤ 4 would give BROCCOLI.'),
-        'return "BROCCOLI"': (
-            'この行にたどり着くのは？', 'Who reaches this line?',
-            '体力が 0 より大きく 4 未満の人。例えば睡眠 5 時間で課題 3 つなら、体力は 2 なので BROCCOLI を返す。',
-            'Anyone above 0 and below 4 HP. Five hours of sleep and three tasks give 2 HP, so the function returns BROCCOLI.'),
-        'return "LEGEND"': (
-            'ここに else がいらないのはなぜ？', 'Why can we leave out else?',
-            '前の二つの条件に当てはまると関数はすでに終了している。体力が 4 以上のときだけここに来る。',
-            'Either earlier return ends the call. The only values left when we get here are 4 HP and above.'),
-        'for sleep in [2, 5, 8]:': (
-            '順番を逆にしたら？', 'What if we reverse the list?',
-            'sleep に 2、5、8 を順番に入れて次の行を3回実行する。逆順なら表示は LEGEND、BROCCOLI、GHOST の順。',
-            'The loop runs the next line once for each sleep value. Reversing the list prints LEGEND, BROCCOLI, then GHOST.'),
-        'print(form(sleep, 3))': (
-            'どちらが先？ form と print', 'Which runs first, form or print?',
-            'まず form が睡眠時間と課題 3 つからキャラ名を返す。次に print がその名前を表示。先頭の 2 時間なら GHOST。',
-            'First form returns a character name for this sleep value and three tasks. Then print displays it. The first value, 2 hours, gives GHOST.')
-    }
+    prompts = [
+        ('入力は？','What goes in?',
+         'row は7人のポーズのリスト。seat は押した席の番号。flip(row, 4) なら4番が中心になる。',
+         'row holds seven poses. seat is the chosen number. Calling flip(row, 4) centers the move on seat 4.'),
+        ('元のリストはどうなる？','What happens to the original?',
+         '次の状態を入れる空のリストを作る。元の row は書き換えない。',
+         'Start an empty list for the next poses. The original row stays intact.'),
+        ('なぜ 1 から数える？','Why start at 1?',
+         'enumerate で席番号 i とポーズ up を一緒に取り出す。表示の1〜7番に番号を合わせている。',
+         'enumerate pairs seat number i with pose up. Starting at 1 matches the seats on screen.'),
+        ('abs を消すと？','What if we remove abs?',
+         '4番から1番までの距離は abs(1 − 4) で3。abs を消すと −3 ≤ 1 になり、左端まで動いてしまう。',
+         'Seat 1 is three places from 4. Without abs, −3 ≤ 1 is true, so even the far left seat flips.'),
+        ('同じ席を2回押したら？','Press the same seat twice?',
+         'not で True と False を入れ替える。2回で元のポーズに戻る。',
+         'not swaps True and False. Two moves on the same seat undo each other.'),
+        ('なぜ if の外？','Why outside the if?',
+         '動かなかった人のポーズも必要。if の中に入れると座席の数が減ってしまう。',
+         'Unchanged seats must be kept too. Moving this inside the if would drop them.'),
+        ('なぜループの後？','Why after the loop?',
+         '全員分の結果を返す。ループ内で return すると1人目で関数が終わる。',
+         'Return all seven poses. A return inside the loop would stop after the first seat.')
+    ]
     lines, hints = [], []
-    for i,source in enumerate(FORM.splitlines(),1):
-        if not source:
-            lines.append('<div class="line-gap"></div>')
-            continue
-        question_j, question_e, answer_j, answer_e = prompts[source.strip()]
-        lines.append(f'<button type="button" data-line="{i}" aria-pressed="{str(i==3).lower()}"><small>{i:02}</small><code>{escape(source)}</code></button>')
-        hints.append(f'<div data-hint="{i}"{"" if i==3 else " hidden"}><div class="folio">LINE {i:02}</div><h3>{b(question_j,question_e)}</h3>'
+    for i,(line,prompt) in enumerate(zip(focus('wave').splitlines(),prompts,strict=True),1):
+        question_j, question_e, answer_j, answer_e = prompt
+        lines.append(f'<button type="button" data-line="{i}" aria-pressed="{str(i==4).lower()}"><small>{i:02}</small><code>{escape(line)}</code></button>')
+        hints.append(f'<div data-hint="{i}"{"" if i==4 else " hidden"}><div class="folio">LINE {i:02}</div><h3>{b(question_j,question_e)}</h3>'
                      f'<details><summary>{b("説明例を見る","Show an explanation")}</summary><p class="sub">{b(answer_j,answer_e)}</p></details></div>')
     return ('<div class="line-lab"><div class="line-choices" data-no-copy>'+''.join(lines)+'</div>'
             +'<div><div aria-live="polite">'+''.join(hints)+'</div>'

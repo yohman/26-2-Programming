@@ -30,7 +30,7 @@ EN: | Time | In class |
 | 13:30–13:40 | Review final project requirements, milestones and the final exam. |
 | 13:40–13:55 | Answer 10 practice questions in 15 minutes. Work alone without AI. |
 | 13:55–14:00 | Check your answers and review mistakes. |
-| 14:00–14:05 | Run sample .py projects built from earlier lessons. |
+| 14:00–14:05 | Try four .py examples that extend earlier work. |
 | 14:05–14:35 | Build one feature of your own final project. |
 | 14:35–14:45 | Try each other’s projects and explain a line your partner chooses. |
 | 14:45–14:50 | Revise and check what to submit for the prototype. |
@@ -41,7 +41,7 @@ JP: | 時間 | 今日の流れ |
 | 13:30–13:40 | 最終プロジェクトの要件と提出日、期末試験の案内。 |
 | 13:40–13:55 | 15分で10問。個人で、生成AIなし。 |
 | 13:55–14:00 | 自己採点して、間違えた理由を確認。 |
-| 14:00–14:05 | これまでの授業を使った .py の実行例を確認。 |
+| 14:00–14:05 | 過去の作品に何を足せる？ 4つの .py 作例で試す。 |
 | 14:05–14:35 | 最終作品の試作。機能を一つ動かす。 |
 | 14:35–14:45 | ペアで作品を試し、相手が選んだ行を説明する。 |
 | 14:45–14:50 | 修正し、試作版の提出方法を確認。 |
@@ -49,8 +49,8 @@ JP: | 時間 | 今日の流れ |
 EN: [Start the 15-minute practice test](weeks/week-12/practice.html) · 10 questions, two per level. Work alone without AI. Select Grade for your score, answers and explanations. No submission.
 JP: [15分の練習問題を開く](weeks/week-12/practice.html)　各レベル2問、全10問。生成AIを使わず一人で解こう。「採点する」で点数と解説を確認。提出不要。
 ## In-Class Challenge
-EN: Choose any topic or format. Get one part working in Python. Use variables, if, a loop and your own function in the finished project. Be ready to explain any line to a classmate.
-JP: テーマも形式も自由。今日は自分のアイデアを一つ動かそう。完成版には変数・if・繰り返し・自作関数を使う。どの行も自分の言葉で説明できるようにしよう。
+EN: Choose any topic or format. Extend a class technique with an idea of your own. Get one part working in Python. Use variables, if, a loop and your own function in the finished project. Be ready to explain any line to a classmate.
+JP: テーマも形式も自由。授業で学んだことに自分の工夫を加え、機能を一つ動かそう。完成版には変数・if・繰り返し・自作関数を使う。どの行も自分の言葉で説明できるようにしよう。
 ## Take-Home Assignment
 EN: Submit a working prototype to UNIPA by the start of the next class. Include a .py or .ipynb, required files and a note about your idea, how to run it and what you plan to improve. Be ready to explain every part of your code. The finished project is due January 13 at 23:59 JST.
 JP: 次回の授業開始までに試作版をUNIPAへ。機能が一つ動く .py または .ipynb と必要なファイルに、作品のねらい・実行方法・次に直す点を短く添える。どの行も説明できるようにする。完成版は1月13日23:59まで。

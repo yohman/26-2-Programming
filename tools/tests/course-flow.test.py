@@ -82,17 +82,57 @@ for week in range(9,15):
             for name in pack.namelist():
                 assert pack.read(name)==(ROOT/'weeks'/name).read_bytes()
         if week==12:
-            for name in ('chat.py','bike.py','wave.py','life.py','challenge-starter.ipynb','practice.ipynb'):
+            for name in ('chat.py','bike.py','wave.py','weather.py','challenge-starter.ipynb','practice.ipynb'):
                 assert pack.read('week-12/'+name)==(folder/name).read_bytes()
 
 # Validate the printed city summaries against the original Week 8 file.
 with (ROOT/'weeks/week-08/bike.csv').open(encoding="cp932", newline="") as datafile:
     thefts=list(csv.DictReader(datafile))
-with contextlib.redirect_stdout(io.StringIO()):
+with contextlib.redirect_stdout(io.StringIO()), patch('builtins.input',return_value='1'):
     report=runpy.run_path(str(ROOT/'weeks/week-12/bike.py'))
 for city,unlocked,total in report['data']:
     records=[row for row in thefts if row['市区町村（発生地）']==city]
     assert total==len(records) and unlocked==sum(row['施錠関係']=='施錠せず' for row in records)
+
+# All four Week 12 examples accept real terminal input and use only the standard library.
+import project_demos as demos
+project_folder=ROOT/'weeks/week-12'
+def example(name,values):
+    with contextlib.redirect_stdout(io.StringIO()) as log, patch('builtins.input',side_effect=values):
+        result=runpy.run_path(str(project_folder/(name+'.py')))
+    return result,log.getvalue()
+for key,cases in demos.INPUTS.items():
+    for i,answers in enumerate(cases):
+        printed=subprocess.check_output([sys.executable,'-X','utf8',str(project_folder/(key+'.py'))],
+            input=('\n'.join(answers)+'\n').encode(),cwd=tempfile.gettempdir(),timeout=5)
+        expected=demos.output(key,i)
+        for answer in answers:
+            expected=expected.replace('> '+answer+'\n','> ',1)
+        assert printed.decode().replace('\r\n','\n')==expected,key
+assert 'もうない' in demos.output('chat') and 'まずは 動画編集' in demos.output('chat',1)
+assert '何を終えたの' in example('chat',['完了','q'])[1]
+assert report['ranking'](report['data'],'1')[0][1]=='松戸市'
+assert report['ranking'](report['data'],'2')[0][1]=='我孫子市'
+assert example('bike',['','2'])[1].startswith('1. 我孫子市  78.6%')
+
+game,_=example('wave',['0','8','q'])
+assert not any(game['row'])
+assert game['flip'](game['row'],1)==[True,True]+5*[False]
+assert game['flip'](game['row'],7)==5*[False]+[True,True]
+assert all(demos.run('wave')[1]['row'])
+for n in range(1,8):
+    assert game['flip'](game['flip'](game['row'],n),n)==game['row']
+snapshot=json.loads((ROOT/'weeks/week-07/weather-response.json').read_text())['daily']
+weather,_=example('weather',['n','bad input','18.5'])
+assert weather['days']==list(zip(snapshot['time'],snapshot['temperature_2m_max'],snapshot['precipitation_probability_max']))[1:]
+pick=weather['pick_day']
+assert pick(weather['days'],18)=='2026-11-12' and pick(weather['days'],20)=='2026-11-14'
+assert pick([('rain',18,40),('ok',20,39),('blank',None,0)],18)=='ok'
+assert pick([('rain',18,40),('unknown',18,None)],18)=='屋内スタジオへ'
+with patch('urllib.request.urlopen',side_effect=OSError('offline')):
+    assert '第7週の保存データ' in example('weather',['y','20'])[1]
+with patch('urllib.request.urlopen',return_value=io.BytesIO(json.dumps({'daily':snapshot}).encode())):
+    assert '最新予報' in example('weather',['y','20'])[1]
 
 # The visible trace must match the actual Python call-loop output.
 lecture=(ROOT/'weeks/week-09/lecture.html').read_text()

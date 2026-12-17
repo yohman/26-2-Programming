@@ -8,13 +8,13 @@
 .recap-images img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .recap-images a:focus-visible{outline:4px solid var(--blue);outline-offset:-4px;z-index:1}
 
-/* The code and its captured terminal output share the same baseline. */
-.showcase-tabs{display:flex;gap:3vw;align-items:center;margin-bottom:2.8vh;border-bottom:1px solid var(--line);font:500 clamp(1rem,calc(1.7 * var(--u)),1.9rem) var(--mono)}
+/* Each tab pairs a Python function with a change students can test. */
+.showcase-tabs{display:flex;gap:3vw;align-items:center;margin-bottom:2.3vh;border-bottom:1px solid var(--line);font:500 clamp(1rem,calc(1.7 * var(--u)),1.9rem) var(--mono)}
 .showcase-tabs button{color:var(--soft);padding:.54em 0;border:none;background:none;border-bottom:3px solid transparent;font:inherit}
 .showcase-tabs button[aria-pressed=true]{color:var(--blue);border-color:currentColor}
 .showcase-tabs span{margin-left:auto;color:var(--soft);font-size:.72em}
-.lab-panel{display:grid;grid-template-columns:minmax(0,1.27fr) minmax(0,1fr);align-items:center;gap:3.6vw}
-.kentei .k-apps .source{font-size:clamp(.9rem,calc(1.42 * var(--u)),2rem);line-height:1.36;padding:1em}
+.lab-panel{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);align-items:center;gap:3.4vw}
+.kentei .k-apps .source{font-size:clamp(.9rem,calc(1.41 * var(--u)),2rem);line-height:1.33;padding:.9em 1em;max-height:54vh;overscroll-behavior:contain}
 .kentei .sample-result .folio{margin-bottom:1.3vh}
 .kentei .sample-result h3{font-size:clamp(1.4rem,calc(2.43 * var(--u)),3.5rem);margin-bottom:1.4vh}
 .kentei .sample-result .sub,.kentei .rule .form-test p{font-size:clamp(.96rem,calc(1.37 * var(--u)),1.7rem);line-height:1.55;color:var(--soft)}
@@ -22,9 +22,38 @@
 .run-lines{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:1.25em;line-height:1.6;margin:2.4vh 0}
 .run-lines span{font-size:.82em;color:var(--soft)}
 .kentei .run-lines code{color:var(--ink);font:500 1em var(--mono);background:none;padding:0}
-.kentei pre.terminal{overflow-x:auto;white-space:pre;font:400 1em/1.54 var(--mono);color:#182037;background:#eff4fc;margin:1.7vh 0 2.8vh;padding:.9em 1em}
+.kentei pre.terminal{overflow-x:auto;white-space:pre;font:400 1em/1.54 var(--mono);color:#182037;background:#eff4fc;margin:1.7vh 0 2.3vh;padding:.9em 1em}
 .kentei pre.terminal b{color:#184bcc;font-weight:500}
-.kentei .replay{border:0;background:none;padding:0;color:var(--blue);font:inherit;cursor:pointer;margin-right:2em}
+.lab-panel .settings{font-size:1em;margin-top:2.8vh}
+.kentei .script-nav.settings{margin:0 0 1.25vh;font:500 clamp(.9rem,1.27vw,1.55rem) var(--mono);gap:1.45em}
+.kentei .script-nav.settings button{padding:.15em 0;border:0;border-radius:0;background:none;color:var(--soft)}
+.kentei .script-nav.settings button[aria-pressed=true]{color:var(--blue);text-decoration:underline;text-underline-offset:.32em}
+.script-nav a{margin-left:auto}
+.kentei .script .run-lines{display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap;margin:1.2vh 0 0;font:clamp(.8rem,1.17vw,1.6rem)/1.6 var(--mono)}
+.script .run-lines code{margin-right:1em}
+.kentei .k-apps .terminal{line-height:1.4;margin-bottom:0}
+.kentei #app-bike .terminal{line-height:1.65}
+.kentei #app-bike .terminal::first-line{color:#164bd2;font-weight:500}
+.kentei .audience{font:clamp(.78rem,1.65vw,2.1rem)/1.4 var(--mono);width:28ch;max-width:100%;margin:4vh auto 0;white-space:pre}
+.seats{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center}
+.seats button{border:none;background:none;color:var(--blue);padding:.1em .25em;font:500 1em var(--mono);width:100%;border-radius:.25em}
+.seats button:hover,.seats button:focus-visible{background:#e0eafa}
+.seats button:disabled{color:#647284}
+.seats button.chosen{background:var(--blue);color:white}
+.kentei #app-wave .audience .terminal{min-height:3.7em;font:inherit;text-align:center;background:none;padding:.3em 0;margin:0;color:var(--ink);letter-spacing:0}
+.kentei #app-wave .audience .terminal.encore{color:#1457ca}
+.wave-tools{display:flex;align-items:center;justify-content:center;gap:1.8em;margin:3vh 0}
+.wave-tools button{font:inherit;background:none;border:none;padding:.3em 0;color:var(--blue);cursor:pointer}
+.wave-tools button:hover{text-decoration:underline;text-underline-offset:.24em}
+.kentei .rule .terminal{letter-spacing:0}
+@media(min-width:921px){.kentei #slides-view .slide.k-apps{padding:4vh 5vw;justify-content:flex-start}
+  .kentei .k-apps .lab-panel{align-items:start;margin-top:1vh}
+  .kentei .k-apps .source{max-height:58vh}
+  .kentei .k-apps #app-wave .source{font-size:clamp(.96rem,calc(1.68 * var(--u)),2.15rem)}
+  .kentei .k-apps [data-source="full"] .source{font-size:clamp(.9rem,calc(1.33 * var(--u)),2rem)}
+  .kentei .k-apps #app-wave [data-source="full"] .source{font-size:clamp(.9rem,calc(1.33 * var(--u)),2rem)}
+}
+
 .kentei .rule .source{font-size:clamp(.95rem,calc(1.5 * var(--u)),1.95rem);line-height:1.41}
 .rule .settings{font-size:1em}
 .form-test a{display:inline-block;margin-top:2.3vh}
@@ -37,6 +66,12 @@
   .lab-panel{grid-template-columns:minmax(0,1fr);gap:2.2vh}
   .sample-result .run-lines{font-size:.95em}
   .showcase-tabs span{display:none}
+  .showcase-tabs{font-size:clamp(.75rem,3.65vw,1rem);gap:2.35vw}
+  .kentei .script-nav.settings{font-size:.86rem;gap:.9em}
+  .kentei .audience{font-size:clamp(.85rem,4.55vw,1.45rem)}
+  .kentei .k-apps .source{max-height:62vh}
+  .kentei .script .run-lines{column-gap:.65em;row-gap:0}
+  .kentei .script .run-lines code{margin-right:.3em}
   .recap-images{grid-template-columns:1fr 1fr}
   .kentei #slides-view .slide.k-showcase{grid-template-columns:100%;grid-template-rows:auto 1fr}
   .recap-images a{min-height:21vh}

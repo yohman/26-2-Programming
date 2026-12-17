@@ -46,11 +46,13 @@ test('Lecture moves from samples to project, exam, practice and project work',()
   assert.equal((lecture.match(/data-pick=/g)||[]).length,4);
   for(const id of ['app-chat','app-bike','app-wave','app-weather']) assert.ok(lecture.includes('id="'+id+'"'));
   assert.doesNotMatch(lecture+challenge,/tap-cat|隣に座れる|傘を持つ|class="umbrella"/);
-  assert.match(agenda,/homework_due: 2027-01-07T13:10:00\+09:00/);
+  assert.match(agenda,/homework_due: 2027-01-06T23:59:00\+09:00/);
   assert.match(challenge,/id="prototype"/);
   for(const file of ['content/final-project.md','content/course-guide.md','weeks/week-11/lecture.html']){
     assert.doesNotMatch(read(file),/提出は完成版のみ|Submit only the finished project|提出するのは最終作品の完成版だけ/);
-    assert.match(read(file), /13:10/);
+    assert.match(read(file), /(?:1月6日|1\/6).*?23:59/);
+    assert.match(read(file), /Jan(?:uary)? 6.*?23:59/);
+    assert.doesNotMatch(read(file), /(?:1月7日|1\/7|Jan(?:uary)? 7).{0,15}13:10/);
   }
   assert.match(read('weeks/week-14/lecture.html'),/30 minutes, 10 questions/);
 });
@@ -59,8 +61,8 @@ test('Agenda deadlines show the actual time in Tokyo for the prototype and final
   const source = read('assets/site.js').match(/function homeworkDeadlineHtml\(w\) \{[\s\S]*?\n\}/)[0];
   const deadline = require('node:vm').runInNewContext('('+source+')',{escapeHtml:String});
   const prototype = deadline({homework_due:agenda.match(/homework_due: (.+)/)[1]});
-  assert.match(prototype,/13:10 JST/);
-  assert.match(prototype,/1:10\sPM JST/);
+  assert.match(prototype,/2027年1月6日.*23:59 JST/);
+  assert.match(prototype,/Jan 6, 2027.*11:59\sPM JST/);
   const final = deadline({homework_due:'2027-01-13T23:59:00+09:00'});
   assert.match(final,/23:59 JST/);
   assert.match(final,/11:59\sPM JST/);
@@ -117,6 +119,11 @@ test('Prototype instructions agree across the agenda, challenge and closing slid
       assert.ok(part.includes(item),item);
     }
   }
-  for(const part of [prototype,close])assert.match(part,/1月7日（木）13:10/);
+  for(const part of [prototype,close]){
+    assert.match(part,/1月6日（水）23:59/);
+    assert.match(part,/JAN 6 · WED · 23:59 JST/);
+  }
+  assert.match(lecture,/01 \/ 06.*?23:59.*?試作版/);
+  assert.doesNotMatch(lecture+challenge,/授業開始（13:10）|JAN 7 · 13:10/);
   assert.ok(prototype.includes('weather.py'));
 });

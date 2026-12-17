@@ -184,7 +184,7 @@ def deck():
         +link(PROJECT,'提出物・採点基準を開く','Full requirements and rubric'))
     add('dates',label('UNIPA &nbsp; / &nbsp; JST')+title('試作から完成まで','Prototype to final.')
         +rows([('12 / 17','今日の授業で、まず一つ動かす。','Start today. Get one feature working.'),
-               ('01 / 07','次回の授業開始（13:10）までに試作版を提出。','Prototype due by the start of next class at 13:10.'),
+               ('01 / 06','授業前日の水曜 23:59 までに試作版を提出。','Prototype due Wednesday at 23:59, the night before class.'),
                ('01 / 13','最終週の水曜 23:59 までに完成版を提出。','Final week · Finished project due Wednesday at 23:59.')]))
     add('exam',label('03 &nbsp; / &nbsp; JAN 14 &nbsp; · &nbsp; 20%')+'<div class="exam-grid"><div class="big-num">30<small>min</small></div><div>'
         +title('もう一つ、期末試験。','And a short final exam.')+note('全10問・20点。個人で解答。生成AIは使いません。','10 questions, 20 points. Work alone without AI.')
@@ -206,7 +206,7 @@ def deck():
     add('pair',label('PAIR TEST &nbsp; / &nbsp; 10 MIN')+title('相手に1行、選んでもらおう。','Let your partner pick a line.')
         +'<div class="quote">'+b('「ここを変えると？」','“What if we change this?”')+'</div>'
         +note('作品を見せて、その行の役割を説明。予想してから変更し、実行して確かめよう。5分で交代。','Demo your work and explain the line. Predict the effect of an edit, then try it. Swap after five minutes.')+clock(600))
-    add('submit',label(b('1月7日（木）13:10　授業開始まで','NEXT CLASS &nbsp; / &nbsp; JAN 7 · 13:10 JST'))+title('試作版をUNIPAへ。','Submit your prototype to UNIPA.')
+    add('submit',label(b('1月6日（水）23:59　授業前日まで','JAN 6 · WED · 23:59 JST'))+title('試作版をUNIPAへ。','Submit your prototype to UNIPA.')
         +rows(PROTOTYPE)
         +note(*PEER)
         +'<div class="end-links">'+link('challenge.html#prototype','試作版のチェック','Prototype checklist')+link(PROJECT,'1月13日の完成版の要項','January 13 final requirements')+'</div>')
@@ -245,7 +245,7 @@ challenge_title: Project challenge
 challenge_title_ja: 最終作品チャレンジ
 homework_title: Final project prototype
 homework_title_ja: 最終プロジェクト（試作版）
-homework_due: 2027-01-07T13:10:00+09:00
+homework_due: 2027-01-06T23:59:00+09:00
 ---
 ## Student Work
 EN: [Week 11 image recognition gallery](gallery.html?week=11) — What did the program spot? What did it miss?
@@ -294,7 +294,7 @@ def challenge():
         +'<div class="end-links">'+link('../../viewer.html?file=weeks%2Fweek-12%2Fchallenge-starter.ipynb','任意のひな形を開く','Optional project notebook')+'</div>'
         +title('ペアで10分','Ten minutes in pairs')
         +note('作品を見せ、相手にコードを1行選んでもらう。その行の役割を説明し、変えたらどうなるかを予想して試そう。5分で交代。','Show your work. Let your partner choose a line. Explain it, predict the effect of a change and try it. Swap after five minutes.')
-        +'<section id="prototype">'+label('UNIPA &nbsp; / &nbsp; '+b('1月7日（木）13:10　授業開始まで','JAN 7 · THU · 13:10 JST'))+title('最終プロジェクト（試作版）','Final project prototype')
+        +'<section id="prototype">'+label('UNIPA &nbsp; / &nbsp; '+b('1月6日（水）23:59　授業前日まで','JAN 6 · WED · 23:59 JST'))+title('最終プロジェクト（試作版）','Final project prototype')
         +rows(PROTOTYPE)
         +note('記入例　ダンス動画の撮影日を気温と降水確率から提案します。weather.py を実行し、n を選んで 18 と入力してください。次は風の強さも考慮したいです。','Sample note — My app suggests a day to film a dance video using temperature and rain chances. Run weather.py, type n, then enter 18. Next I want to consider wind speed.')
         +note(*PEER)+'</section>'

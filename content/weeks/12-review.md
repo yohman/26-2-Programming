@@ -17,7 +17,7 @@ challenge_title: Project challenge
 challenge_title_ja: 最終作品チャレンジ
 homework_title: Final project prototype
 homework_title_ja: 最終プロジェクト（試作版）
-homework_due: 2027-01-07T13:10:00+09:00
+homework_due: 2027-01-06T23:59:00+09:00
 ---
 ## Student Work
 EN: [Week 11 image recognition gallery](gallery.html?week=11) — What did the program spot? What did it miss?

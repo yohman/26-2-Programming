@@ -30,9 +30,9 @@ JP: 短い講義 → 授業内Notebook → 最後の30分のチャレンジ。We
 
 **実行済みの`.ipynb` Notebook**と必要なファイルを**UNIPA**へ提出してください。**一番上のMarkdown Cellに、作品タイトルと氏名を必ず記入してください。** 出力と自分の観察をNotebookに残します。締切は**次の授業の前日（水曜日）23:59 JST**。各週の正確な日付は授業予定に表示します。
 ## 最終プロジェクトと期末試験 / Project and final exam
-EN: Build your first feature in Week 12. Submit a prototype to UNIPA by **January 7 at 13:10 JST**, test it with a peer in Week 13, and submit the finished project by **January 13 at 23:59 JST**. See the [final project guide](final-project.html). Week 14 includes a separate 30-minute Python basics exam. Work individually without AI.
+EN: Build your first feature in Week 12. Submit a prototype to UNIPA by **January 6 at 23:59 JST**, test it with a peer in Week 13, and submit the finished project by **January 13 at 23:59 JST**. See the [final project guide](final-project.html). Week 14 includes a separate 30-minute Python basics exam. Work individually without AI.
 
-JP: Week 12に制作を開始。**1月7日13:10まで**に試作版をUNIPAへ提出し、Week 13にペアでテスト。完成版は**1月13日23:59まで**に提出します。[最終プロジェクト要項](final-project.html)を確認してください。Week 14には別に30分のPython基礎試験を行います。生成AIを使わず、個人で解答します。
+JP: Week 12に制作を開始。**1月6日（水）23:59まで**に試作版をUNIPAへ提出し、Week 13にペアでテスト。完成版は**1月13日23:59まで**に提出します。[最終プロジェクト要項](final-project.html)を確認してください。Week 14には別に30分のPython基礎試験を行います。生成AIを使わず、個人で解答します。
 
 ## 成績評価 / Grading
 EN: **Weekly assignments (Weeks 01–11): 0–3 points each**

@@ -571,8 +571,8 @@ def build(root, c):
           +'<dt>'+bi("コードを二か所説明", "Explain two code excerpts")+'</dt><dd>'
           +bi("ループなら何を順に処理する？ 関数なら何を受け取り、何を返す？ 結果を作品のどこで使う？ 自分のコードで説明する。",
               "What does your loop go through? What goes into your function and what comes back? Use your own code to explain how your project uses each result.")+'</dd></dl>'
-          +p("12/17 制作開始 → 1/7 13:10までに試作版をUNIPAへ提出 → ペアでテストして改善。",
-             "Start building Dec 17. Submit the prototype to UNIPA by Jan 7 at 13:10 JST, then peer-test and revise.", "vision-note")
+          +p("12/17 制作開始 → 1/6 23:59までに試作版をUNIPAへ提出 → 1/7 ペアでテストして改善。",
+             "Start building Dec 17. Submit the prototype to UNIPA by Jan 6 at 23:59 JST. Test with a partner on Jan 7 and revise.", "vision-note")
           +p("2027年1月13日（水）23:59 JST · UNIPA · 成績の20%",
              "UNIPA · Wednesday, January 13, 2027 at 11:59 PM JST · 20% of the course grade", "lesson-lead")
           +lesson_links([("../../final-project.html","最終作品の要項・採点基準","Full requirements and rubric")]))

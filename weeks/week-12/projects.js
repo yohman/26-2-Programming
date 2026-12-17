@@ -1,7 +1,6 @@
-// All transcripts, puzzle moves and animation frames come from the Python files.
+// Python produces all transcripts, charts, puzzle moves and concert frames.
 (() => {
   const deck=document.getElementById('slides-view');
-  if(!deck)return;
   const $=s=>deck.querySelector(s),all=s=>[...deck.querySelectorAll(s)];
   function switchView(parent,control,panel,value){
     for(const b of parent.querySelectorAll('['+control+']')){
@@ -11,47 +10,95 @@
       item.hidden=item.getAttribute(panel)!==value;
     }
   }
-  for(const panel of all('.lab-panel')){
+  for(const panel of document.querySelectorAll('.lab-panel,.work-example')){
     for(const b of panel.querySelectorAll('[data-case]')){
-      b.onclick=()=>switchView(panel,'data-case','data-result',b.dataset.case);
+      b.onclick=()=>{
+        switchView(panel,'data-case','data-result',b.dataset.case);
+        const map=panel.querySelector('[data-result]:not([hidden]) iframe[data-map]');
+        if(map && !map.hasAttribute('src'))map.src=map.dataset.map;
+      };
+    }
+    for(const b of panel.querySelectorAll('[data-city],[data-plan]')){
+      b.onclick=()=>{
+        for(const option of b.parentElement.querySelectorAll('button')){
+          option.setAttribute('aria-pressed',String(option===b));
+        }
+        const city=panel.querySelector('[data-city][aria-pressed=true]').dataset.city;
+        const plan=panel.querySelector('[data-plan][aria-pressed=true]').dataset.plan;
+        const result=2*Number(city)+Number(plan);
+        for(const item of panel.querySelectorAll('[data-result]'))item.hidden=Number(item.dataset.result)!==result;
+      };
     }
     for(const b of panel.querySelectorAll('[data-part]')){
       b.onclick=()=>switchView(panel,'data-part','data-source',b.dataset.part);
     }
   }
+  if(!deck)return;
 
   const board=JSON.parse($('#wave-board').textContent);
   const screen=$('[data-wave]'),seats=all('[data-seat]');
-  let position=0,timer;
+  const score=$('[data-score]'),undo=$('[data-undo]');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let position=0,timer,beat=0,encore=false;
+  const historyStack=[];
+  function paint(lines){
+    screen.textContent='';
+    lines.forEach((text,i)=>{
+      const line=document.createElement('span');
+      line.className='band-'+(lines.length-i);
+      line.textContent=text;
+      screen.append(line);
+    });
+  }
+  function paintStage(){
+    const state=board.states[position];
+    paint(board.beams[beat%12].concat(board.lights[state.hands][beat%12],state.steps[beat%2]));
+  }
   function showBoard(){
     const state=board.states[position];
-    screen.textContent=state.text;
+    paintStage();
+    score.textContent=state.hands+' / 7   ·   '+historyStack.length+' moves';
+    undo.disabled=!historyStack.length;
     for(const seat of seats)seat.disabled=!state.moves.length;
-    screen.classList.remove('encore');
   }
   function stop(){
     clearTimeout(timer);
-    for(const seat of seats)seat.classList.remove("chosen");
+    encore=false;
+    for(const seat of seats)seat.classList.remove('chosen');
     showBoard();
   }
   function animate(index){
-    screen.textContent=board.frames[index];
-    if(index+1<board.frames.length)timer=setTimeout(()=>animate(index+1),120);
-    else screen.classList.add('encore');
+    encore=true;
+    score.textContent='ENCORE!   ·   '+historyStack.length+' moves';
+    paint(board.frames[index]);
+    if(index+1<board.frames.length)timer=setTimeout(()=>animate(index+1),110);
   }
   function move(n){
+    if(!board.states[position].moves.length)return;
     for(const seat of seats)seat.classList.toggle('chosen',seat.dataset.seat===String(n));
+    historyStack.push(position);
     position=board.states[position].moves[n-1];
     showBoard();
     if(!board.states[position].moves.length){
-      if(matchMedia('(prefers-reduced-motion: reduce)').matches)animate(board.frames.length-1);
-      else timer=setTimeout(()=>animate(0),370);
+      if(reduced.matches)animate(board.frames.length-1);
+      else timer=setTimeout(()=>animate(0),350);
     }
   }
-  for(const button of seats){
-    button.onclick=()=>{stop();move(Number(button.dataset.seat));};
-  }
-  function reset(){position=0;stop();}
+  // Keep the speakers and feet moving only when the stage is in view.
+  let pulse;
+  new IntersectionObserver(([entry])=>{
+    clearInterval(pulse);
+    if(entry.isIntersecting && !reduced.matches){
+      pulse=setInterval(()=>{
+        if(encore || document.hidden)return;
+        beat++;
+        paintStage();
+      },350);
+    }
+  }).observe(screen);
+  for(const button of seats)button.onclick=()=>{stop();move(Number(button.dataset.seat));};
+  function reset(){position=0;historyStack.length=0;stop();}
+  undo.onclick=()=>{position=historyStack.pop()??0;stop();};
   $('[data-again]').onclick=reset;
   $('[data-solve]').onclick=()=>{
     reset();
@@ -62,6 +109,7 @@
     timer=setTimeout(()=>turn(0),330);
   };
   showBoard();
+
   const tabs=all('[data-pick]');
   function choose(key){
     stop();

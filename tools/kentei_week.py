@@ -291,7 +291,7 @@ def challenge():
         +note('作品を見せ、相手にコードを1行選んでもらう。その行の役割を説明し、変えたらどうなるかを予想して試そう。5分で交代。','Show your work. Let your partner choose a line. Explain it, predict the effect of a change and try it. Swap after five minutes.')
         +'<section id="prototype">'+label('UNIPA &nbsp; / &nbsp; '+b('1月6日（水）23:59　授業前日まで','JAN 6 · WED · 23:59 JST'))+title('最終プロジェクト（試作版）','Final project prototype')
         +rows(PROTOTYPE)
-        +note('記入例　ダンス動画の撮影日を気温と降水確率から提案します。weather.py を実行し、n を選んで 18 と入力してください。次は風の強さも考慮したいです。','Sample note — My app suggests a day to film a dance video using temperature and rain chances. Run weather.py, type n, then enter 18. Next I want to consider wind speed.')
+        +note('記入例　気温・降水確率・風速から撮影日を提案します。weather.py で 1（柏）、1（撮影）の順に入力。次は時間帯も選べるようにしたいです。','Example — I use temperature, wind and precipitation to pick a filming day. In weather.py enter 1 for Kashiwa and 1 for filming. Next I want to suggest a time of day.')
         +note(*PEER)+'</section>'
         +title('完成版は1月13日 23:59','Finished project · January 13, 23:59 JST')
         +note('入力や設定を2通り試す。全体を説明できるようにし、うち2か所の説明を文章で残そう。提出物と配点は要項で確認。','Test two inputs or settings. Be ready to explain the whole program. Document two examples in writing. See the guide for the full submission checklist.')
@@ -300,10 +300,11 @@ def challenge():
         +note('好きな例を開き、.py を保存。VS Codeで保存先のフォルダーを開き、「ターミナル」→「新しいターミナル」で自分のOSのコマンドを実行します。','Choose any example and save its .py file. Open that folder in VS Code, choose Terminal → New Terminal and run the command for your OS.')
         +note('実行結果は配布ファイルをPythonで動かしたものです。まず1行変えて、もう一度試してみよう。','The output below comes from running the downloadable scripts in Python. Edit a line and try again.')
         +'<div class="end-links"><a href="starter-files.zip" download="week-12-starter.zip">'+b('Pythonの作例4本とNotebookをまとめて保存（ZIP）','Download all four scripts and notebooks (ZIP)')+'</a></div>'
-        +'<section id="matplotlib"><h3>'+b('グラフを表示するには','Show the charts')+'</h3>'
-        +note('chat.py と bike.py は、文字だけでも動きます。グラフも表示したいときは、環境に合うコマンドを1つだけ選んで、初回に実行します。','Both scripts work in text mode. To add charts, run the one command for your setup once.')
-        +'<div class="run-lines"><span>Mac</span><code>python3 -m pip install matplotlib</code><span>Windows</span><code>py -m pip install matplotlib</code><span>Notebook</span><code>%pip install matplotlib</code></div>'
-        +note('chat.py では課題を入力し、完了 → 進捗 で円グラフを表示。グラフのウィンドウを閉じると会話を続けられます。bike.py では 1 と 2 で青い棒がどう変わるか比べよう。','In chat.py, enter a task, then type 完了 and 進捗 on separate lines. Close the chart window to keep chatting. In bike.py, try 1 and 2. Which bars turn blue?')+'</section>'
+        +'<section id="matplotlib"><h3>'+b('グラフと地図の準備','Charts and maps')+'</h3>'
+        +note('文字での実行と wave.py は Python だけでOK。グラフには matplotlib、地図には folium を使います。必要な場合だけ、次のうち1行を初回に実行。','Text mode and wave.py work with Python alone. For charts (Matplotlib) and maps (Folium), run one line for your setup once.')
+        +'<div class="run-lines"><span>Mac</span><code>python3 -m pip install matplotlib folium</code><span>Windows</span><code>py -m pip install matplotlib folium</code><span>Notebook</span><code>%pip install matplotlib folium</code></div>'
+        +note('ターミナルではグラフを閉じて次の入力へ。地図の表示と最新の天気の検索にはネット接続が必要です。下のプレビューは配布コードを実行した結果です。','Close the plot window to continue in the terminal. Maps and live searches need internet access. The examples below show actual Python results.')
+        +'<div class="end-links">'+link('https://open-meteo.com/en/docs','Open-Meteo 週間予報','Open-Meteo forecast')+link('https://open-meteo.com/en/docs/geocoding-api','都市検索','City search')+link('../week-08/bike.csv','第8週 bike.csv','Week 8 bike.csv').replace('target="_blank"', 'download')+'</div></section>'
         +demos.guide(py)
         +'<div class="end-links">'+link('lecture.html?slide=15','授業の作例を見る','View the examples in class')+link('../week-07/weather-code.html','第7週の天気API','Week 7 weather API')+link('../week-08/challenge.html','自転車データの出典と集計方法','Bike data and how to count it')+link('../../viewer.html?file=weeks%2Fweek-12%2Fpractice.ipynb','実行例を見る','View worked examples')+'</div>')
 
@@ -311,6 +312,7 @@ def challenge():
 def build(root,c):
     dest=root/'weeks/week-12'
     demos.write_charts(dest)
+    demos.write_map(dest)
     def page(name,content,deck=False,quiz=False):
         head=c.page_head('Week 12 · '+name,'course-decks.css' if deck else 'course-pages.css',
                          'course-decks.js' if deck else 'course-page.js',VERSION)
@@ -320,9 +322,11 @@ def build(root,c):
         if quiz:
             head+=f'<link rel="stylesheet" href="quiz.css?v={VERSION}-10q"><script src="quiz.js?v={VERSION}-10q" defer></script>'
         if deck or not quiz:
-            head+=f'<link rel="stylesheet" href="projects.css?v={VERSION}-charts">'
+            head+=f'<link rel="stylesheet" href="projects.css?v={VERSION}-festival">'
         if deck:
-            head+=f'<script src="kentei.js?v={VERSION}" defer></script><script src="projects.js?v={VERSION}-remix" defer></script>'
+            head+=f'<script src="kentei.js?v={VERSION}" defer></script>'
+        if deck or not quiz:
+            head+=f'<script src="projects.js?v={VERSION}-festival" defer></script>'
         cls='lecture-page course-deck' if deck else 'work-page'
         return head+f'''</head><body class="kentei {cls}" data-week="12" data-release="{RELEASE}">
 <header class="lecture-header"><a id="lecture-return" class="return-link" href="../../agenda.html?open=12#week-12">← {b('授業予定','Agenda')}</a><span class="lecture-mark">PRG / 26–2</span><button id="language-toggle" class="language-toggle" type="button">EN</button></header>'''+content+(quiz_data() if quiz else '')+'</body></html>\n'
@@ -337,7 +341,7 @@ def build(root,c):
     cells=[c.mdcell('# Python · Week 12\n\nまず出力を予想してから実行。 / Predict, then run.')]
     for i,ex in enumerate(EXAMPLES,1):
         cells.extend([c.mdcell(f'## {i} · {ex[2]} / {ex[3]}'), c.codecell(ex[4],result(ex[4])+'\n',i)])
-    cells.append(c.mdcell('### Matplotlib\n\nグラフを表示するには、新しいコードセルで `%pip install matplotlib` を一度実行。グラフがなくても文字で結果を確認できます。\n\nFor charts, run `%pip install matplotlib` once in a new code cell. Text results also work without it.'))
+    cells.append(c.mdcell('### Matplotlib + Folium\n\nグラフや地図を表示するには、新しいコードセルで `%pip install matplotlib folium` を一度実行。グラフがなくても文字で結果を確認できます。\n\nFor charts and maps, run `%pip install matplotlib folium` once in a new code cell. Text results also work without it.'))
     for i,(key,(ja,en,weeks,guide,tip,j,e)) in enumerate(demos.EXAMPLES.items(),4):
         cells.append(c.mdcell(f'## {i} · {key}.py · {ja} / {en}\n\nWeeks {weeks}\n\n{guide} / {tip}\n\n{j} / {e}'))
         cell=c.codecell(demos.source(key),demos.output(key),i)

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_00000000000000000000000000000000 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+
+</head>
+<body>
+
+
+            <div class="folium-map" id="map_00000000000000000000000000000000" ></div>
+
+</body>
+<script>
+
+
+            var map_00000000000000000000000000000000 = L.map(
+                "map_00000000000000000000000000000000",
+                {
+                    center: [35.87, 139.95],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 10,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+
+
+
+
+            var tile_layer_00000000000000000000000000000001 = L.tileLayer(
+                "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "\u003ca href=\"https://maps.gsi.go.jp/development/ichiran.html\"\u003e\u5730\u7406\u9662\u30bf\u30a4\u30eb\u003c/a\u003e",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+
+
+            tile_layer_00000000000000000000000000000001.addTo(map_00000000000000000000000000000000);
+
+
+            var feature_group_00000000000000000000000000000002 = L.featureGroup(
+                {
+}
+            );
+
+
+            var circle_marker_00000000000000000000000000000003 = L.circleMarker(
+                [35.868, 139.977],
+                {"bubblingMouseEvents": true, "color": "#1645df", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1645df", "fillOpacity": 0.7, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 20.223748416156685, "stroke": true, "weight": 3}
+            ).addTo(feature_group_00000000000000000000000000000002);
+
+
+        var popup_00000000000000000000000000000004 = L.popup({
+  "maxWidth": "100%",
+});
+
+
+
+                var html_00000000000000000000000000000005 = $(`<div id="html_00000000000000000000000000000005" style="width: 100.0%; height: 100.0%;"><b>柏市</b><br>無施錠 409 / 564 台<br>無施錠率 72.5%<br>全盗難のピーク 17時台</div>`)[0];
+                popup_00000000000000000000000000000004.setContent(html_00000000000000000000000000000005);
+
+
+
+        circle_marker_00000000000000000000000000000003.bindPopup(popup_00000000000000000000000000000004)
+        ;
+
+
+
+
+            circle_marker_00000000000000000000000000000003.bindTooltip(
+                `<div>
+                     柏市 409台
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+
+
+            var circle_marker_00000000000000000000000000000006 = L.circleMarker(
+                [35.787, 139.904],
+                {"bubblingMouseEvents": true, "color": "#1645df", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1645df", "fillOpacity": 0.7, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 21.633307652783937, "stroke": true, "weight": 3}
+            ).addTo(feature_group_00000000000000000000000000000002);
+
+
+        var popup_00000000000000000000000000000007 = L.popup({
+  "maxWidth": "100%",
+});
+
+
+
+                var html_00000000000000000000000000000008 = $(`<div id="html_00000000000000000000000000000008" style="width: 100.0%; height: 100.0%;"><b>松戸市</b><br>無施錠 468 / 725 台<br>無施錠率 64.6%<br>全盗難のピーク 18時台</div>`)[0];
+                popup_00000000000000000000000000000007.setContent(html_00000000000000000000000000000008);
+
+
+
+        circle_marker_00000000000000000000000000000006.bindPopup(popup_00000000000000000000000000000007)
+        ;
+
+
+
+
+            circle_marker_00000000000000000000000000000006.bindTooltip(
+                `<div>
+                     松戸市 468台
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+
+
+            var circle_marker_00000000000000000000000000000009 = L.circleMarker(
+                [35.865, 140.028],
+                {"bubblingMouseEvents": true, "color": "#1645df", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1645df", "fillOpacity": 0.7, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10.488088481701515, "stroke": true, "weight": 3}
+            ).addTo(feature_group_00000000000000000000000000000002);
+
+
+        var popup_0000000000000000000000000000000a = L.popup({
+  "maxWidth": "100%",
+});
+
+
+
+                var html_0000000000000000000000000000000b = $(`<div id="html_0000000000000000000000000000000b" style="width: 100.0%; height: 100.0%;"><b>我孫子市</b><br>無施錠 110 / 140 台<br>無施錠率 78.6%<br>全盗難のピーク 18時台</div>`)[0];
+                popup_0000000000000000000000000000000a.setContent(html_0000000000000000000000000000000b);
+
+
+
+        circle_marker_00000000000000000000000000000009.bindPopup(popup_0000000000000000000000000000000a)
+        ;
+
+
+
+
+            circle_marker_00000000000000000000000000000009.bindTooltip(
+                `<div>
+                     我孫子市 110台
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+
+
+            var circle_marker_0000000000000000000000000000000c = L.circleMarker(
+                [35.856, 139.903],
+                {"bubblingMouseEvents": true, "color": "#1645df", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1645df", "fillOpacity": 0.7, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14.071247279470288, "stroke": true, "weight": 3}
+            ).addTo(feature_group_00000000000000000000000000000002);
+
+
+        var popup_0000000000000000000000000000000d = L.popup({
+  "maxWidth": "100%",
+});
+
+
+
+                var html_0000000000000000000000000000000e = $(`<div id="html_0000000000000000000000000000000e" style="width: 100.0%; height: 100.0%;"><b>流山市</b><br>無施錠 198 / 284 台<br>無施錠率 69.7%<br>全盗難のピーク 7時台</div>`)[0];
+                popup_0000000000000000000000000000000d.setContent(html_0000000000000000000000000000000e);
+
+
+
+        circle_marker_0000000000000000000000000000000c.bindPopup(popup_0000000000000000000000000000000d)
+        ;
+
+
+
+
+            circle_marker_0000000000000000000000000000000c.bindTooltip(
+                `<div>
+                     流山市 198台
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+
+
+            var circle_marker_0000000000000000000000000000000f = L.circleMarker(
+                [35.955, 139.874],
+                {"bubblingMouseEvents": true, "color": "#1645df", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1645df", "fillOpacity": 0.7, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 12.529964086141668, "stroke": true, "weight": 3}
+            ).addTo(feature_group_00000000000000000000000000000002);
+
+
+        var popup_00000000000000000000000000000010 = L.popup({
+  "maxWidth": "100%",
+});
+
+
+
+                var html_00000000000000000000000000000011 = $(`<div id="html_00000000000000000000000000000011" style="width: 100.0%; height: 100.0%;"><b>野田市</b><br>無施錠 157 / 215 台<br>無施錠率 73.0%<br>全盗難のピーク 17時台</div>`)[0];
+                popup_00000000000000000000000000000010.setContent(html_00000000000000000000000000000011);
+
+
+
+        circle_marker_0000000000000000000000000000000f.bindPopup(popup_00000000000000000000000000000010)
+        ;
+
+
+
+
+            circle_marker_0000000000000000000000000000000f.bindTooltip(
+                `<div>
+                     野田市 157台
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+
+
+            feature_group_00000000000000000000000000000002.addTo(map_00000000000000000000000000000000);
+
+
+            var feature_group_00000000000000000000000000000012 = L.featureGroup(
+                {
+}
+            );
+
+
+            var circle_marker_00000000000000000000000000000013 = L.circleMarker(
+                [35.868, 139.977],
+                {"bubblingMouseEvents": true, "color": "#de4b34", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#de4b34", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 3}
+            ).addTo(feature_group_00000000000000000000000000000012);
+
+
+        var popup_00000000000000000000000000000014 = L.popup({
+  "maxWidth": "100%",
+});
+
+
+
+                var html_00000000000000000000000000000015 = $(`<div id="html_00000000000000000000000000000015" style="width: 100.0%; height: 100.0%;"><b>柏市</b><br>無施錠 409 / 564 台<br>無施錠率 72.5%<br>全盗難のピーク 17時台</div>`)[0];
+                popup_00000000000000000000000000000014.setContent(html_00000000000000000000000000000015);
+
+
+
+        circle_marker_00000000000000000000000000000013.bindPopup(popup_00000000000000000000000000000014)
+        ;
+
+
+
+
+            circle_marker_00000000000000000000000000000013.bindTooltip(
+                `<div>
+                     柏市 72.5%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+
+
+            var circle_marker_00000000000000000000000000000016 = L.circleMarker(
+                [35.787, 139.904],
+                {"bubblingMouseEvents": true, "color": "#147978", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#147978", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 3}
+            ).addTo(feature_group_00000000000000000000000000000012);
+
+
+        var popup_00000000000000000000000000000017 = L.popup({
+  "maxWidth": "100%",
+});
+
+
+
+                var html_00000000000000000000000000000018 = $(`<div id="html_00000000000000000000000000000018" style="width: 100.0%; height: 100.0%;"><b>松戸市</b><br>無施錠 468 / 725 台<br>無施錠率 64.6%<br>全盗難のピーク 18時台</div>`)[0];
+                popup_00000000000000000000000000000017.setContent(html_00000000000000000000000000000018);
+
+
+
+        circle_marker_00000000000000000000000000000016.bindPopup(popup_00000000000000000000000000000017)
+        ;
+
+
+
+
+            circle_marker_00000000000000000000000000000016.bindTooltip(
+                `<div>
+                     松戸市 64.6%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+
+
+            var circle_marker_00000000000000000000000000000019 = L.circleMarker(
+                [35.865, 140.028],
+                {"bubblingMouseEvents": true, "color": "#de4b34", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#de4b34", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 3}
+            ).addTo(feature_group_00000000000000000000000000000012);
+
+
+        var popup_0000000000000000000000000000001a = L.popup({
+  "maxWidth": "100%",
+});
+
+
+
+                var html_0000000000000000000000000000001b = $(`<div id="html_0000000000000000000000000000001b" style="width: 100.0%; height: 100.0%;"><b>我孫子市</b><br>無施錠 110 / 140 台<br>無施錠率 78.6%<br>全盗難のピーク 18時台</div>`)[0];
+                popup_0000000000000000000000000000001a.setContent(html_0000000000000000000000000000001b);
+
+
+
+        circle_marker_00000000000000000000000000000019.bindPopup(popup_0000000000000000000000000000001a)
+        ;
+
+
+
+
+            circle_marker_00000000000000000000000000000019.bindTooltip(
+                `<div>
+                     我孫子市 78.6%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+
+
+            var circle_marker_0000000000000000000000000000001c = L.circleMarker(
+                [35.856, 139.903],
+                {"bubblingMouseEvents": true, "color": "#147978", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#147978", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 3}
+            ).addTo(feature_group_00000000000000000000000000000012);
+
+
+        var popup_0000000000000000000000000000001d = L.popup({
+  "maxWidth": "100%",
+});
+
+
+
+                var html_0000000000000000000000000000001e = $(`<div id="html_0000000000000000000000000000001e" style="width: 100.0%; height: 100.0%;"><b>流山市</b><br>無施錠 198 / 284 台<br>無施錠率 69.7%<br>全盗難のピーク 7時台</div>`)[0];
+                popup_0000000000000000000000000000001d.setContent(html_0000000000000000000000000000001e);
+
+
+
+        circle_marker_0000000000000000000000000000001c.bindPopup(popup_0000000000000000000000000000001d)
+        ;
+
+
+
+
+            circle_marker_0000000000000000000000000000001c.bindTooltip(
+                `<div>
+                     流山市 69.7%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+
+
+            var circle_marker_0000000000000000000000000000001f = L.circleMarker(
+                [35.955, 139.874],
+                {"bubblingMouseEvents": true, "color": "#de4b34", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#de4b34", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 3}
+            ).addTo(feature_group_00000000000000000000000000000012);
+
+
+        var popup_00000000000000000000000000000020 = L.popup({
+  "maxWidth": "100%",
+});
+
+
+
+                var html_00000000000000000000000000000021 = $(`<div id="html_00000000000000000000000000000021" style="width: 100.0%; height: 100.0%;"><b>野田市</b><br>無施錠 157 / 215 台<br>無施錠率 73.0%<br>全盗難のピーク 17時台</div>`)[0];
+                popup_00000000000000000000000000000020.setContent(html_00000000000000000000000000000021);
+
+
+
+        circle_marker_0000000000000000000000000000001f.bindPopup(popup_00000000000000000000000000000020)
+        ;
+
+
+
+
+            circle_marker_0000000000000000000000000000001f.bindTooltip(
+                `<div>
+                     野田市 73.0%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+
+
+            var layer_control_00000000000000000000000000000022_layers = {
+                base_layers : {
+                    "\u53f0\u6570" : feature_group_00000000000000000000000000000002,
+                    "\u5272\u5408" : feature_group_00000000000000000000000000000012,
+                },
+                overlays :  {
+                },
+            };
+            let layer_control_00000000000000000000000000000022 = L.control.layers(
+                layer_control_00000000000000000000000000000022_layers.base_layers,
+                layer_control_00000000000000000000000000000022_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_00000000000000000000000000000000);
+
+
+
+            map_00000000000000000000000000000000.fitBounds(
+                [[35.787, 139.904], [35.868, 139.977], [35.856, 139.903], [35.955, 139.874], [35.865, 140.028]],
+                {"padding": [36, 32]}
+            );
+
+</script>
+</html>

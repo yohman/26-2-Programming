@@ -16,7 +16,7 @@
 .lab-panel{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);align-items:center;gap:3.4vw}
 .kentei .k-apps .source{font-size:clamp(.9rem,calc(1.41 * var(--u)),2rem);line-height:1.33;padding:.9em 1em;max-height:54vh;overscroll-behavior:contain}
 .kentei .sample-result .folio{margin-bottom:1.3vh}
-.kentei .sample-result h3{font-size:clamp(1.4rem,calc(2.43 * var(--u)),3.5rem);margin-bottom:1.4vh}
+.kentei .sample-result h3{margin-bottom:1.4vh;line-height:1.14;font-size:clamp(1.35rem,calc(2.25 * var(--u)),3.2rem)}
 .kentei .sample-result .sub,.kentei .rule .form-test p{font-size:clamp(.96rem,calc(1.37 * var(--u)),1.7rem);line-height:1.55;color:var(--soft)}
 .sample-result,.form-test{min-width:0;font-size:clamp(.94rem,calc(1.34 * var(--u)),1.75rem)}
 .run-lines{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:1.25em;line-height:1.6;margin:2.4vh 0}
@@ -25,7 +25,7 @@
 .kentei pre.terminal{overflow-x:auto;white-space:pre;font:400 1em/1.54 var(--mono);color:#182037;background:#eff4fc;margin:1.7vh 0 2.3vh;padding:.9em 1em}
 .kentei pre.terminal b{color:#184bcc;font-weight:500}
 .lab-panel .settings{font-size:1em;margin-top:2.8vh}
-.kentei .script-nav.settings{margin:0 0 1.25vh;font:500 clamp(.9rem,1.27vw,1.55rem) var(--mono);gap:1.45em}
+.kentei .script-nav.settings{margin:0 0 1.25vh;font:500 clamp(.9rem,1.27vw,1.55rem) var(--mono);gap:1.1em;flex-wrap:wrap}
 .kentei .script-nav.settings button{padding:.15em 0;border:0;border-radius:0;background:none;color:var(--soft)}
 .kentei .script-nav.settings button[aria-pressed=true]{color:var(--blue);text-decoration:underline;text-underline-offset:.32em}
 .script-nav a{margin-left:auto}
@@ -36,8 +36,8 @@
 .kentei #app-bike [data-source="plot"] .source{font-size:clamp(.9rem,calc(1.33 * var(--u)),1.85rem);line-height:1.25}
 .kentei .chart-img{display:block;cursor:zoom-in;text-decoration:none;border:0}
 .chart-img img{display:block;width:100%;height:auto}
-.result-chat,.output-chat{display:grid;grid-template-columns:minmax(0,1fr) 38%;align-items:center;gap:.6em;margin-top:1.8vh}
-.kentei .result-chat .terminal{margin:0;line-height:1.75;padding:.75em}
+.result-chat{display:grid;grid-template-columns:minmax(0,1fr) 32%;align-items:center;gap:.5em;margin-top:1.8vh}
+.kentei .result-chat .terminal{margin:0}
 .kentei .plot-link{font-size:.9em}
 @media(min-width:921px){
   #app-bike{grid-template-columns:minmax(0,1.11fr) minmax(0,1fr)}
@@ -46,33 +46,15 @@
 }
 #matplotlib{scroll-margin-top:6rem;margin:2em 0}
 #matplotlib .run-lines{font-size:clamp(.8rem,2.3vw,1rem);row-gap:.35em;overflow-wrap:anywhere}
-.output-chat{grid-template-columns:minmax(0,1fr) min(34%,240px)}
-.output-bike{margin-bottom:2.7rem}
 @media(max-width:540px){
-  .output-chat{grid-template-columns:1fr}
-  .output-chat .chart-img{width:56%;margin:auto}
   #matplotlib .run-lines{grid-template-columns:1fr}
   .kentei .result-chat .terminal{white-space:pre-wrap}
 }
 .kentei #app-bike .terminal::first-line{color:#164bd2;font-weight:500}
-.kentei .audience{font:clamp(.78rem,1.65vw,2.1rem)/1.4 var(--mono);width:28ch;max-width:100%;margin:4vh auto 0;white-space:pre}
-.seats{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center}
-.seats button{border:none;background:none;color:var(--blue);padding:.1em .25em;font:500 1em var(--mono);width:100%;border-radius:.25em}
-.seats button:hover,.seats button:focus-visible{background:#e0eafa}
-.seats button:disabled{color:#647284}
-.seats button.chosen{background:var(--blue);color:white}
-.kentei #app-wave .audience .terminal{min-height:3.7em;font:inherit;text-align:center;background:none;padding:.3em 0;margin:0;color:var(--ink);letter-spacing:0}
-.kentei #app-wave .audience .terminal.encore{color:#1457ca}
-.wave-tools{display:flex;align-items:center;justify-content:center;gap:1.8em;margin:3vh 0}
-.wave-tools button{font:inherit;background:none;border:none;padding:.3em 0;color:var(--blue);cursor:pointer}
-.wave-tools button:hover{text-decoration:underline;text-underline-offset:.24em}
 .kentei .rule .terminal{letter-spacing:0}
 @media(min-width:921px){.kentei #slides-view .slide.k-apps{padding:4vh 5vw;justify-content:flex-start}
   .kentei .k-apps .lab-panel{align-items:start;margin-top:1vh}
   .kentei .k-apps .source{max-height:58vh}
-  .kentei .k-apps #app-wave .source{font-size:clamp(.96rem,calc(1.68 * var(--u)),2.15rem)}
-  .kentei .k-apps [data-source="full"] .source{font-size:clamp(.9rem,calc(1.33 * var(--u)),2rem)}
-  .kentei .k-apps #app-wave [data-source="full"] .source{font-size:clamp(.9rem,calc(1.33 * var(--u)),2rem)}
 }
 
 .kentei .rule .source{font-size:clamp(.95rem,calc(1.5 * var(--u)),1.95rem);line-height:1.41}
@@ -89,7 +71,6 @@
   .showcase-tabs span{display:none}
   .showcase-tabs{font-size:clamp(.75rem,3.65vw,1rem);gap:2.35vw}
   .kentei .script-nav.settings{font-size:.86rem;gap:.9em}
-  .kentei .audience{font-size:clamp(.85rem,4.55vw,1.45rem)}
   .kentei .k-apps .source{max-height:62vh}
   .kentei .script .run-lines{column-gap:.65em;row-gap:0}
   .kentei .script .run-lines code{margin-right:.3em}
@@ -112,3 +93,63 @@
 .line-gap{height:1em}
 .line-lab .another-line{margin-top:2.6vh;background:none;padding:.3em 0;color:var(--blue);border:0;font-size:clamp(1rem,1.3vw,1.55rem);text-decoration:underline;text-underline-offset:.27em;cursor:pointer}
 @media(max-width:760px){.line-lab{grid-template-columns:minmax(0,1fr)}}
+/* Controls share the actual Python output between the lecture and project guide. */
+.kentei .script-nav.settings button{flex-shrink:0}
+.kentei .sample-result .settings,.work-example .settings{flex-wrap:wrap;gap:.6em;font:inherit;margin:1.7vh 0}
+.kentei :is(.sample-result,.work-example) .settings button{border:1px solid #becce1;border-radius:2em;color:#1947a9;background:transparent;padding:.31em .84em;font:inherit;cursor:pointer}
+.kentei :is(.sample-result,.work-example) .settings button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+.kentei .sample-result .sub{font-size:clamp(.95rem,calc(1.29 * var(--u)),1.7rem);line-height:1.5}
+.kentei .result-chat pre.terminal{font:1em/1.65 var(--mono);white-space:pre-wrap;letter-spacing:-.015em;background:none;padding:.5em 0}
+.kentei .result-chat pre.terminal::first-line{color:#1a51d5}
+.forecast-choices{display:flex;align-items:center;justify-content:space-between;gap:.45em .75em;flex-wrap:wrap;margin:1.7vh 0}
+.kentei :is(.sample-result,.work-example) .forecast-choices .settings{margin:0;gap:.36em;font-size:.94em}
+.kentei :is(.sample-result,.work-example) .forecast-choices button{padding:.28em .75em}
+.kentei :is(.sample-result,.work-example) .forecast-choices [data-plan]{border-color:transparent;border-radius:0;padding:.25em .35em;background:none;color:var(--soft)}
+.kentei :is(.sample-result,.work-example) .forecast-choices [data-plan][aria-pressed=true]{color:var(--blue);background:none;border-color:transparent;border-bottom-color:currentColor}
+.weather-pick{font:500 1em/1.45 var(--mono);margin:.5em 0;color:#164bd2;white-space:pre-wrap}
+.chart-weather img{max-height:34vh;object-fit:contain}
+.forecast-date,.map-key{display:flex;align-items:center;gap:.55em;margin-top:.7em;color:var(--soft);font-size:.8em}
+.map-key{justify-content:space-between}
+.map-key a{white-space:nowrap}
+.bike-map{display:block;border:0;width:100%;height:clamp(220px,35vh,560px)}
+.kentei .script-example .source{max-height:70vh;font-size:clamp(.85rem,1.23vw,1.25rem)}
+.kentei .script-example .script-view summary{font-size:1rem;padding:.62em 0}
+.work-example{max-width:740px;margin:1.5rem auto}
+.work-example .chart-weather img{max-height:none}
+.work-example .bike-map{height:min(465px,64vh)}
+@media(min-width:921px){
+  #app-weather,#app-wave,#app-chat{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+  .kentei .k-apps .lab-panel .source{font-size:clamp(.92rem,calc(1.27 * var(--u)),1.95rem);line-height:1.34}
+  .kentei .k-apps #app-wave [data-source="flip"] .source{font-size:clamp(1rem,calc(1.6 * var(--u)),2.1rem)}
+  .kentei .k-apps .lab-panel [data-source="full"] .source{font-size:clamp(.9rem,calc(1.23 * var(--u)),1.9rem)}
+  .kentei .k-apps .script-nav.settings{font-size:clamp(.86rem,calc(1.21 * var(--u)),1.7rem)}
+}
+/* The seven buttons line up with the seven figures. */
+.audience{container-type:inline-size;margin-top:1.6vh;background:#0f172e;padding:.8em 1em .4em;color:#dbf9ff}
+.gig-status{display:flex;justify-content:space-between;font:500 clamp(.84rem,2.95cqw,1.5rem) var(--mono);color:#74ece7}
+.gig-status strong{font-weight:600;letter-spacing:.12em}
+.seats{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center}
+.seats button{border:0;background:none;color:#edf6ff;padding:.35em 0;font:500 clamp(.9rem,3.9cqw,1.95rem) var(--mono);width:100%;cursor:pointer}
+.seats button:hover,.seats button:focus-visible{background:#253c6b}
+.seats button:disabled{color:#7386ad}
+.seats button.chosen{background:#345ce5;color:white}
+.kentei #app-wave .audience pre.terminal,.kentei pre.encore-log{font:500 3.23cqw/1.02 var(--mono);letter-spacing:0;white-space:pre;background:none;padding:0;color:#edf6ff;margin:.4em 0}
+.kentei #app-wave .audience pre.terminal{height:12.35em;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.audience .terminal span{display:block;height:1.02em}
+.audience .terminal .band-12,.audience .terminal .band-9,.audience .terminal .band-6,.audience .terminal .band-3{color:#ffe076}
+.audience .terminal .band-11,.audience .terminal .band-8,.audience .terminal .band-5,.audience .terminal .band-2{color:#f788c9}
+.audience .terminal .band-10,.audience .terminal .band-7,.audience .terminal .band-4{color:#78eae5}
+.kentei pre.encore-log{font-size:clamp(.63rem,1.8vw,1.34rem);background:#0f172e;padding:1.4em;text-align:left;max-width:max-content;margin:auto;color:#83e9e5}
+.wave-tools{display:flex;align-items:center;justify-content:center;gap:1.5em;margin:1.25vh 0}
+.wave-tools button{font:inherit;background:none;border:none;padding:.25em 0;color:var(--blue);cursor:pointer}
+.wave-tools button:disabled{color:#909cae}
+.wave-tools button:hover{text-decoration:underline;text-underline-offset:.24em}
+@media(max-width:620px){
+  .forecast-choices{justify-content:flex-start}
+  .kentei .result-chat{grid-template-columns:minmax(0,1fr) 26%}
+  .weather-pick,.kentei .result-chat pre.terminal{font-size:.9rem}
+  .wave-tools{font-size:.87rem;gap:1em}
+}
+.kentei #app-weather [data-source="pick_day"] .source{line-height:1.23}
+.kentei #app-wave .script-nav.settings{gap:1em}
+.kentei .k-apps .script-nav.settings [aria-pressed="true"]{color:var(--blue)}

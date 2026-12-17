@@ -97,6 +97,8 @@ for city,unlocked,total in report['data']:
     records=[row for row in thefts if row['市区町村（発生地）']==city]
     assert total==len(records) and unlocked==sum(row['施錠関係']=='施錠せず' for row in records)
 
+    assert report['hours'][city]==[sum(r['発生時（始期）']==f'{h:02}' for r in records) for h in range(24)]
+
 # All four Week 12 examples accept terminal input. Matplotlib is optional.
 import project_demos as demos
 project_folder=ROOT/'weeks/week-12'
@@ -119,34 +121,65 @@ for key,cases in demos.INPUTS.items():
             if importlib.util.find_spec('matplotlib'):
                 assert demos.run(key,i)[2].startswith(b'\x89PNG')
 assert [demos.run('bike',i)[1]['focus'] for i in (0,1)]==['松戸市','我孫子市']
-for i in range(3):
+for i,minutes in enumerate([5,20,45]):
     state=demos.run('chat',i)[1]
-    assert len(state['done'])==i+1 and len(state['tasks'])==2-i
-assert '完了 0件　残り 0件' in example('chat',['進捗','q'])[1]
-assert 'もうない' in demos.output('chat',2) and 'まずは 動画編集' in demos.output('chat',0)
-assert '何を終えたの' in example('chat',['完了','q'])[1]
+    assert len(state['done'])==1 and len(state['tasks'])==2
+    assert state['done'][0][0]==minutes
+    assert f"完了 {minutes}分 / 残り {70-minutes}分" in demos.output('chat',i)
+assert '完了 0分 / 残り 0分' in example('chat',['進捗','q'])[1]
+assert '残りゼロ' in example('chat',['英単語 5','完了','次は？','q'])[1]
+assert 'まず課題' in example('chat',['完了','q'])[1]
+assert example('chat',['無理','休憩','q'])[0]['energy']==2
 assert report['ranking'](report['data'],'1')[0][1]=='松戸市'
 assert report['ranking'](report['data'],'2')[0][1]=='我孫子市'
-assert example('bike',['','2'])[1].startswith('1. 我孫子市  78.6%')
+assert '1. 我孫子市  78.6%' in example('bike',['','2'])[1]
+assert '流山市  7時台  30件' in demos.output('bike',2)
+with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory):
+    with patch.dict(sys.modules, {'folium':None}):
+        assert 'folium が必要' in example('bike',['4'])[1]
+    if importlib.util.find_spec('folium'):
+        example('bike',['4'])
+        page=Path('bike_map.html').read_text(encoding='utf-8')
+        assert page.count('L.circleMarker(')==10 and 'maps.gsi.go.jp/development/ichiran.html' in page
+        for city in report['hours']:assert city in page
+for key,parts in demos.PARTS.items():
+    for _,_,function in parts:
+        assert re.search(r'#.*[あ-んァ-ン一-龯]',demos.focus(key,function)),(key,function)
 
-game,_=example('wave',['0','8','q'])
-assert not any(game['row'])
+game,_=example('wave',['0','8','1','u','q'])
+assert not any(game['row']) and not game['history']
 assert game['flip'](game['row'],1)==[True,True]+5*[False]
 assert game['flip'](game['row'],7)==5*[False]+[True,True]
 assert all(demos.run('wave')[1]['row'])
 for n in range(1,8):
     assert game['flip'](game['flip'](game['row'],n),n)==game['row']
-snapshot=json.loads((ROOT/'weeks/week-07/weather-response.json').read_text())['daily']
-weather,_=example('weather',['n','bad input','18.5'])
-assert weather['days']==list(zip(snapshot['time'],snapshot['temperature_2m_max'],snapshot['precipitation_probability_max']))[1:]
+for beat in range(40):
+    frame=game['encore'](beat)
+    assert len(frame)==12 and all(len(line)==49 for line in frame)
+assert all(example('wave',['6','r','1','4','7'])[0]['row'])
+
+weather=demos.run('weather')[1]
 pick=weather['pick_day']
-assert pick(weather['days'],18)=='2026-11-12' and pick(weather['days'],20)=='2026-11-14'
-assert pick([('rain',18,40),('ok',20,39),('blank',None,0)],18)=='ok'
-assert pick([('rain',18,40),('unknown',18,None)],18)=='屋内スタジオへ'
+assert all(len(days)==7 for days in weather['samples'].values())
+assert pick(weather['days'],22,5)[0]=='2026-12-18' and pick(weather['days'],12,7)[0]=='2026-12-19'
+assert pick([('rain',18,9,40,3),('ok',20,6,39,5)],18,5)[0]=='ok'
+assert pick([('wind',18,12,0,6),('cold',2,-1,0,0)],18,5) is None
+assert '屋内プラン' in demos.output('weather',2)
+custom,log=example('weather',['1','3','自転車','abc','15.5','-2','5','q'])
+assert custom['ideal']==15.5 and custom['wind_limit']==5 and '自転車' in log
 with patch('urllib.request.urlopen',side_effect=OSError('offline')):
-    assert '第7週の保存データ' in example('weather',['y','20'])[1]
-with patch('urllib.request.urlopen',return_value=io.BytesIO(json.dumps({'daily':snapshot}).encode())):
-    assert '最新予報' in example('weather',['y','20'])[1]
+    log=example('weather',['Osaka','3','2','q'])[1]
+    assert '取得できません' in log and '那覇' in log
+snapshot=json.loads((ROOT/'weeks/week-07/weather-response.json').read_text())['daily']
+snapshot['wind_speed_10m_max']=[None,3,4,5]
+def response(data):
+    return io.BytesIO(json.dumps(data).encode())
+places=[dict(name='柏市',latitude=35.86224,longitude=139.97733)]
+with patch('urllib.request.urlopen',side_effect=[response({}),response({'results':places}),response({'daily':snapshot})]) as request:
+    result,log=example('weather',['unknown','柏市','0','','1','q'])
+    assert '候補なし' in log and '最新予報' in log
+    assert result['days'][0]==['2026-11-12',17.4,7.8,0,3]
+    assert 'latitude=35.86224' in request.call_args.args[0]
 
 # The visible trace must match the actual Python call-loop output.
 lecture=(ROOT/'weeks/week-09/lecture.html').read_text()

@@ -89,7 +89,7 @@ test('The live project walkthrough, prototype guide and student notebook use the
     const source=cell.source.trim().replaceAll('&','&amp;').replaceAll("'",'&#x27;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
     for(const html of [lecture,challenge]) assert.ok(html.includes(source));
     assert.ok(cell.metadata.example_input.length);
-    if(index<2) {
+    if(index!==2) {
       const file='charts/'+scripts[index]+'-1.png';
       assert.equal(cell.outputs[1].data['image/png'],fs.readFileSync(path.join(base,'weeks/week-12',file)).toString('base64'));
       for(const html of [lecture,challenge]) assert.ok(html.includes('src="'+file+'"'));
@@ -99,7 +99,11 @@ test('The live project walkthrough, prototype guide and student notebook use the
     }
     if(index===2) {
       const board=JSON.parse(lecture.match(/id="wave-board">([\s\S]*?)<\/script>/)[1]);
-      assert.deepEqual(board.frames,cell.outputs[0].text.trimEnd().split('\r').slice(1));
+      assert.equal(board.frames.length,40);
+      assert.equal(board.lights.length,8);
+      const ending=board.frames.at(-1).map(line=>line.trimEnd()).join('\n');
+      assert.ok(cell.outputs[0].text.includes(ending));
+      assert.ok(cell.outputs[0].text.includes('ENCORE!  3 moves'));
       assert.equal(board.states.length,128);
       let index=0;
       for(const seat of board.solution) index=board.states[index].moves[seat-1];
@@ -107,6 +111,21 @@ test('The live project walkthrough, prototype guide and student notebook use the
       assert.equal(board.states[index].text,Array(7).fill('\\o/').join(' '));
     }
   }
+});
+
+test('All saved weather and bike views are present on slide 15 and in the guide',()=>{
+  for(const html of [lecture,challenge]){
+    assert.equal((html.match(/data-city=/g)||[]).length,3);
+    assert.equal((html.match(/data-plan=/g)||[]).length,2);
+    assert.ok(html.includes('data-map="bike_map.html"'));
+    for(const [key,count] of [['weather',6],['bike',3],['chat',3]]){
+      for(let i=1;i<=count;i++){
+        const file='charts/'+key+'-'+i+'.png';
+        assert.ok(html.includes('src="'+file+'"') && fs.existsSync(path.join(base,'weeks/week-12',file)));
+      }
+    }
+  }
+  assert.equal((read('weeks/week-12/bike_map.html').match(/L\.circleMarker\(/g)||[]).length,10);
 });
 
 test('The project is open-ended and every nonblank demo line can be explained',()=>{

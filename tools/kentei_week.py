@@ -26,24 +26,40 @@ EXAMPLES = [
 ]
 
 # Each solution is executed during the build. Feedback is shown only after grading.
+PRACTICE_MINUTES = 15
 PRACTICE = [
-    ('スコア','Score','表示される数は？','Which number is printed?',
+    (1, 'スコア','Score','表示される数は？','Which number is printed?',
      'points = 5\nprint(points + 2 * 4)', ['28','13','11','20'],
      '先に 2 × 4 を計算し、5 を加えます。','Multiply 2 by 4 first, then add 5.'),
-    ('ASCII','ASCII','このコードが描くのは？','Which pattern does this draw?',
+    (1, '合言葉','Passcode','何が表示される？','What is printed?',
+     'key = "7"\nprint(key * 2)', ['14','7 7','72','77'],
+     '"7" は文字列です。2倍すると、空白を入れずに2回繰り返して 77 になります。','"7" is a string. Multiplying it by 2 repeats it twice without a space, giving 77.'),
+    (2, 'ASCII','ASCII','このコードが描くのは？','Which pattern does this draw?',
      'for i in range(1, 3):\n    print(">" * i)', ['>\n>>\n>>>','>>\n>','>\n>>','>>'],
      'range(1, 3) の i は 1 と 2。3 は含みません。','range(1, 3) gives 1 and 2. The stop value 3 is excluded.'),
-    ('関数と型','Function and type','最後に表示される数を入力してください。','Enter the number this prints.',
+    (2, '必殺技','Special move','どの技が出る？','Which move is printed?',
+     'moves = ["JUMP", "TURN", "DASH"]\nprint(moves[1])', ['TURN','JUMP','DASH','1'],
+     'リストの先頭は 0 番です。moves[0] が JUMP、moves[1] が TURN です。','List positions start at 0. JUMP is at index 0, so index 1 gives TURN.'),
+    (3, '関数と型','Function and type','最後に表示される数を入力してください。','Enter the number this prints.',
      'def double(n):\n    return n * 2\n\nprint(double(int("4")))', None,
      'int("4") で文字列が整数の 4 になります。関数は 4 × 2 を返します。','int("4") turns the string into the integer 4. The function then returns 4 × 2.'),
-    ('あと何回？','How many trips?','ループ終了後の trips はいくつ？','What is trips after the loop?',
+    (3, '残り体力','Health points','ダメージを受けた後、何が表示される？','What prints after the hit?',
+     'hp = 4\nhp -= 4\nif hp > 0:\n    print("PLAY")\nelse:\n    print("END")', ['PLAY','0','END','4'],
+     '体力は 4 − 4 で 0。0 は 0 より大きくないので、else の END が表示されます。','The hit leaves 0 HP. Zero is not greater than zero, so the else branch prints END.'),
+    (4, 'あと何回？','How many trips?','ループ終了後の trips はいくつ？','What is trips after the loop?',
      'people = 9\ntrips = 0\nwhile people > 0:\n    people -= 3\n    trips += 1\nprint(trips)', None,
      'people が 9 → 6 → 3 → 0 と減る間に trips が 3 回増えます。','people drops from 9 to 6, 3 and 0. Each of the three changes adds one trip.'),
-    ('天気データ','Weather data','各行は [最低気温, 最高気温] です。表示されるのは？',
+    (4, '花火の合計','Firework count','打ち上げる花火は全部で何発？','How many fireworks launch in total?',
+     'total = 0\nfor beat in range(1, 7):\n    if beat % 2 == 0:\n        total += 3\nprint(total)', None,
+     '2 で割った余りが 0 になるのは 2、4、6 拍目。3回とも3発ずつなので、合計9発です。','Beats 2, 4 and 6 have remainder 0 when divided by 2. Three launches of three fireworks give 9.'),
+    (5, '天気データ','Weather data','各行は [最低気温, 最高気温] です。表示されるのは？',
      'Each row is [low, high]. Which output do you get?',
      'days = [[5, 12], [7, 16], [2, 10]]\nfor day in days:\n    if day[1] >= 12:\n        print(day[0])',
      ['12\n16', '7', '5\n7\n2','5\n7'],
-     '最高気温が 12 以上なのは最初の2日。表示するのは day[0]、つまりその日の最低気温です。','The first two highs reach 12 or more. The code prints day[0], the low on each of those days.')
+     '最高気温が 12 以上なのは最初の2日。表示するのは day[0]、つまりその日の最低気温です。','The first two highs reach 12 or more. The code prints day[0], the low on each of those days.'),
+    (5, 'コンボボーナス','Combo bonus','最後に表示される合計点は？','What is the final score?',
+     'def points(n):\n    if n >= 5:\n        return n * 2\n    return n\n\ntotal = 0\nfor hits in [3, 5, 6]:\n    total += points(hits)\nprint(total)', None,
+     '5回以上のコンボだけ得点が2倍になります。関数の戻り値は 3、10、12 なので、合計は 25 です。','Only combos of five hits or more earn double points. The function returns 3, 10 and 12, which add up to 25.')
 ]
 
 def result(code):
@@ -54,11 +70,11 @@ def result(code):
 
 def quiz_data():
     rows = []
-    for ja,en,pj,pe,code,options,why_j,why_e in PRACTICE:
+    for level,ja,en,pj,pe,code,options,why_j,why_e in PRACTICE:
         answer = result(code)
         if options:
             assert options.count(answer) == 1
-        rows.append(dict(title=[ja,en], prompt=[pj,pe], code=code, options=options,
+        rows.append(dict(level=level, title=[ja,en], prompt=[pj,pe], code=code, options=options,
                          answer=answer, why=[why_j,why_e]))
     return '<script type="application/json" id="practice-data">' + json.dumps(rows, ensure_ascii=False).replace('<',r'\u003c') + '</script>'
 
@@ -104,7 +120,7 @@ def exercise(ex):
         +'<div class="reason" hidden><strong>'+'ABC'[answer]+'</strong>'+b(wj,we)+'</div></div>')
 
 def workbench():
-    return '<div class="test" data-no-copy data-test><div class="test-bar">'+clock(600)+'<div data-tabs></div></div><div data-paper></div><div data-report hidden></div></div>'
+    return '<div class="test" data-no-copy data-test><div class="test-bar">'+clock(PRACTICE_MINUTES*60)+'<div data-tabs></div></div><div data-paper></div><div data-report hidden></div></div>'
 
 def deck():
     slides=[]
@@ -162,7 +178,7 @@ def deck():
         +note('学期前半の内容が中心。検定形式の選択問題と短い記述問題。','Mostly early course material. Certification-style choices and short written answers.')
         +'<div class="concepts">print &nbsp; + − × &nbsp; str &nbsp; int &nbsp; list<br>if &nbsp; for &nbsp; while &nbsp; def</div></div></div>'
         +note('本試験はUNIPAで配布。解答を .ipynb で保存して授業内に提出。','Get the exam from UNIPA, save your answers as .ipynb and submit in class.'))
-    add('practice', '<div class="test-heading">'+label('10 MIN &nbsp; / &nbsp; '+b('練習5問・AIなし・提出不要','5 QUESTIONS · NO AI · NO SUBMISSION'))
+    add('practice', '<div class="test-heading">'+label(f'{PRACTICE_MINUTES} MIN &nbsp; / &nbsp; '+b(f'練習{len(PRACTICE)}問・AIなし・提出不要',f'{len(PRACTICE)} QUESTIONS · NO AI · NO SUBMISSION'))
         +link('practice.html','練習問題を開く','Open practice test')+'</div>'+workbench())
     add('make',label('04 &nbsp; / &nbsp; PROJECT CHALLENGE')+'<h2 class="huge">'+b('今日、<em>一つ動かす。</em>','Today, <em>make one thing work.</em>')+'</h2>'
         +note('「＿＿な人が、＿＿を入力すると、＿＿がわかる。」','“When someone who needs ___ enters ___, they get ___.”')
@@ -183,8 +199,8 @@ def deck():
 
 SCHEDULE = [
     ('13:10–13:25','Python検定を知る。例題を3問解く。','Explore Python exams and work through three examples.'),
-    ('13:25–13:45','先週の作品をペアで紹介。図鑑・チャット・花火を試し、最終作品の要件と期末試験を確認。','Share last week’s work. Try three interactive projects and review project and exam expectations.'),
-    ('13:45–13:55','10分の練習問題。個人で、生成AIなし。','Take a ten-minute practice test individually without AI.'),
+    ('13:25–13:40','先週の作品をペアで紹介。図鑑・チャット・花火を試し、最終作品の要件と期末試験を確認。','Share last week’s work. Try three interactive projects and review project and exam expectations.'),
+    ('13:40–13:55','15分で10問。個人で、生成AIなし。','Answer 10 practice questions in 15 minutes. Work alone without AI.'),
     ('13:55–14:00','自己採点して、間違えた理由を確認。','Check your answers and review mistakes.'),
     ('14:00–14:30','最終作品の試作。機能を一つ動かす。','Build one feature of your own final project.'),
     ('14:30–14:40','ペアで試し、改善点を一つ決める。','Swap with a classmate and choose one improvement.'),
@@ -206,8 +222,8 @@ course_date: 2026-12-17
 course_time: 13:10–14:50
 overview: Try certification-style Python questions, grade your answers and build the first working feature of your project.
 overview_ja: 検定形式の問題を体験し、自己採点。最終プロジェクトの制作を始め、機能を一つ動かす。
-notebook_title: 10-minute practice test
-notebook_title_ja: 10分の練習問題
+notebook_title: 15-minute practice test
+notebook_title_ja: 15分の練習問題
 challenge_title: Project challenge
 challenge_title_ja: 最終作品チャレンジ
 homework_title: Submit your prototype
@@ -219,8 +235,8 @@ homework_due: 2027-01-07T13:10:00+09:00
     for col,head in [(2,'EN: | Time | In class |'),(1,'JP: | 時間 | 今日の流れ |')]:
         text+=head+'\n| --- | --- |\n'+''.join(f'| {r[0]} | {r[col]} |\n' for r in SCHEDULE)
     return text+'''## In-Class Notebook
-EN: [Start the 10-minute practice test](weeks/week-12/practice.html) · Five questions, one per level. Work alone without AI. Select Grade for your score, answers and explanations. No submission.
-JP: [10分の練習問題を開く](weeks/week-12/practice.html)　各レベル1問、全5問。生成AIを使わず一人で解こう。「採点する」で点数と解説を確認。提出不要。
+EN: [Start the 15-minute practice test](weeks/week-12/practice.html) · 10 questions, two per level. Work alone without AI. Select Grade for your score, answers and explanations. No submission.
+JP: [15分の練習問題を開く](weeks/week-12/practice.html)　各レベル2問、全10問。生成AIを使わず一人で解こう。「採点する」で点数と解説を確認。提出不要。
 ## In-Class Challenge
 EN: Build one feature for someone who could use it. Try two inputs, let a classmate use it, then choose one change.
 JP: 使う人を決め、最終作品の機能を一つ動かす。入力を変えて2回試し、隣の人に使ってもらって改善点を一つ決めよう。
@@ -265,7 +281,7 @@ def build(root,c):
             head+='<link rel="stylesheet" href="../../assets/slide-annotations.css"><script src="../../assets/slide-annotations.js" defer></script><script src="../../assets/slide-swipe.js" defer></script>'
         head+=f'<link rel="stylesheet" href="kentei.css?v={VERSION}">'
         if quiz:
-            head+=f'<link rel="stylesheet" href="quiz.css?v={VERSION}"><script src="quiz.js?v={VERSION}" defer></script>'
+            head+=f'<link rel="stylesheet" href="quiz.css?v={VERSION}-10q"><script src="quiz.js?v={VERSION}-10q" defer></script>'
         if deck:
             head+=f'<link rel="stylesheet" href="projects.css?v={VERSION}"><script src="kentei.js?v={VERSION}" defer></script><script src="projects.js?v={VERSION}" defer></script>'
         cls='lecture-page course-deck' if deck else 'work-page'
@@ -275,8 +291,8 @@ def build(root,c):
     slides='''<main><div id="slides-view" class="view"><nav class="slide-controls" aria-label="Slide navigation"><div class="slide-nav-group"><button id="previous-slide" type="button">←</button><span id="slide-count" aria-live="polite"></span><button id="next-slide" type="button">→</button></div><button id="slide-fullscreen" type="button" class="slide-fullscreen" aria-pressed="false">⛶</button></nav><div class="slide-stage">'''+sections+'</div></div></main><script type="application/json" id="lesson-data">{}</script>'
     c.write(dest/'lecture.html',page(TITLE[1],slides,True,True))
     c.write(dest/'challenge.html',page('Prototype','<main id="course-page" class="guide" hidden>'+challenge()+'</main>'))
-    intro=label('WEEK 12 &nbsp; / &nbsp; PYTHON')+'<h1>'+b('10分の練習問題','Ten-minute practice')+'</h1>'
-    intro+=note('全5問。個人で、生成AIなし。最後に採点して答えと解説を確認。提出不要。','Five questions. Work alone without AI. Grade at the end for answers and explanations. No submission.')
+    intro=label('WEEK 12 &nbsp; / &nbsp; PYTHON')+'<h1>'+b('15分の練習問題','15-minute practice')+'</h1>'
+    intro+=note('全10問。個人で、生成AIなし。最後に採点して答えと解説を確認。提出不要。','10 questions. Work alone without AI. Grade at the end for answers and explanations. No submission.')
     c.write(dest/'practice.html',page('Practice','<main id="course-page" class="practice" hidden>'+intro+workbench()+'</main>',quiz=True))
     c.write(root/'content/weeks/12-review.md',agenda())
     cells=[c.mdcell('# Python · Week 12\n\nまず出力を予想してから実行。 / Predict, then run.')]

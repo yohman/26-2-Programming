@@ -11,8 +11,8 @@ course_date: 2026-12-17
 course_time: 13:10–14:50
 overview: Try certification-style Python questions, grade your answers and build the first working feature of your project.
 overview_ja: 検定形式の問題を体験し、自己採点。最終プロジェクトの制作を始め、機能を一つ動かす。
-notebook_title: 10-minute practice test
-notebook_title_ja: 10分の練習問題
+notebook_title: 15-minute practice test
+notebook_title_ja: 15分の練習問題
 challenge_title: Project challenge
 challenge_title_ja: 最終作品チャレンジ
 homework_title: Submit your prototype
@@ -23,8 +23,8 @@ homework_due: 2027-01-07T13:10:00+09:00
 EN: | Time | In class |
 | --- | --- |
 | 13:10–13:25 | Explore Python exams and work through three examples. |
-| 13:25–13:45 | Share last week’s work. Try three interactive projects and review project and exam expectations. |
-| 13:45–13:55 | Take a ten-minute practice test individually without AI. |
+| 13:25–13:40 | Share last week’s work. Try three interactive projects and review project and exam expectations. |
+| 13:40–13:55 | Answer 10 practice questions in 15 minutes. Work alone without AI. |
 | 13:55–14:00 | Check your answers and review mistakes. |
 | 14:00–14:30 | Build one feature of your own final project. |
 | 14:30–14:40 | Swap with a classmate and choose one improvement. |
@@ -32,15 +32,15 @@ EN: | Time | In class |
 JP: | 時間 | 今日の流れ |
 | --- | --- |
 | 13:10–13:25 | Python検定を知る。例題を3問解く。 |
-| 13:25–13:45 | 先週の作品をペアで紹介。図鑑・チャット・花火を試し、最終作品の要件と期末試験を確認。 |
-| 13:45–13:55 | 10分の練習問題。個人で、生成AIなし。 |
+| 13:25–13:40 | 先週の作品をペアで紹介。図鑑・チャット・花火を試し、最終作品の要件と期末試験を確認。 |
+| 13:40–13:55 | 15分で10問。個人で、生成AIなし。 |
 | 13:55–14:00 | 自己採点して、間違えた理由を確認。 |
 | 14:00–14:30 | 最終作品の試作。機能を一つ動かす。 |
 | 14:30–14:40 | ペアで試し、改善点を一つ決める。 |
 | 14:40–14:50 | 修正し、試作版の提出方法を確認。 |
 ## In-Class Notebook
-EN: [Start the 10-minute practice test](weeks/week-12/practice.html) · Five questions, one per level. Work alone without AI. Select Grade for your score, answers and explanations. No submission.
-JP: [10分の練習問題を開く](weeks/week-12/practice.html)　各レベル1問、全5問。生成AIを使わず一人で解こう。「採点する」で点数と解説を確認。提出不要。
+EN: [Start the 15-minute practice test](weeks/week-12/practice.html) · 10 questions, two per level. Work alone without AI. Select Grade for your score, answers and explanations. No submission.
+JP: [15分の練習問題を開く](weeks/week-12/practice.html)　各レベル2問、全10問。生成AIを使わず一人で解こう。「採点する」で点数と解説を確認。提出不要。
 ## In-Class Challenge
 EN: Build one feature for someone who could use it. Try two inputs, let a classmate use it, then choose one change.
 JP: 使う人を決め、最終作品の機能を一つ動かす。入力を変えて2回試し、隣の人に使ってもらって改善点を一つ決めよう。

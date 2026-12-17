@@ -40,7 +40,7 @@
  [data-paper]{grid-template-columns:1fr;gap:1.2em}
  .q-result{grid-template-columns:1fr 1fr;gap:.5rem}
  .q-result p{grid-column:1/-1}
- .test [data-tabs]{gap:.42em}
+ .test [data-tabs]{display:grid;grid-template-columns:repeat(5,1fr);gap:.35em;width:100%}
  .test .q-actions button{padding:.55em 1em}
  .q-choices label{gap:.8em}
  .test-heading a{font-size:.9rem}

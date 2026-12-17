@@ -1,4 +1,4 @@
-// The same five questions and controls appear in the deck and on the activity page.
+// The same questions and controls appear in the deck and on the activity page.
 (() => {
   const root = document.querySelector('[data-test]');
   if (!root) return;
@@ -66,12 +66,14 @@
     paper.hidden=false;paper.replaceChildren();progress();
     const q=questions[i];
     const area=el(paper,'div',undefined,'q-area');
-    el(area,'small','LEVEL '+(i+1)+'  /  '+text(...q.title),'folio');
+    el(area,'small','LEVEL '+q.level+'  /  '+text(...q.title),'folio');
     el(area,'h2',text(...q.prompt));
     const pre=el(area,'pre',undefined,'source');
     const code=el(pre,'code',q.code);
     window.highlightCoursePython?.(code);
     const side=el(paper,'div',undefined,'q-side');
+    const last=i===questions.length-1;
+    const advance=last?grade:()=>show(i+1);
     if(q.options){
       const group=el(side,'fieldset',undefined,'q-choices');
       el(group,'legend',text('答えを一つ選ぶ','Select one answer'),'sr');
@@ -89,12 +91,11 @@
       field.type='text';field.inputMode='numeric';field.autocomplete='off';field.maxLength=16;
       field.value=responses[i];
       field.oninput=()=>{responses[i]=field.value;progress();};
-      field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing) show(i+1);};
+      field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing) advance();};
     }
     const actions=el(side,'div',undefined,'q-actions');
     if(i) button(actions,text('戻る','Back'),()=>show(i-1));
-    const last=i===questions.length-1;
-    button(actions,last?text('採点する','Grade'):text('次へ','Next'),last?grade:()=>show(i+1),'primary');
+    button(actions,last?text('採点する','Grade'):text('次へ','Next'),advance,'primary');
   }
   function grade(){
     timers[0].pause();
@@ -121,7 +122,7 @@
     });
     heading.focus({preventScroll:true});
   }
-  questions.forEach((_,i)=>button(tabs,'0'+(i+1),()=>show(i)));
+  questions.forEach((_,i)=>button(tabs,String(i+1).padStart(2,'0'),()=>show(i)));
   show(0);
   new MutationObserver(()=>{
     timers.forEach(t=>t.refresh());

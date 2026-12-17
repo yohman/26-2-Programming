@@ -16,15 +16,19 @@ test('Week 12 uses one practice paper in the activity and lecture, separate from
     assert.doesNotMatch(html,/python-final|answer-key|\/admin\/|week-14\/exam/);
   }
   assert.deepEqual(questions(lecture), questions(practice));
-  assert.deepEqual(questions(practice).map(q=>q.answer),['13','>\n>>','8','3','5\n7']);
+  assert.deepEqual(questions(practice).map(q=>q.answer),['13','77','>\n>>','TURN','8','END','3','9','5\n7','25']);
+  assert.deepEqual(questions(practice).map(q=>q.level),[1,1,2,2,3,3,4,4,5,5]);
   for(const item of questions(practice)){
     assert.ok(item.why.every(Boolean));
     if(item.options) assert.equal(item.options.filter(x=>x===item.answer).length,1);
   }
   for(const html of [practice,lecture]){
-    assert.ok(html.includes('data-seconds="600"'));
+    assert.match(html,/data-test><div class="test-bar"><div class="timer" data-seconds="900"><time>15:00<\/time>/);
     assert.ok(html.includes('src="quiz.js?'));
   }
+  assert.match(agenda,/13:40–13:55 \| 15分で10問/);
+  assert.match(agenda,/各レベル2問、全10問/);
+  assert.match(lecture,/練習10問・AIなし・提出不要/);
   assert.match(agenda, /## In-Class Notebook[^#]+week-12\/practice.html/);
   assert.match(lecture, /href="practice.html"/);
 });

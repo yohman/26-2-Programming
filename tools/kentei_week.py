@@ -137,6 +137,13 @@ STUDIO = [
 EXPLAIN = ('自分のコードは、どの行を聞かれても、何をしているか、なぜ必要かを自分の言葉で説明できるようにしよう。','Be ready to explain what any line of your code does and why you need it.')
 
 
+PROTOTYPE = [
+    ('01','自分なりの工夫を加えた機能が1つ動けばOK。','Get one feature working that shows your own idea.'),
+    ('02','.py または .ipynb と実行に必要なファイル。複数ならZIPで。','Include a .py or .ipynb and any files it needs. Zip multiple files.'),
+    ('03','ねらいと工夫・実行方法・次に改善したい点をコメントかMarkdownに。','In comments or Markdown, describe your idea, what you added, how to run it and one next step.')
+]
+PEER = ('次回はペアで作品を試します。どの行も自分の言葉で説明できるように。','Next class, a partner will try your work. Be ready to explain any line.')
+
 def deck():
     slides=[]
     def add(key,body):
@@ -199,9 +206,9 @@ def deck():
     add('pair',label('PAIR TEST &nbsp; / &nbsp; 10 MIN')+title('相手に1行、選んでもらおう。','Let your partner pick a line.')
         +'<div class="quote">'+b('「ここを変えると？」','“What if we change this?”')+'</div>'
         +note('作品を見せて、その行の役割を説明。予想してから変更し、実行して確かめよう。5分で交代。','Demo your work and explain the line. Predict the effect of an edit, then try it. Swap after five minutes.')+clock(600))
-    add('submit',label('NEXT CLASS &nbsp; / &nbsp; JAN 7 · 13:10 JST')+title('試作版をUNIPAへ。','Submit your prototype to UNIPA.')
-        +note('1つの機能が動く .ipynb または .py と、必要なファイル。複数なら ZIP で。','Include one working feature in .ipynb or .py and any files it needs. Zip multiple files.')
-        +note('作品のねらい・実行方法・次に直す点を短く添えよう。どの行も説明できるように。','Include your idea, how to run it and one next step. Be ready to explain any line.')
+    add('submit',label(b('1月7日（木）13:10　授業開始まで','NEXT CLASS &nbsp; / &nbsp; JAN 7 · 13:10 JST'))+title('試作版をUNIPAへ。','Submit your prototype to UNIPA.')
+        +rows(PROTOTYPE)
+        +note(*PEER)
         +'<div class="end-links">'+link('challenge.html#prototype','試作版のチェック','Prototype checklist')+link(PROJECT,'1月13日の完成版の要項','January 13 final requirements')+'</div>')
     return slides
 
@@ -236,8 +243,8 @@ notebook_title: 15-minute practice test
 notebook_title_ja: 15分の練習問題
 challenge_title: Project challenge
 challenge_title_ja: 最終作品チャレンジ
-homework_title: Submit your prototype
-homework_title_ja: 試作版の提出
+homework_title: Final project prototype
+homework_title_ja: 最終プロジェクト（試作版）
 homework_due: 2027-01-07T13:10:00+09:00
 ---
 ## Student Work
@@ -254,8 +261,18 @@ JP: [15分の練習問題を開く](weeks/week-12/practice.html)　各レベル2
 EN: Choose any topic or format. Extend a class technique with an idea of your own. Get one part working in Python. Use variables, if, a loop and your own function in the finished project. Be ready to explain any line to a classmate.
 JP: テーマも形式も自由。授業で学んだことに自分の工夫を加え、機能を一つ動かそう。完成版には変数・if・繰り返し・自作関数を使う。どの行も自分の言葉で説明できるようにしよう。
 ## Take-Home Assignment
-EN: Submit a working prototype to UNIPA by the start of the next class. Include a .py or .ipynb, required files and a note about your idea, how to run it and what you plan to improve. Be ready to explain every part of your code. The finished project is due January 13 at 23:59 JST.
-JP: 次回の授業開始までに試作版をUNIPAへ。機能が一つ動く .py または .ipynb と必要なファイルに、作品のねらい・実行方法・次に直す点を短く添える。どの行も説明できるようにする。完成版は1月13日23:59まで。
+EN: Choose any topic. Build on a Python skill from class and get **one feature of your own** working.
+
+- **Upload to UNIPA** — Your .py or .ipynb and any files it needs. Use one ZIP for multiple files.
+- **Add a short note** — Describe the idea and your contribution, how to run it and one improvement you plan to make. Use comments or Markdown.
+
+Next class, a partner will try your prototype. Be ready to explain any line of code.
+JP: テーマは自由です。授業で学んだPythonに自分なりの工夫を加え、**機能を1つ**動かしましょう。
+
+- **UNIPAに提出**　.py または .ipynb と実行に必要なファイル。複数ある場合はZIPにまとめてください。
+- **コメントまたはMarkdownに記入**　作品のねらいと工夫した点、実行方法、次に改善したい点を短く書いてください。
+
+次回はペアで作品を試します。コードのどの行も自分の言葉で説明できるようにしておきましょう。
 ## Resources
 - [Week 12 Lecture — Python exams and your final project](weeks/week-12/lecture.html) {lecture}
 - [制作の手順と .py 実行例 / Build guide and .py examples](weeks/week-12/challenge.html) {challenge}
@@ -277,9 +294,10 @@ def challenge():
         +'<div class="end-links">'+link('../../viewer.html?file=weeks%2Fweek-12%2Fchallenge-starter.ipynb','任意のひな形を開く','Optional project notebook')+'</div>'
         +title('ペアで10分','Ten minutes in pairs')
         +note('作品を見せ、相手にコードを1行選んでもらう。その行の役割を説明し、変えたらどうなるかを予想して試そう。5分で交代。','Show your work. Let your partner choose a line. Explain it, predict the effect of a change and try it. Swap after five minutes.')
-        +'<section id="prototype">'+label('UNIPA &nbsp; / &nbsp; 01.07 &nbsp; 13:10 JST')+title('次回の授業開始までに試作版を提出','Submit your prototype by the next class')
-        +note('試作版は一部が動けばOKです。実行できる .ipynb または .py と必要なファイルをUNIPAへ。複数の場合はZIPにまとめよう。','One working part is enough for the prototype. Upload a .py or .ipynb and any required files to UNIPA. Zip multiple files.')
-        +note('作品のねらい・実行方法・次に直す点を、Markdownやコメントなどで短く説明。','Briefly describe your idea, how to run it and what to improve next in Markdown or comments.')+'</section>'
+        +'<section id="prototype">'+label('UNIPA &nbsp; / &nbsp; '+b('1月7日（木）13:10　授業開始まで','JAN 7 · THU · 13:10 JST'))+title('最終プロジェクト（試作版）','Final project prototype')
+        +rows(PROTOTYPE)
+        +note('記入例　ダンス動画の撮影日を気温と降水確率から提案します。weather.py を実行し、n を選んで 18 と入力してください。次は風の強さも考慮したいです。','Sample note — My app suggests a day to film a dance video using temperature and rain chances. Run weather.py, type n, then enter 18. Next I want to consider wind speed.')
+        +note(*PEER)+'</section>'
         +title('完成版は1月13日 23:59','Finished project · January 13, 23:59 JST')
         +note('入力や設定を2通り試す。全体を説明できるようにし、うち2か所の説明を文章で残そう。提出物と配点は要項で確認。','Test two inputs or settings. Be ready to explain the whole program. Document two examples in writing. See the guide for the full submission checklist.')
         +link(PROJECT,'完成版の要件・配点','Final requirements and rubric')
@@ -326,8 +344,8 @@ def build(root,c):
         cells.append(cell)
     c.notebook(dest/'practice.ipynb',cells)
     c.notebook(dest/'challenge-starter.ipynb',[
-        c.mdcell('# 作品名 / Project title\n\n授業で学んだことと、自分で加える工夫 / What I learned in class and what I want to add'),
+        c.mdcell('# 作品名 / Project title\n\n作品のねらいと工夫した点 / My idea and what I added'),
         c.codecell('# まず機能を一つ動かす / Make one feature work\n'),
         c.mdcell('## 試す / Test\n\n1行変えるとどうなる？ 予想してから実行。 / Change one line. Predict, then run.'),
         c.codecell('# 2回目 / Second run\n'),
-        c.mdcell('## 試作版 / Prototype\n\nどの行も、自分の言葉で説明できる？ / Can you explain every line?\n\n実行方法 / How to run\n\n次に直す点 / What to improve')])
+        c.mdcell('## 試作版 / Prototype\n\nどの行も、自分の言葉で説明できる？ / Can you explain every line?\n\n実行方法 / How to run\n\n次に改善したい点 / What I plan to improve')])

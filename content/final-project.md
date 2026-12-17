@@ -19,7 +19,7 @@ EN: Start building in Week 12. Submit both versions through **UNIPA**. All times
 | Date | What to do |
 | --- | --- |
 | Dec 17 · Week 12 | Choose your idea. Get one part working and explain a line a classmate picks. |
-| Jan 7 · 13:10 · Week 13 | **Submit your prototype by the start of class.** Upload a working .py or .ipynb and required files. Briefly explain your idea, how to run it and one planned improvement. |
+| Jan 7 · 13:10 · Week 13 | **Submit your prototype by the start of class.** Show one working feature. Upload your .py or .ipynb and any required files. Zip multiple files together. In comments or Markdown, describe your idea, what you added, how to run it and one next step. |
 | Jan 7 · In class | Let a classmate test it and fix one issue. |
 | Jan 13 · 23:59 | **Submit the finished project** with the evidence below. The final project is worth 20%. |
 
@@ -30,7 +30,7 @@ JP: Week 12に制作を始めます。**試作版と完成版をUNIPAに提出**
 | 日時 | 取り組むこと |
 | --- | --- |
 | 12月17日 · Week 12 | 自由にテーマを決めて、一部を動かす。相手が選んだ行を説明する。 |
-| 1月7日 13:10 · Week 13 | **授業開始までに試作版を提出**。機能が一つ動く .py または .ipynb と必要なファイルに、作品のねらい・実行方法・次に直す点を短く添える。 |
+| 1月7日 13:10 · Week 13 | **授業開始までに試作版を提出**。機能が1つ動く .py または .ipynb と実行に必要なファイルを提出。複数ならZIPにまとめる。ねらいと工夫・実行方法・次に改善したい点をコメントかMarkdownに書く。 |
 | 1月7日 · 授業中 | クラスメイトに試してもらい、一か所改善する。 |
 | 1月13日 23:59 | 下記の提出物をそろえて**完成版を提出**。最終作品は成績の20%。 |
 

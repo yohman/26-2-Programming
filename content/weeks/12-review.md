@@ -15,8 +15,8 @@ notebook_title: 15-minute practice test
 notebook_title_ja: 15分の練習問題
 challenge_title: Project challenge
 challenge_title_ja: 最終作品チャレンジ
-homework_title: Submit your prototype
-homework_title_ja: 試作版の提出
+homework_title: Final project prototype
+homework_title_ja: 最終プロジェクト（試作版）
 homework_due: 2027-01-07T13:10:00+09:00
 ---
 ## Student Work
@@ -52,8 +52,18 @@ JP: [15分の練習問題を開く](weeks/week-12/practice.html)　各レベル2
 EN: Choose any topic or format. Extend a class technique with an idea of your own. Get one part working in Python. Use variables, if, a loop and your own function in the finished project. Be ready to explain any line to a classmate.
 JP: テーマも形式も自由。授業で学んだことに自分の工夫を加え、機能を一つ動かそう。完成版には変数・if・繰り返し・自作関数を使う。どの行も自分の言葉で説明できるようにしよう。
 ## Take-Home Assignment
-EN: Submit a working prototype to UNIPA by the start of the next class. Include a .py or .ipynb, required files and a note about your idea, how to run it and what you plan to improve. Be ready to explain every part of your code. The finished project is due January 13 at 23:59 JST.
-JP: 次回の授業開始までに試作版をUNIPAへ。機能が一つ動く .py または .ipynb と必要なファイルに、作品のねらい・実行方法・次に直す点を短く添える。どの行も説明できるようにする。完成版は1月13日23:59まで。
+EN: Choose any topic. Build on a Python skill from class and get **one feature of your own** working.
+
+- **Upload to UNIPA** — Your .py or .ipynb and any files it needs. Use one ZIP for multiple files.
+- **Add a short note** — Describe the idea and your contribution, how to run it and one improvement you plan to make. Use comments or Markdown.
+
+Next class, a partner will try your prototype. Be ready to explain any line of code.
+JP: テーマは自由です。授業で学んだPythonに自分なりの工夫を加え、**機能を1つ**動かしましょう。
+
+- **UNIPAに提出**　.py または .ipynb と実行に必要なファイル。複数ある場合はZIPにまとめてください。
+- **コメントまたはMarkdownに記入**　作品のねらいと工夫した点、実行方法、次に改善したい点を短く書いてください。
+
+次回はペアで作品を試します。コードのどの行も自分の言葉で説明できるようにしておきましょう。
 ## Resources
 - [Week 12 Lecture — Python exams and your final project](weeks/week-12/lecture.html) {lecture}
 - [制作の手順と .py 実行例 / Build guide and .py examples](weeks/week-12/challenge.html) {challenge}

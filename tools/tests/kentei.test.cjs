@@ -107,3 +107,16 @@ test('The project is open-ended and every nonblank demo line can be explained',(
   assert.match(read('content/final-project.md'),/every part of your code/);
   assert.match(agenda,/どの行も/);
 });
+
+test('Prototype instructions agree across the agenda, challenge and closing slide',()=>{
+  const prototype=challenge.split('id="prototype"')[1].split('</section>')[0];
+  const close=lecture.split('data-ink-id="w12-submit"')[1].split('</section>')[0];
+  const homework=agenda.split('## Take-Home Assignment')[1].split('## Resources')[0];
+  for(const part of [prototype,close,homework]){
+    for(const item of ['.py','.ipynb','ZIP','Markdown','実行方法','工夫','改善','どの行も','ペア']){
+      assert.ok(part.includes(item),item);
+    }
+  }
+  for(const part of [prototype,close])assert.match(part,/1月7日（木）13:10/);
+  assert.ok(prototype.includes('weather.py'));
+});

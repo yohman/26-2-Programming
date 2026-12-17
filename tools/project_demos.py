@@ -1,123 +1,131 @@
-"""Original Week 12 project demos. No student files are needed at runtime."""
+"""Week 12. The slides and notebook use the same scripts students download."""
+from functools import lru_cache
 from html import escape
 import json
+from pathlib import Path
+import re
+import subprocess
+import sys
 
-FORM = '''def form(sleep, tasks):
-    hp = sleep - tasks
-    if hp <= 0:
-        return "GHOST"
-    if hp < 4:
-        return "BROCCOLI"
-    return "LEGEND"
+FOLDER = Path(__file__).resolve().parents[1] / 'weeks/week-12'
+# The last example is the separate line-by-line walkthrough.
+EXAMPLES = {
+    'chat': ('締切前の相棒', 'Deadline buddy', '04 · 06 · 09',
+             '単語で返事を変える。while で会話を続け、q で終了。',
+             'Match a keyword. Keep chatting with while. Type q to quit.',
+             '「誰か提出した？」はどちらの条件に入る？ if の順番を逆にしてみよう。',
+             'Try 誰か提出した？. What happens if you swap the two conditions?'),
+    'bike': ('盗まれた自転車、何％が無施錠？', 'What share of stolen bikes were unlocked?', '05 · 08 · 09',
+             '第8週の bike.csv から3市を集計。# は5ポイント、! は70%以上。',
+             'Three cities from Week 8’s bike.csv. Each # marks five percentage points. ! means 70% or more.',
+             '盗難に遭った自転車のうち、無施錠だった割合を比べる。基準を75%にすると、どの市に ! が残る？',
+             'Compare unlocked bikes as a share of reported thefts. Raise the cutoff to 75%. Which city keeps its !?'),
+    'wave': ('ライブ会場でウェーブ', 'A concert crowd wave', '05 · 09 · 10',
+             r'関数で1コマを作る。\r で同じ行に戻り、0.2秒ごとに描き直す。',
+             r'A function builds each frame. \r returns to the start of the line every 0.2 seconds.',
+             'sleep(0.2) を sleep(0.1) にすると？ 最後の全員のポーズも変えてみよう。',
+             'Try sleep(0.1). Can you give the whole crowd a different final pose?'),
+    'life': ('限界学生図鑑', 'Campus creatures', '04 · 05 · 09',
+             'リストの睡眠時間を一つずつ関数に渡し、残りの課題数でキャラを決める。',
+             'Loop over sleep hours. Use a function to pick a character based on unfinished work.',
+             '課題を3個から5個にすると、どのキャラが変わる？',
+             'Change three assignments to five. Which characters change?')
+}
+FILES = [key+'.py' for key in EXAMPLES]
+INPUTS = ['誰か出して！','提出した？','眠い','q']
 
-for sleep in [2, 5, 8]:
-    print(form(sleep, 3))'''
 
-CHAT = '''def reply(message):
-    if "誰か" in message:
-        return "誰かって、誰？"
-    if "PDF" in message:
-        return "まかせて。PDFにしたよ！"
-    return "それな。"
+def source(key):
+    return (FOLDER / (key+'.py')).read_text(encoding='utf-8').rstrip()
 
-for msg in ["誰か出して", "PDFお願い", "眠い"]:
-    print(reply(msg))'''
 
-BEATS = '''def fireworks(beat):
-    colors = []
-    if beat % 2 == 1:
-        colors.append("BLUE")
-    if beat in [3, 7]:
-        colors.append("PINK")
-    if beat in [4, 8]:
-        colors.append("GOLD")
-    return colors
+FORM = source('life')
 
-for beat in range(1, 9):
-    print(beat, fireworks(beat))'''
 
-EXAMPLES = [
-    ('限界学生図鑑', 'Campus creatures', FORM,
-     '課題を3個から5個にすると、どのキャラが変わる？',
-     'Change the number of assignments from 3 to 5. Which characters change?'),
-    ('提出まであと5分', 'Five minutes to submit', CHAT,
-     'メッセージで変わる返信を作ろう。「PDF」と「誰か」を両方入れると？',
-     'Write a branching reply. If the message contains both keywords, which reply wins?'),
-    ('柏ビート花火', 'Kashiwa beat fireworks', BEATS,
-     '8拍の打ち上げ表を作ろう。最後の1拍だけ3色同時にするには？',
-     'Plan eight beats. How could you fire all three colors on the final beat?')
-]
+@lru_cache(None)
+def output(key):
+    """Capture Python stdout, including carriage returns for the terminal replay."""
+    messages = INPUTS if key == 'chat' else []
+    raw = subprocess.run([sys.executable,'-X','utf8',str(FOLDER / (key+'.py'))],
+                         input=''.join(m+'\n' for m in messages).encode(),
+                         capture_output=True, check=True, timeout=10).stdout
+    text = raw.decode().replace('\r\n','\n')
+    if messages:
+        # Piped stdin doesn't echo typed lines. Include them as a terminal would.
+        prompt='自分 > '
+        parts=text.split(prompt)
+        assert len(parts)==len(messages)+1
+        text=''.join(prompt+m+'\n'+reply for m,reply in zip(messages,parts[1:]))
+    return text
 
-# One source of truth for the printed forms, generated reveal and notebook.
-def trace_data(result):
-    runs=[]
-    for tasks in [3, 5]:
-        code=FORM.replace('form(sleep, 3)',f'form(sleep, {tasks})')
-        runs.append(dict(tasks=tasks,code=code,forms=result(code).splitlines()))
-    return json.dumps(runs).replace('<',r'\u003c')
+
+def frames():
+    return output('wave').rstrip('\n').split('\r')[1:]
 
 
 def b(ja, en):
     return f'<span class="ja">{ja}</span><span class="en">{en}</span>'
 
 
-def gallery(week):
-    return f'<a href="../../gallery.html?week={week}" target="_blank" rel="noopener">Week {week} {b("作品集","gallery")}</a>'
+def download(key):
+    return f'<a href="{key}.py" download="{key}.py">{key}.py {b("を保存","· Download")}</a>'
 
 
-def apps():
-    items=[('life','限界学生図鑑','Campus creatures'),('chat','提出まであと5分','Deadline chat'),('beats','柏ビート花火','Kashiwa beats')]
-    switches=''.join(f'<button data-pick="{key}" aria-pressed="{str(i==1).lower()}" aria-controls="app-{key}"><small>0{i}</small>{b(j,e)}</button>' for i,(key,j,e) in enumerate(items,1))
-    return f'''<div class="showcase-tabs">{switches}</div>
-<div class="lab-panel" id="app-life" data-form="BROCCOLI">
-  <div class="lab-copy">
-    <div class="micro">01 &nbsp; / &nbsp; CAMPUS DEX</div>
-    <h2>{b('今日の君、<br>何に進化した？','What did you<br>evolve into?')}</h2>
-    <label for="hours">{b('昨日の睡眠','Sleep last night')}<output id="hours-val">5 h</output><input type="range" id="hours" min="0" max="10" value="5"></label>
-    <label for="work">{b('残っている課題','Assignments left')}<output id="work-val">3</output><input type="range" id="work" min="0" max="8" value="3"></label>
-    <button id="shuffle-life" class="under">{b('明日の自分を引く','Roll tomorrow’s stats')} ↻</button>
-  </div>
-  <div class="dex" aria-live="polite"><div class="dex-visual"><div class="orbit"></div>
-    <div id="creature"></div><i>✦</i><i>✦</i><i>✧</i></div>
-    <small class="micro" id="dex-number"></small><h3 id="form-title"></h3><p id="move"></p></div>
-</div>
-<div class="lab-panel" id="app-chat" hidden>
-  <div class="lab-copy">
-    <div class="micro">02 &nbsp; / &nbsp; {b('グループ課題','GROUP PROJECT')}</div>
-    <h2>{b('既読３。<br>誰も出してない。','Three read it.<br>Nobody submitted.')}</h2>
-    <p>{b('23:59 締切。あなたの一言で結末が変わる。','Due at 23:59. Your message changes the ending.')}</p>
-    <button id="rewind" class="under">↺ &nbsp;{b('23:54 に戻る','Back to 23:54')}</button>
-  </div>
-  <div class="chat-room">
-    <div class="thread-head"><b>{b('絶対に単位を取る会 (4)','Team Please Pass (4)')}</b><time id="chat-clock">23:54</time></div>
-    <div id="thread" aria-live="polite"></div><div id="replies"></div>
-  </div>
-</div>
-<div class="lab-panel" id="app-beats" hidden>
-  <div class="night"><canvas id="sky" role="img" aria-label="Kashiwa fireworks"></canvas>
-  <div class="night-title"><div class="micro">03 &nbsp; / &nbsp; KASHIWA</div><h2>{b('柏ビート花火','Beat fireworks')}</h2></div></div>
-  <div class="sequencer">
-    <div class="seq-controls"><button id="play-beats" aria-pressed="false"></button><button id="sound" aria-pressed="false"></button>
-    <label for="bpm"><output id="speed-val">112 BPM</output><input type="range" min="72" max="176" step="4" value="112" id="bpm"></label></div>
-    <div id="pads"></div>
-    <div class="seq-line"><span>{b('マスで光と音を編集。左から8拍。','Tap the grid to score eight beats of light and sound.')}</span>
-    <button id="restore-beats" class="under">{b('初期パターン','Restore pattern')}</button></div>
-  </div>
-</div>
-<div class="inspired"><span>{b("参考例・テーマは自由","Inspiration only · your topic is open")}</span><span id="inspiration"></span>
-{gallery(4)}{gallery(10)}</div>'''
+def commands(key):
+    return f'<div class="run-lines"><span>Mac</span><code>python3 {key}.py</code><span>Windows</span><code>py {key}.py</code></div>'
+
+
+def console(key, slide=False):
+    if key=='wave':
+        if slide:
+            delay=int(float(re.search(r'sleep\(([\d.]+)\)',source('wave'))[1])*1000)
+            return (f'<pre data-no-copy class="terminal" data-wave>{escape(frames()[0])}</pre>'
+                    +f'<button class="replay" data-delay="{delay}" type="button">▶ {b("実行結果を再生","Replay output")}</button>'
+                    +'<script type="application/json" id="wave-frames">'+json.dumps(frames())+'</script>')
+        return ('<p class="sub">'+b('同じ行に順番に表示される全10コマ','All ten frames, shown on one line in the terminal')+'</p>'
+                +'<pre class="terminal" data-no-copy>'+escape('\n'.join(frames()))+'</pre>')
+    lines=escape(output(key).rstrip())
+    if key=='chat':
+        for m in INPUTS:
+            lines=lines.replace('自分 &gt; '+m,'自分 &gt; <b>'+m+'</b>')
+    return '<pre class="terminal" data-no-copy>'+lines+'</pre>'
+
+
+def apps(py):
+    tabs=[]
+    panels=[]
+    for key in ('chat','bike','wave'):
+        ja,en,weeks,guide,tip,_,_=EXAMPLES[key]
+        active=not tabs
+        tabs.append(f'<button type="button" data-pick="{key}" aria-controls="app-{key}" aria-pressed="{str(active).lower()}">{key}.py</button>')
+        panels.append(f'''<div id="app-{key}" class="lab-panel"{"" if active else " hidden"}>
+            <div>{py(source(key))}</div>
+            <div class="sample-result"><div class="folio">WEEKS &nbsp; {weeks}</div>
+            <h3>{b(ja,en)}</h3><p class="sub">{b(guide,tip)}</p>
+            {commands(key)}{console(key,True)}{download(key)}</div></div>''')
+    return ('<div class="showcase-tabs">'+''.join(tabs)+'<span>'+b('VS Code のターミナルで実行','Run in the VS Code terminal')+'</span></div>'+''.join(panels))
 
 
 def walkthrough(py, result):
-    return '<div class="rule">'+py(FORM)+'''<div class="form-test">
-        <div class="settings"><button data-tasks="3" aria-pressed="true">tasks = 3</button><button data-tasks="5" aria-pressed="false">tasks = 5</button></div>
-        <div class="form-list" aria-live="polite"></div><p>'''+b('課題が2つ増えると、どのキャラが変わる？','Who changes when two more assignments land?')+'</p></div></div><script type="application/json" id="form-traces">'+trace_data(result)+'</script>'
+    runs=[]
+    for tasks in (3,5):
+        code=FORM.replace('form(sleep, 3)',f'form(sleep, {tasks})')
+        runs.append(dict(tasks=tasks,code=code,forms=result(code).splitlines()))
+    assert runs[0]['forms']==output('life').splitlines()
+    return ('<div class="rule">'+py(FORM)+'<div class="form-test">'+commands('life')
+        +'<div class="settings"><button data-tasks="3" aria-pressed="true">tasks = 3</button><button data-tasks="5" aria-pressed="false">tasks = 5</button></div>'
+        +'<pre class="terminal" data-no-copy aria-live="polite" id="life-output">'+escape(output('life').strip())+'</pre>'
+        +'<p>'+b('体力 ＝ 睡眠時間 − 残りの課題数。<br>課題を3つから5つに増やすと？','HP = hours of sleep − tasks left.<br>What changes with five tasks instead of three?')+'</p>'
+        +download('life')+'</div></div><script type="application/json" id="form-traces">'+json.dumps(runs).replace('<',r'\u003c')+'</script>')
 
 
-def guide(py,result):
-    return ''.join('<details><summary>'+b(ja,en)+'</summary>'+py(code)
-          +'<pre class="out" data-no-copy>'+escape(result(code))+'</pre><p class="sub">'+b(j,e)+'</p></details>'
-          for ja,en,code,j,e in EXAMPLES)
+def guide(py):
+    items=[]
+    for key,(ja,en,weeks,guide,tip,j,e) in EXAMPLES.items():
+        items.append(f'''<details class="script-example"><summary>{key}.py　{b(ja,en)}</summary>
+        <div class="folio">WEEKS &nbsp; {weeks}</div><p class="sub">{b(guide,tip)}</p>
+        {download(key)}{py(source(key))}{commands(key)}{console(key)}<p class="sub">{b(j,e)}</p></details>''')
+    return ''.join(items)
 
 
 def explain():
@@ -172,3 +180,17 @@ def explain():
     return ('<div class="line-lab"><div class="line-choices" data-no-copy>'+''.join(lines)+'</div>'
             +'<div><div aria-live="polite">'+''.join(hints)+'</div>'
             +'<button type="button" class="another-line">'+b('別の行をランダムに選ぶ','Pick another line at random')+'</button></div></div>')
+
+
+def showcase():
+    # Keep published project links on a slide, without copying notebooks into it.
+    entries=json.loads((FOLDER.parents[1]/'submissions/gallery.json').read_text(encoding='utf-8'))['submissions']
+    images=[entry for entry in entries if entry['week']==11 and entry.get('thumbnail_path')]
+    tiles=[]
+    for i in (1,5,14,18):
+        if i>=len(images):
+            continue
+        item=images[i]
+        tiles.append(f'<a href="../../gallery.html?week=11&amp;id={item["id"]}" target="_blank" rel="noopener">'
+                     f'<img src="../../{escape(item["thumbnail_path"])}" alt="{escape(item["title"])}"></a>')
+    return '<div class="recap-images">'+''.join(tiles)+'</div>'

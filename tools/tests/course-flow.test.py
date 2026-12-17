@@ -42,7 +42,14 @@ for week in range(9,15):
             if 'install' in tags or ('opencv' in tags and not has_opencv):
                 continue
             source=''.join(cell['source']);stream=io.StringIO()
-            if 'interactive' in cell.get('metadata',{}).get('tags',[]):
+            if 'example_input' in cell.get('metadata',{}):
+                answers=iter(cell['metadata']['example_input'])
+                def typed(prompt):
+                    answer=next(answers)
+                    print(prompt+answer)
+                    return answer
+                scope['input']=typed
+            elif 'interactive' in cell.get('metadata',{}).get('tags',[]):
                 answers=iter(['show','warmer','quit'])
                 scope['input']=lambda prompt:next(answers)
             rich=[]
@@ -74,7 +81,18 @@ for week in range(9,15):
             assert set(pack.namelist())=={'week-10/'+n for n in ('cat.py','cats.py','tiny.py','spinner.py','dot.py','emoji.py','draw.py','train.py','route.py','rain.py','skyline.py','signal.py','launch.py')}
             for name in pack.namelist():
                 assert pack.read(name)==(ROOT/'weeks'/name).read_bytes()
-        if week==12:assert f'week-{week:02}/click_model.py' in pack.namelist()
+        if week==12:
+            for name in ('chat.py','bike.py','wave.py','life.py','challenge-starter.ipynb','practice.ipynb'):
+                assert pack.read('week-12/'+name)==(folder/name).read_bytes()
+
+# Validate the printed city summaries against the original Week 8 file.
+with (ROOT/'weeks/week-08/bike.csv').open(encoding="cp932", newline="") as datafile:
+    thefts=list(csv.DictReader(datafile))
+with contextlib.redirect_stdout(io.StringIO()):
+    report=runpy.run_path(str(ROOT/'weeks/week-12/bike.py'))
+for city,unlocked,total in report['data']:
+    records=[row for row in thefts if row['市区町村（発生地）']==city]
+    assert total==len(records) and unlocked==sum(row['施錠関係']=='施錠せず' for row in records)
 
 # The visible trace must match the actual Python call-loop output.
 lecture=(ROOT/'weeks/week-09/lecture.html').read_text()

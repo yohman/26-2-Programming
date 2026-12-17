@@ -141,6 +141,11 @@ def deck():
     slides=[]
     def add(key,body):
         slides.append((key,body))
+    add('showcase', '<div class="recap-copy">'+label('WEEK 11 &nbsp; / &nbsp; SHOW &amp; TELL')
+        +'<h2 class="huge">'+b('みんなの<br><em>画像認識。</em>','Your work<br><em>in images.</em>')+'</h2>'
+        +note('何を検出した？ 予想と違ったところは？','What did Python find? What surprised you?')
+        +link('../../gallery.html?week=11','みんなの作品を開く','Open the class gallery')
+        +'</div>'+demos.showcase())
     chevrons=''.join(f'<path d="M{x} 26l94 127-94 127" fill="none" stroke="{color}" stroke-width="44"/>' for x,color in [(20,'#d4e6ff'),(158,'#82afff'),(296,'#2154ee')])
     add('prompt',f'''<div class="cover"><div>{label('PROGRAMMING &nbsp; / &nbsp; 12.17')}
         <h1>Python<span>{b("検定"," exams")}</span></h1>
@@ -160,15 +165,10 @@ def deck():
         +link('https://programming-sc.com/student02/','プロ検の成績表と学習アドバイス','Proken results and study advice'))
     for example in EXAMPLES:
         add('sample-'+str(example[0]),exercise(example))
-    add('project',label('02 &nbsp; / &nbsp; FINAL PROJECT &nbsp; · &nbsp; 20%')+'<h2 class="huge">'+b('テーマは自由。<br><em>何を作りたい？</em>','Your idea.<br><em>What will you make?</em>')+'</h2>'
-        +note('先週の作品を隣の人に見せよう。そこから発展させても、全く新しいことに挑戦してもOK。','Show a classmate last week’s work. Build on it or start something entirely new.'))
-    add('apps',demos.apps())
+    add('project',label('02 &nbsp; / &nbsp; FINAL PROJECT &nbsp; · &nbsp; 20%')+'<h2 class="huge">'+b('最終プロジェクト。<br><em>テーマは自由。</em>','Final project.<br><em>Your choice.</em>')+'</h2>'
+        +note('これまでの作品を発展させても、新しいことに挑戦してもOK。Pythonで何を作りたい？','Build on your past work or try something new. What would you like to make in Python?'))
     add('minimum',label('PYTHON &nbsp; / &nbsp; CORE')+title('どんな作品にも、授業で学んだ基本を。','Four basics for any project.')
         +rows(CORE)+note('完成版でこの4つを使おう。AIを参考にした部分も含め、コード全体を説明できること。','Use all four in your finished work. Explain the whole program, including anything you used AI to help write.'))
-    add('evolve',label('EXAMPLE &nbsp; / &nbsp; CAMPUS DEX')+title('限界を決めるのは、どの行？','Which line decides your evolution?')
-        +demos.walkthrough(py,result))
-    add('explain',label('CODE CHECK &nbsp; / &nbsp; '+b('気になる行をクリック','PICK ANY LINE'))+title('この行、なぜ必要？','Why is this line here?')
-        +demos.explain()+note(*EXPLAIN))
     add('rubric',label('FINAL PROJECT &nbsp; / &nbsp; 20 POINTS')+title('完成版で見るところ','How the final project is marked')
         +rows([('06','何を作りたいと思った？ 自分で工夫した点は？','What did you want to make? Which choices made it yours?'),
                ('07','他の人が動かせる。コード全体を説明できる。説明例を2か所書く。','Others can run it. Explain any line and document two examples in writing.'),
@@ -177,18 +177,23 @@ def deck():
         +link(PROJECT,'提出物・採点基準を開く','Full requirements and rubric'))
     add('dates',label('UNIPA &nbsp; / &nbsp; JST')+title('試作から完成まで','Prototype to final.')
         +rows([('12 / 17','今日の授業で、まず一つ動かす。','Start today. Get one feature working.'),
-               ('01 / 07','13:10 までに試作版を提出。ペアで動かして改善。','Submit the prototype by 13:10. Test with a peer and revise.'),
-               ('01 / 13','23:59 までに完成版を提出。','Submit the finished project by 23:59.')]))
+               ('01 / 07','次回の授業開始（13:10）までに試作版を提出。','Prototype due by the start of next class at 13:10.'),
+               ('01 / 13','最終週の水曜 23:59 までに完成版を提出。','Final week · Finished project due Wednesday at 23:59.')]))
     add('exam',label('03 &nbsp; / &nbsp; JAN 14 &nbsp; · &nbsp; 20%')+'<div class="exam-grid"><div class="big-num">30<small>min</small></div><div>'
-        +title('Python 基礎試験','Python basics exam')+note('全10問・20点。個人で解答。生成AIは使いません。','10 questions, 20 points. Work alone without AI.')
-        +note('学期前半の内容が中心。検定形式の選択問題と短い記述問題。','Mostly early course material. Certification-style choices and short written answers.')
+        +title('もう一つ、期末試験。','And a short final exam.')+note('全10問・20点。個人で解答。生成AIは使いません。','10 questions, 20 points. Work alone without AI.')
+        +note('学期前半のPythonの基本から、検定形式の選択問題と短い記述問題。','Certification-style questions and short answers on Python basics from the first half of the course.')
         +'<div class="concepts">print &nbsp; + − × &nbsp; str &nbsp; int &nbsp; list<br>if &nbsp; for &nbsp; while &nbsp; def</div></div></div>'
-        +note('本試験はUNIPAで配布。解答を .ipynb で保存して授業内に提出。','Get the exam from UNIPA, save your answers as .ipynb and submit in class.'))
+        +note('本番はUNIPAで配布・授業内に .ipynb で提出。今日は15分の練習から。','Get the final on UNIPA and submit your .ipynb in class. Today we’ll practice for 15 minutes.'))
     add('practice', '<div class="test-heading">'+label(f'{PRACTICE_MINUTES} MIN &nbsp; / &nbsp; '+b(f'練習{len(PRACTICE)}問・AIなし・提出不要',f'{len(PRACTICE)} QUESTIONS · NO AI · NO SUBMISSION'))
         +link('practice.html','練習問題を開く','Open practice test')+'</div>'+workbench())
-    add('make',label('04 &nbsp; / &nbsp; PROJECT CHALLENGE')+'<h2 class="huge">'+b('好きなことを、<br><em>Pythonで。</em>','Take something you love.<br><em>Try it in Python.</em>')+'</h2>'
-        +note('テーマも表現方法も自由。今日の目標は、自分のアイデアを一つ動かして説明すること。','Choose your own topic and format. Today, make one part work and explain how it works.')
+    add('make',label('04 &nbsp; / &nbsp; FINAL PROJECT STUDIO')+'<h2 class="huge">'+b('好きなことを、<br><em>Pythonで。</em>','Take something you love.<br><em>Try it in Python.</em>')+'</h2>'
+        +note('VS Codeで .py または .ipynb を開く。今日は自分のアイデアを一つ動かして、説明しよう。','Open a .py or .ipynb in VS Code. Make one part of your idea work and explain it.')
         +link('challenge.html','制作の進め方と試作版の提出方法','Project brief and prototype submission'))
+    add('apps',demos.apps(py))
+    add('evolve',label('life.py &nbsp; / &nbsp; WEEKS 04 · 05 · 09')+title('睡眠時間と課題の数で、何キャラになる？','Sleep vs. deadlines. Who are you?')
+        +demos.walkthrough(py,result))
+    add('explain',label('CODE CHECK &nbsp; / &nbsp; '+b('気になる行をクリック','PICK ANY LINE'))+title('この行、なぜ必要？','Why is this line here?')
+        +demos.explain()+note(*EXPLAIN))
     add('build',label('BUILD &nbsp; / &nbsp; 30 MIN')+title('まず、面白いところから。','Start with the interesting part.')
         +rows(STUDIO)+clock(1800))
     add('pair',label('PAIR TEST &nbsp; / &nbsp; 10 MIN')+title('相手に1行、選んでもらおう。','Let your partner pick a line.')
@@ -201,13 +206,15 @@ def deck():
     return slides
 
 SCHEDULE = [
-    ('13:10–13:25','Python検定を知る。例題を3問解く。','Explore Python exams and work through three examples.'),
-    ('13:25–13:40','先週の作品をペアで紹介。図鑑・チャット・花火を試し、最終作品の要件と期末試験を確認。','Share last week’s work. Try three interactive projects and review project and exam expectations.'),
+    ('13:10–13:20','先週の画像認識作品を見せ合う。','Share last week’s image recognition projects.'),
+    ('13:20–13:30','Python検定を知る。例題を3問解く。','Explore Python certification and try three sample questions.'),
+    ('13:30–13:40','最終プロジェクトの要件と提出日、期末試験の案内。','Review final project requirements, milestones and the final exam.'),
     ('13:40–13:55','15分で10問。個人で、生成AIなし。','Answer 10 practice questions in 15 minutes. Work alone without AI.'),
     ('13:55–14:00','自己採点して、間違えた理由を確認。','Check your answers and review mistakes.'),
-    ('14:00–14:30','最終作品の試作。機能を一つ動かす。','Build one feature of your own final project.'),
-    ('14:30–14:40','ペアで作品を試し、相手が選んだ行を説明する。','Try each other’s projects and explain a line your partner chooses.'),
-    ('14:40–14:50','修正し、試作版の提出方法を確認。','Revise and check what to submit for the prototype.'),
+    ('14:00–14:05','これまでの授業を使った .py の実行例を確認。','Run sample .py projects built from earlier lessons.'),
+    ('14:05–14:35','最終作品の試作。機能を一つ動かす。','Build one feature of your own final project.'),
+    ('14:35–14:45','ペアで作品を試し、相手が選んだ行を説明する。','Try each other’s projects and explain a line your partner chooses.'),
+    ('14:45–14:50','修正し、試作版の提出方法を確認。','Revise and check what to submit for the prototype.'),
 ]
 SPEC=dict(title=TITLE[1], title_ja=TITLE[0], date='2026-12-17', slides=deck())
 
@@ -223,8 +230,8 @@ title: Python exams and your final project
 title_ja: Python検定と最終プロジェクト
 course_date: 2026-12-17
 course_time: 13:10–14:50
-overview: Try certification-style Python questions, grade your answers and build the first working feature of your project.
-overview_ja: 検定形式の問題を体験し、自己採点。最終プロジェクトの制作を始め、機能を一つ動かす。
+overview: Share Week 11 projects, explore Python certification and review the project milestones and exam. Take a 15-minute practice test before starting your project.
+overview_ja: 先週の画像認識作品を紹介。Python検定、最終作品の要件と日程、期末試験の案内へ。15分の練習問題を解いてから制作を始める。
 notebook_title: 15-minute practice test
 notebook_title_ja: 15分の練習問題
 challenge_title: Project challenge
@@ -233,6 +240,9 @@ homework_title: Submit your prototype
 homework_title_ja: 試作版の提出
 homework_due: 2027-01-07T13:10:00+09:00
 ---
+## Student Work
+EN: [Week 11 image recognition gallery](gallery.html?week=11) — What did the program spot? What did it miss?
+JP: [みんなの作品　Week 11 画像認識](gallery.html?week=11)　何を見つけた？ 何を見逃した？
 ## Lecture Flow
 '''
     for col,head in [(2,'EN: | Time | In class |'),(1,'JP: | 時間 | 今日の流れ |')]:
@@ -248,7 +258,7 @@ EN: Submit a working prototype to UNIPA by the start of the next class. Include 
 JP: 次回の授業開始までに試作版をUNIPAへ。機能が一つ動く .py または .ipynb と必要なファイルに、作品のねらい・実行方法・次に直す点を短く添える。どの行も説明できるようにする。完成版は1月13日23:59まで。
 ## Resources
 - [Week 12 Lecture — Python exams and your final project](weeks/week-12/lecture.html) {lecture}
-- [制作の手順と実例 / Build guide and examples](weeks/week-12/challenge.html) {challenge}
+- [制作の手順と .py 実行例 / Build guide and .py examples](weeks/week-12/challenge.html) {challenge}
 - [試作版のチェック / Prototype checklist](weeks/week-12/challenge.html#prototype) {homework}
 - [Final Project Requirements](content/final-project.md) {support}
 '''
@@ -273,9 +283,11 @@ def challenge():
         +note('全体を説明できるようにし、うち2か所の説明を文章で残そう。提出物と配点は要項で確認。','Be ready to explain the whole program. Document two examples in writing. See the guide for the full submission checklist.')
         +link(PROJECT,'完成版の要件・配点','Final requirements and rubric')
         +title('参考にしたい人へ','Optional inspiration')
-        +note('作例はあくまでヒントです。興味のある仕組みだけのぞいてみよう。','These demos are optional. Open one if you are curious how it works.')
-        +demos.guide(py,result)
-        +'<div class="end-links">'+link('lecture.html?slide=8','動く作例を試す','Try the live demos')+link('../../viewer.html?file=weeks%2Fweek-12%2Fpractice.ipynb','実行例を見る','View worked examples')+'</div>')
+        +note('好きな例を開き、.py を保存。VS Codeで保存先のフォルダーを開き、「ターミナル」→「新しいターミナル」で自分のOSのコマンドを実行します。追加のインストールは不要です。','Choose any example and save its .py file. Open that folder in VS Code, choose Terminal → New Terminal and run the command for your OS. Only Python 3 is needed.')
+        +note('実行結果は配布ファイルをPythonで動かしたものです。まず1行変えて、もう一度試してみよう。','The output below comes from running the downloadable scripts in Python. Edit a line and try again.')
+        +'<div class="end-links"><a href="starter-files.zip" download="week-12-starter.zip">'+b('Pythonの作例4本とNotebookをまとめて保存（ZIP）','Download all four scripts and notebooks (ZIP)')+'</a></div>'
+        +demos.guide(py)
+        +'<div class="end-links">'+link('lecture.html?slide=15','授業の作例を見る','View the examples in class')+link('../week-08/challenge.html','自転車データの出典と集計方法','Bike data and how to count it')+link('../../viewer.html?file=weeks%2Fweek-12%2Fpractice.ipynb','実行例を見る','View worked examples')+'</div>')
 
 
 def build(root,c):
@@ -288,8 +300,10 @@ def build(root,c):
         head+=f'<link rel="stylesheet" href="kentei.css?v={VERSION}">'
         if quiz:
             head+=f'<link rel="stylesheet" href="quiz.css?v={VERSION}-10q"><script src="quiz.js?v={VERSION}-10q" defer></script>'
+        if deck or not quiz:
+            head+=f'<link rel="stylesheet" href="projects.css?v={VERSION}-py">'
         if deck:
-            head+=f'<link rel="stylesheet" href="projects.css?v={VERSION}-lines"><script src="kentei.js?v={VERSION}" defer></script><script src="projects.js?v={VERSION}-lines" defer></script>'
+            head+=f'<script src="kentei.js?v={VERSION}" defer></script><script src="projects.js?v={VERSION}-py" defer></script>'
         cls='lecture-page course-deck' if deck else 'work-page'
         return head+f'''</head><body class="kentei {cls}" data-week="12" data-release="{RELEASE}">
 <header class="lecture-header"><a id="lecture-return" class="return-link" href="../../agenda.html?open=12#week-12">← {b('授業予定','Agenda')}</a><span class="lecture-mark">PRG / 26–2</span><button id="language-toggle" class="language-toggle" type="button">EN</button></header>'''+content+(quiz_data() if quiz else '')+'</body></html>\n'
@@ -304,8 +318,12 @@ def build(root,c):
     cells=[c.mdcell('# Python · Week 12\n\nまず出力を予想してから実行。 / Predict, then run.')]
     for i,ex in enumerate(EXAMPLES,1):
         cells.extend([c.mdcell(f'## {i} · {ex[2]} / {ex[3]}'), c.codecell(ex[4],result(ex[4])+'\n',i)])
-    for i,(ja,en,code,hint,tip) in enumerate(demos.EXAMPLES,4):
-        cells.extend([c.mdcell(f'## {i} · {ja} / {en}\n\n{hint}\n\n{tip}'), c.codecell(code,result(code)+'\n',i)])
+    for i,(key,(ja,en,weeks,guide,tip,j,e)) in enumerate(demos.EXAMPLES.items(),4):
+        cells.append(c.mdcell(f'## {i} · {key}.py · {ja} / {en}\n\nWeeks {weeks}\n\n{guide} / {tip}\n\n{j} / {e}'))
+        cell=c.codecell(demos.source(key),demos.output(key),i)
+        if key=='chat':
+            cell['metadata']={'tags':['interactive'],'example_input':demos.INPUTS}
+        cells.append(cell)
     c.notebook(dest/'practice.ipynb',cells)
     c.notebook(dest/'challenge-starter.ipynb',[
         c.mdcell('# 作品名 / Project title\n\n作りたいもの・試したいこと / What I want to make or explore'),

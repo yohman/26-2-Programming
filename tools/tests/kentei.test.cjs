@@ -35,11 +35,16 @@ test('Week 12 uses one practice paper in the activity and lecture, separate from
 
 test('Lecture moves from samples to project, exam, practice and project work',()=>{
   const sections=[...lecture.matchAll(/data-ink-id="w12-([^"]+)"/g)].map(m=>m[1]);
-  assert.deepEqual(sections,['prompt','certifications','why','sample-1','sample-2','sample-4','project','apps','minimum','evolve','explain','rubric','dates','exam','practice','make','build','pair','submit']);
+  assert.deepEqual(sections,['showcase','prompt','certifications','why','sample-1','sample-2','sample-4','project','minimum','rubric','dates','exam','practice','make','apps','evolve','explain','build','pair','submit']);
+  assert.match(lecture,/href="\.\.\/\.\.\/gallery\.html\?week=11"/);
+  assert.match(agenda,/## Student Work[^#]*gallery\.html\?week=11/);
+  assert.deepEqual(agenda.split('\n').filter(line=>line.endsWith('{lecture}')).map(line=>line.match(/\]\(([^)]+)\)/)[1]),['weeks/week-12/lecture.html']);
+  assert.match(challenge,/href="starter-files\.zip" download/);
+  assert.match(challenge,/lecture\.html\?slide=15/);
   assert.equal(JSON.parse(read('tools/course-flow-manifest.json')).find(w=>w.week===12).slides,sections.length);
   assert.equal((lecture.match(/data-reveal/g)||[]).length,3);
   assert.equal((lecture.match(/data-pick=/g)||[]).length,3);
-  for(const id of ['app-life','app-chat','app-beats']) assert.ok(lecture.includes('id="'+id+'"'));
+  for(const id of ['app-chat','app-bike','app-wave']) assert.ok(lecture.includes('id="'+id+'"'));
   assert.doesNotMatch(lecture+challenge,/tap-cat|隣に座れる|傘を持つ|class="umbrella"/);
   assert.match(agenda,/homework_due: 2027-01-07T13:10:00\+09:00/);
   assert.match(challenge,/id="prototype"/);
@@ -65,11 +70,18 @@ test('The live project walkthrough, prototype guide and student notebook use the
   const runs=JSON.parse(lecture.match(/id="form-traces">([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(runs.map(r=>r.forms),[['GHOST','BROCCOLI','LEGEND'],['GHOST','GHOST','BROCCOLI']]);
   const notebook=JSON.parse(read('weeks/week-12/practice.ipynb'));
-  const examples=notebook.cells.filter(c=>c.cell_type==='code').slice(-3);
-  assert.equal(examples[0].source.trim(),runs[0].code);
-  for (const cell of examples) {
+  const examples=notebook.cells.filter(c=>c.cell_type==='code').slice(-4);
+  assert.equal(examples[3].source.trim(),runs[0].code);
+  const scripts=['chat','bike','wave','life'];
+  for (const [index,cell] of examples.entries()) {
+    const filename=scripts[index]+'.py';
+    assert.equal(cell.source,read('weeks/week-12/'+filename).trimEnd());
+    for(const html of [lecture,challenge]) assert.ok(html.includes('href="'+filename+'" download="'+filename+'"'));
+    assert.ok(cell.outputs[0].text);
+
     const source=cell.source.trim().replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-    assert.ok(challenge.includes(source) || challenge.includes(source.replaceAll('&quot;','"')));
+    for(const html of [lecture,challenge]) assert.ok(html.includes(source));
+    if(index===2) assert.deepEqual(JSON.parse(lecture.match(/id="wave-frames">([\s\S]*?)<\/script>/)[1]),cell.outputs[0].text.trimEnd().split('\r').slice(1));
   }
 });
 

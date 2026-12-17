@@ -365,7 +365,7 @@ root.mainloop()'''
         if week in [7,8,9,10,11]:continue  # These weeks manage their own materials.
         folder=ROOT/f'weeks/week-{week:02}'
         files=['practice.ipynb','challenge-starter.ipynb']
-        if week==12:files+=['click_model.py','click_game.py']
+        if week==12:files+=kentei_week.demos.FILES
         if week==13:files+=['stretch-shooter.py','workshop-tkinter.ipynb']
         with zipfile.ZipFile(folder/'starter-files.zip','w') as archive:
             for name in files:

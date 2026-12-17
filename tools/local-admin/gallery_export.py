@@ -157,7 +157,7 @@ def publish(hearts, push=True, only_week=None):
         if isinstance(value, list): return [clean(item) for item in value]
         if not isinstance(value, str): return value
         for student in student_ids: value = value.replace(student, '[ID]')
-        value = re.sub(r'(?:/Users/[^/\s\"\x27]+|[A-Za-z]:[\\/](?:Users|ユーザー)[\\/][^\\/\s\"\x27]+)', '[local]', value)
+        value = re.sub(r'(?:/Users/[^/\s\"\x27]+|[A-Za-z]:[\\/]+(?:Users|ユーザー)[\\/]+[^\\/\s\"\x27]+)', '[local]', value)
         return value
     for week in index['weeks']:
         for item in week['submissions']:
@@ -173,7 +173,7 @@ def publish(hearts, push=True, only_week=None):
             entry_id = public_id(key)
             roster_people.setdefault(item['student'], {'name':record['student_name'] or 'Student','reading':record['student_reading'] or ''})
             context[entry_id] = {'student':item['student'], 'key':key, 'authors':declared_members(notebook, roster_people, author_aliases) if week['week'] in GROUP_WEEKS else set()}
-            entries.append(clean({'id': entry_id, 'week': week['week'], 'featured': key in selected, 'has_notebook': bool(record.get('notebook')), **({'preview_status':'ready' if record.get('notebook') else 'unreadable' if item['file'] else 'missing'} if week['week']==7 else {}), 'student_name': record['student_name'] or 'Student', 'student_reading': record['student_reading'] or '', 'title': re.sub(r'^\d{8,12}_\d+_\d+_', '', project_notes.get(str(week['week']),{}).get('titles',{}).get(entry_id,record['title'])), 'notebook': {'cells': cells}, 'replay': {'cells': runs}, 'attachments': []}))
+            entries.append(clean({'id': entry_id, 'week': week['week'], 'featured': key in selected, 'has_notebook': bool(record.get('notebook')), **({'preview_status':'ready' if record.get('notebook') else 'unreadable' if item['file'] else 'missing'} if week['week'] in (7, 11) else {}), 'student_name': record['student_name'] or 'Student', 'student_reading': record['student_reading'] or '', 'title': re.sub(r'^\d{8,12}_\d+_\d+_', '', project_notes.get(str(week['week']),{}).get('titles',{}).get(entry_id,record['title'])), 'notebook': {'cells': cells}, 'replay': {'cells': runs}, 'attachments': []}))
             if record.get('has_python'):
                 entries[-1].update(has_python=True, script_preview=clean(record.get('script_preview', '')))
                 if not record.get('notebook') and re.search(r'@|://|[\r\n]', entries[-1]['title']):

@@ -106,3 +106,15 @@
   .chat-room{font-size:.88rem}
 }
 @media(prefers-reduced-motion:reduce){.kentei .k-apps *,.form-line svg{animation:none!important}}
+
+/* A classmate can point to any line in the worked example. */
+.line-lab{display:grid;grid-template-columns:1.2fr 1fr;gap:4vw;align-items:center;margin-bottom:3vh}
+.line-choices{background:#142034;padding:1em 0;font:clamp(.91rem,calc(1.45 * var(--u)),2rem)/1.7 var(--mono);overflow-x:auto}
+.line-choices button{display:flex;align-items:baseline;width:100%;min-width:max-content;font:inherit;background:transparent;border:0;color:#f2f7ff;padding:0 1em;cursor:pointer}
+.line-choices button:hover,.line-choices button:focus-visible{background:#263957}
+.line-choices button[aria-pressed=true]{background:#284999;box-shadow:inset .23em 0 #91caff}
+.line-choices small{color:#c2d2ee;width:3em;text-align:left}
+.line-choices code{font:inherit;color:inherit;white-space:pre;background:none;padding:0}
+.line-gap{height:1em}
+.line-lab .another-line{margin-top:2.6vh;background:none;padding:.3em 0;color:var(--blue);border:0;font-size:clamp(1rem,1.3vw,1.55rem);text-decoration:underline;text-underline-offset:.27em;cursor:pointer}
+@media(max-width:760px){.line-lab{grid-template-columns:minmax(0,1fr)}}

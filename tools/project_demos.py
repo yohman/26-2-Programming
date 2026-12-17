@@ -104,7 +104,7 @@ def apps():
     <button id="restore-beats" class="under">{b('初期パターン','Restore pattern')}</button></div>
   </div>
 </div>
-<div class="inspired"><span>{b("みんなの作品から着想","Inspired by your class")}</span><span id="inspiration"></span>
+<div class="inspired"><span>{b("参考例・テーマは自由","Inspiration only · your topic is open")}</span><span id="inspiration"></span>
 {gallery(4)}{gallery(10)}</div>'''
 
 
@@ -118,3 +118,57 @@ def guide(py,result):
     return ''.join('<details><summary>'+b(ja,en)+'</summary>'+py(code)
           +'<pre class="out" data-no-copy>'+escape(result(code))+'</pre><p class="sub">'+b(j,e)+'</p></details>'
           for ja,en,code,j,e in EXAMPLES)
+
+
+def explain():
+    """Pick any executable line from the same program as the live walkthrough."""
+    prompts = {
+        'def form(sleep, tasks):': (
+            'いつ動く？ 何を受け取る？', 'When does this run? What goes in?',
+            'ここで関数を定義する。form(5, 3) と呼ぶと、sleep に 5、tasks に 3 が入って処理が始まる。',
+            'This defines the function. Calling form(5, 3) starts its body with sleep set to 5 and tasks set to 3.'),
+        'hp = sleep - tasks': (
+            'なぜ引き算？ 足したらどうなる？', 'Why subtract? What if we add?',
+            '課題が多いほど体力が減るルール。5 − 3 なら体力は 2。足すと 8 になり、LEGEND に変わる。',
+            'More work drains energy. With 5 hours and 3 tasks, HP is 2. Adding gives 8 instead, so the result becomes LEGEND.'),
+        'if hp <= 0:': (
+            '「=」を消すと、誰が変わる？', 'Who changes if we remove the equals sign?',
+            '体力がちょうど 0 の人。今は GHOST。条件を hp &lt; 0 にすると次の判定に進み、BROCCOLI になる。',
+            'Anyone with exactly 0 HP. Today they get GHOST. With hp &lt; 0 they reach the next test and get BROCCOLI.'),
+        'return "GHOST"': (
+            '次の if も実行される？', 'Will Python check the next if too?',
+            'ここで関数の処理は終わる。体力が 0 以下なら GHOST を呼び出し元に返し、次の if には進まない。',
+            'The function ends here. At 0 HP or less it sends GHOST back to the caller and skips the next test.'),
+        'if hp < 4:': (
+            '体力 4 はどちらに入る？', 'What happens at exactly 4 HP?',
+            'ここまで来るのは体力が正のとき。4 は 4 未満ではないので LEGEND。4 以下に変えると BROCCOLI になる。',
+            'Only positive HP reaches this test. Exactly 4 falls through to LEGEND. Changing the test to ≤ 4 would give BROCCOLI.'),
+        'return "BROCCOLI"': (
+            'この行にたどり着くのは？', 'Who reaches this line?',
+            '体力が 0 より大きく 4 未満の人。例えば睡眠 5 時間で課題 3 つなら、体力は 2 なので BROCCOLI を返す。',
+            'Anyone above 0 and below 4 HP. Five hours of sleep and three tasks give 2 HP, so the function returns BROCCOLI.'),
+        'return "LEGEND"': (
+            'ここに else がいらないのはなぜ？', 'Why can we leave out else?',
+            '前の二つの条件に当てはまると関数はすでに終了している。体力が 4 以上のときだけここに来る。',
+            'Either earlier return ends the call. The only values left when we get here are 4 HP and above.'),
+        'for sleep in [2, 5, 8]:': (
+            '順番を逆にしたら？', 'What if we reverse the list?',
+            'sleep に 2、5、8 を順番に入れて次の行を3回実行する。逆順なら表示は LEGEND、BROCCOLI、GHOST の順。',
+            'The loop runs the next line once for each sleep value. Reversing the list prints LEGEND, BROCCOLI, then GHOST.'),
+        'print(form(sleep, 3))': (
+            'どちらが先？ form と print', 'Which runs first, form or print?',
+            'まず form が睡眠時間と課題 3 つからキャラ名を返す。次に print がその名前を表示。先頭の 2 時間なら GHOST。',
+            'First form returns a character name for this sleep value and three tasks. Then print displays it. The first value, 2 hours, gives GHOST.')
+    }
+    lines, hints = [], []
+    for i,source in enumerate(FORM.splitlines(),1):
+        if not source:
+            lines.append('<div class="line-gap"></div>')
+            continue
+        question_j, question_e, answer_j, answer_e = prompts[source.strip()]
+        lines.append(f'<button type="button" data-line="{i}" aria-pressed="{str(i==3).lower()}"><small>{i:02}</small><code>{escape(source)}</code></button>')
+        hints.append(f'<div data-hint="{i}"{"" if i==3 else " hidden"}><div class="folio">LINE {i:02}</div><h3>{b(question_j,question_e)}</h3>'
+                     f'<details><summary>{b("説明例を見る","Show an explanation")}</summary><p class="sub">{b(answer_j,answer_e)}</p></details></div>')
+    return ('<div class="line-lab"><div class="line-choices" data-no-copy>'+''.join(lines)+'</div>'
+            +'<div><div aria-live="polite">'+''.join(hints)+'</div>'
+            +'<button type="button" class="another-line">'+b('別の行をランダムに選ぶ','Pick another line at random')+'</button></div></div>')

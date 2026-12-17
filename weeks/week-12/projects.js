@@ -154,6 +154,24 @@
   all('[data-tasks]').forEach(btn=>btn.onclick=()=>showRun(+btn.dataset.tasks));
   showRun(3);
 
+  // A fresh line hides the explanation until the class has had a guess.
+  const lineButtons=all('.line-lab [data-line]');
+  function selectLine(current){
+    for(const line of lineButtons) line.setAttribute('aria-pressed',String(line===current));
+    for(const hint of all('.line-lab [data-hint]')){
+      hint.hidden=hint.dataset.hint!==current.dataset.line;
+      hint.querySelector('details').open=false;
+    }
+  }
+  for(const button of lineButtons){
+    window.highlightCoursePython(button.querySelector('code'));
+    button.onclick=()=>selectLine(button);
+  }
+  $('.another-line').onclick=()=>{
+    const available=lineButtons.filter(btn=>btn.getAttribute('aria-pressed')!=='true');
+    selectLine(available[Math.floor(Math.random()*available.length)]);
+  };
+
   // A two-decision story. All messages are fictional and local.
   const team=[['全肯定くん','Hype Bot'],['ミナ','Mina'],['レン','Ren']];
   const lines=[

@@ -72,3 +72,16 @@ test('The live project walkthrough, prototype guide and student notebook use the
     assert.ok(challenge.includes(source) || challenge.includes(source.replaceAll('&quot;','"')));
   }
 });
+
+test('The project is open-ended and every nonblank demo line can be explained',()=>{
+  assert.match(challenge,/テーマも、作り方も自由/);
+  assert.ok(challenge.indexOf('id="prototype"') < challenge.indexOf('Optional inspiration'));
+  assert.doesNotMatch(challenge,/Pick a creature|キャラを決める、返事/);
+  const demo=JSON.parse(lecture.match(/id="form-traces">([\s\S]*?)<\/script>/)[1])[0];
+  const ids=demo.code.split('\n').flatMap((line,i)=>line.trim()?[i+1]:[]);
+  for(const key of ['line','hint']){
+    assert.deepEqual([...lecture.matchAll(new RegExp('data-'+key+'="([0-9]+)"','g'))].map(m=>Number(m[1])),ids);
+  }
+  assert.match(read('content/final-project.md'),/every part of your code/);
+  assert.match(agenda,/どの行も/);
+});
